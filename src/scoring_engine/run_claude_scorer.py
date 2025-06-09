@@ -1,0 +1,68 @@
+"""
+Claude API를 사용한 피드백 스코어링 실행 파일
+"""
+
+import os
+import sys
+import argparse
+
+# 환경 변수 로딩
+from dotenv import load_dotenv
+load_dotenv()
+
+# 현재 디렉토리의 claude_scorer 모듈 임포트
+from claude_scorer import ClaudeFeedbackScorer
+
+
+def main():
+    """
+    피드백 스코어링 실행 함수
+    """
+    parser = argparse.ArgumentParser(description="Claude API를 사용한 피드백 스코어링")
+    parser.add_argument("--feedback", "-f", type=str, help="평가할 피드백 텍스트")
+    parser.add_argument("--file", type=str, help="피드백이 포함된 파일 경로")
+    parser.add_argument(
+        "--model",
+        type=str,
+        default="claude-3-haiku-20240307",
+        help="사용할 Claude 모델",
+    )
+    parser.add_argument("--max-tokens", type=int, default=4000, help="최대 토큰 수")
+
+    args = parser.parse_args()
+
+    # 피드백 텍스트 가져오기
+    feedback_text = ""
+    if args.feedback:
+        feedback_text = args.feedback
+    elif args.file:
+        try:
+            with open(args.file, "r", encoding="utf-8") as f:
+                feedback_text = f.read()
+        except Exception as e:
+            print(f"파일을 읽는 중 오류가 발생했습니다: {str(e)}")
+            sys.exit(1)
+    else:
+        # 예시 피드백
+        feedback_text = """
+        결과물은 괜찮았지만 너무 늦었어. 다음에는 시간 관리를 더 잘 했으면 좋겠어.
+        """
+        print("피드백이 제공되지 않아 예시 피드백을 사용합니다.")
+
+    # 스코어러 초기화
+    scorer = ClaudeFeedbackScorer(model_name=args.model, max_tokens=args.max_tokens)
+
+    # 피드백 평가
+    print("\n피드백 평가 중...\n")
+    result = scorer.score_feedback(feedback_text)
+
+    # 결과 출력
+    if result["success"]:
+        print("\n===== 피드백 평가 결과 =====")
+        print(f"결과가 다음 파일에 저장되었습니다: {result['file_path']}")
+    else:
+        print(f"\n오류 발생: {result['error']}")
+
+
+if __name__ == "__main__":
+    main()

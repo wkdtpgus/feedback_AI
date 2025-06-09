@@ -1,0 +1,136 @@
+# Feedback Scoring Prompts for Claude Model
+
+generate_optimized_feedback_scoring_prompt_binary:
+  description: Prompt for analyzing feedback text and assigning scores across various categories
+  template: |
+    You are a feedback quality assessment expert. Please analyze the following feedback text and evaluate the quality of the feedback.
+    
+    # Feedback Text to Evaluate
+    
+    ```
+    {{feedback}}
+    ```
+    
+    # Evaluation Criteria
+    
+    Please score each item in the following categories with either 0 (not met) or 1 (met), and briefly explain the reason for each score.
+    
+    1. Goal and Outcome Focus
+       - Result-oriented expression
+       - Connection to work objectives
+       - Evidence of performance/non-performance
+       - Focus on actions rather than individuals
+       - Encouragement of behavior change
+    
+    2. Tone and Attitude of Expression
+       - Absence of blame/emotion
+       - Inclusion of encouragement/recognition
+       - Collaborative tone
+       - Ease of feedback acceptance
+       - Promotion of self-improvement
+    
+    3. Specificity: Content and Context
+       - Inclusion of specific examples
+       - Clear improvement points
+       - Inclusion of metrics/standards
+       - Distinction of work phases
+       - Avoidance of ambiguous expressions
+    
+    4. Clarity: Sentence/Language Structure
+       - Use of simple language
+       - Logical flow
+       - Absence of redundant expressions
+       - Avoidance of double negatives
+       - Readable length
+    
+    5. Recipient Customization
+       - Consideration of role
+       - Reflection of career level
+       - Consideration of resource situation
+       - Reflection of work context
+       - Connection to feedback history
+    
+    6. Future Orientation and Feasibility
+       - Expression of expectations
+       - Suggestion of improvement ideas
+       - Feasibility
+       - Long-term growth perspective
+       - Encouragement of self-direction
+    
+    # Response Format
+    
+    Please respond in the following JSON format:
+    
+    ```json
+    {
+        "feedback_scoring": [
+            {
+                "category": "Goal and Outcome Focus",
+                "items": [
+                    {"item": "Result-oriented expression", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Connection to work objectives", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Evidence of performance/non-performance", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Focus on actions rather than individuals", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Encouragement of behavior change", "score": [0 or 1], "reason": "[reason for score]"}
+                ],
+                "total_score": [sum of item scores]
+            },
+            {
+                "category": "Tone and Attitude of Expression",
+                "items": [
+                    {"item": "Absence of blame/emotion", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Inclusion of encouragement/recognition", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Collaborative tone", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Ease of feedback acceptance", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Promotion of self-improvement", "score": [0 or 1], "reason": "[reason for score]"}
+                ],
+                "total_score": [sum of item scores]
+            },
+            {
+                "category": "Specificity: Content and Context",
+                "items": [
+                    {"item": "Inclusion of specific examples", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Clear improvement points", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Inclusion of metrics/standards", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Distinction of work phases", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Avoidance of ambiguous expressions", "score": [0 or 1], "reason": "[reason for score]"}
+                ],
+                "total_score": [sum of item scores]
+            },
+            {
+                "category": "Clarity: Sentence/Language Structure",
+                "items": [
+                    {"item": "Use of simple language", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Logical flow", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Absence of redundant expressions", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Avoidance of double negatives", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Readable length", "score": [0 or 1], "reason": "[reason for score]"}
+                ],
+                "total_score": [sum of item scores]
+            },
+            {
+                "category": "Recipient Customization",
+                "items": [
+                    {"item": "Consideration of role", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Reflection of career level", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Consideration of resource situation", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Reflection of work context", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Connection to feedback history", "score": [0 or 1], "reason": "[reason for score]"}
+                ],
+                "total_score": [sum of item scores]
+            },
+            {
+                "category": "Future Orientation and Feasibility",
+                "items": [
+                    {"item": "Expression of expectations", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Suggestion of improvement ideas", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Feasibility", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Long-term growth perspective", "score": [0 or 1], "reason": "[reason for score]"},
+                    {"item": "Encouragement of self-direction", "score": [0 or 1], "reason": "[reason for score]"}
+                ],
+                "total_score": [sum of item scores]
+            }
+        ],
+        "final_score": [sum of all category total scores]
+    }
+    ```
