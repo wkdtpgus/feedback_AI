@@ -1,3 +1,3 @@
 """
-Scoring engine for evaluating feedback quality
+AI models for feedback generation and analysis
 """

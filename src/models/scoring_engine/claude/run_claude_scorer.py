@@ -10,8 +10,8 @@ import os
 from dotenv import load_dotenv
 load_dotenv()
 
-# 현재 디렉토리의 claude_scorer 모듈 임포트
-from src.models.scoring_engine.claude.claude_scorer import ClaudeFeedbackScorer
+# 상대 경로로 변경하여 다른 모듈에 대한 의존성 제거
+from claude_scorer import ClaudeFeedbackScorer
 
 
 def main():

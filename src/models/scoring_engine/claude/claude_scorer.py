@@ -6,7 +6,6 @@ from string import Template
 from datetime import datetime
 from langchain_anthropic import ChatAnthropic
 from dotenv import load_dotenv
-from langchain_teddynote import logging
 
 
 # XML 파일 불러오기
@@ -15,51 +14,38 @@ project_root = os.path.abspath(os.path.join(script_dir, "../../../.."))
 prompt_path = os.path.join(project_root, "src/prompts/scoring/claude/claude_prompts.xml")
 
 # XML 파일을 읽어서 템플릿 추출
-# ElementTree는 내부 XML 태그를 텍스트로 처리하지 않으므로, 파일을 직접 읽어서 템플릿 부분을 추출합니다.
 try:
-    with open(prompt_path, 'r', encoding='utf-8') as f:
-        xml_content = f.read()
-    
-    # 정규표현식을 사용하여 <template>...</template> 사이의 내용을 추출
-    template_pattern = re.compile(r'<template>\s*(.+?)\s*</template>', re.DOTALL)
-    template_match = template_pattern.search(xml_content)
-    
-    if template_match:
-        prompt_template = template_match.group(1)
-        print(f"프롬프트 템플릿을 성공적으로 로드했습니다.")
-    else:
-        print("오류: 프롬프트 템플릿을 찾을 수 없습니다.")
+    # 파일이 존재하는지 확인
+    if not os.path.exists(prompt_path):
+        print(f"오류: 프롬프트 파일이 존재하지 않습니다: {prompt_path}")
         prompt_template = ""
-    
-    # 디버깅을 위해 템플릿 길이 출력
-    print(f"템플릿 길이: {len(prompt_template)} 문자")
-    
-    # XML 파싱으로 프롬프트 ID와 설명 가져오기
-    tree = ET.parse(prompt_path)
-    root = tree.getroot()
-    
-    prompts = {}
-    for prompt_elem in root.findall('./prompt'):
-        prompt_id = prompt_elem.get('id')
-        description_elem = prompt_elem.find('description')
-        description = description_elem.text.strip() if description_elem is not None and description_elem.text else ""
-        
-        prompts[prompt_id] = {
-            'description': description,
-            'template': prompt_template  # 위에서 추출한 템플릿 사용
-        }
-    
-    # 프롬프트 템플릿 가져오기
-    if 'generate_optimized_feedback_scoring_prompt_binary' in prompts:
-        prompt_template = prompts['generate_optimized_feedback_scoring_prompt_binary']['template']
-        print("프롬프트 템플릿을 성공적으로 로드했습니다.")
     else:
-        print("오류: 필요한 프롬프트 ID를 찾을 수 없습니다.")
-        prompt_template = ""
+        # 파일 전체를 문자열로 읽기
+        with open(prompt_path, 'r', encoding='utf-8') as f:
+            xml_content = f.read()
         
-    # 디버깅을 위해 템플릿 내용 출력
-    print(f"템플릿 길이: {len(prompt_template)} 문자")
-    
+        # 정규표현식을 사용하여 <template> 태그 사이의 내용을 추출
+        # 여러 줄에 걸친 내용을 추출하기 위해 re.DOTALL 플래그 사용
+        template_pattern = re.compile(r'<template>\s*(.*?)\s*</template>', re.DOTALL)
+        template_match = template_pattern.search(xml_content)
+        
+        if template_match:
+            prompt_template = template_match.group(1)
+            print(f"프롬프트 템플릿을 성공적으로 로드했습니다.")
+            print(f"템플릿 길이: {len(prompt_template)} 문자")
+            
+            # 템플릿이 비어있는지 확인
+            if not prompt_template.strip():
+                print("경고: 추출된 템플릿이 비어있습니다.")
+        else:
+            print("오류: 프롬프트 템플릿을 찾을 수 없습니다.")
+            prompt_template = ""
+            
+        # 디버깅을 위해 템플릿 내용의 일부 출력
+        if prompt_template:
+            preview_length = min(100, len(prompt_template))
+            print(f"템플릿 미리보기: {prompt_template[:preview_length]}...")
+            
 except Exception as e:
     print(f"XML 파일 로딩 중 오류 발생: {e}")
     prompt_template = ""
@@ -77,7 +63,11 @@ def generate_optimized_feedback_scoring_prompt_binary(feedback):
         str: 최적화된 피드백 스코어링 프롬프트
     """
     if not prompt_template:
-        raise ValueError("프롬프트 템플릿이 비어있습니다. XML 파일을 확인해주세요.")
+        error_msg = "프롬프트 템플릿이 비어있습니다. XML 파일을 확인해주세요."
+        print(f"오류: {error_msg}")
+        print(f"프롬프트 파일 경로: {prompt_path}")
+        print("파일이 존재하는지, 그리고 <template> 태그 사이에 내용이 있는지 확인하세요.")
+        raise ValueError(error_msg)
         
     try:
         # 템플릿에 피드백 텍스트 삽입
@@ -88,14 +78,12 @@ def generate_optimized_feedback_scoring_prompt_binary(feedback):
         
         return prompt
     except Exception as e:
-        print(f"프롬프트 생성 중 오류 발생: {e}")
-        raise
+        error_msg = f"프롬프트 생성 중 오류 발생: {e}"
+        print(f"오류: {error_msg}")
+        raise ValueError(error_msg)
 
 # .env 파일 로드
 load_dotenv()
-
-# LangSmith 추적 설정
-logging.langsmith("scorer-llm")
 
 
 class ClaudeFeedbackScorer:
