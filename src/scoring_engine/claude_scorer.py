@@ -1,33 +1,74 @@
 import os
 import json
 import re
-import yaml
+import xml.etree.ElementTree as ET
 from string import Template
 from datetime import datetime
 from langchain_anthropic import ChatAnthropic
 from dotenv import load_dotenv
 from langchain_teddynote import logging
 
-# 프롬프트 임포트
-import os
-import sys
 
-# YAML 파일 불러오기
+# XML 파일 불러오기
 script_dir = os.path.dirname(os.path.abspath(__file__))
 project_root = os.path.abspath(os.path.join(script_dir, "../.."))
-prompt_path = os.path.join(project_root, "src/prompts/scoring/claude/claude_prompts.yaml")
+prompt_path = os.path.join(project_root, "src/prompts/scoring/claude/claude_prompts.xml")
 
-with open(prompt_path, 'r', encoding='utf-8') as f:
-    prompts = yaml.safe_load(f)
-
-# 프롬프트 템플릿 가져오기
-prompt_template = prompts['generate_optimized_feedback_scoring_prompt_binary']['template']
+# XML 파일을 읽어서 템플릿 추출
+# ElementTree는 내부 XML 태그를 텍스트로 처리하지 않으므로, 파일을 직접 읽어서 템플릿 부분을 추출합니다.
+try:
+    with open(prompt_path, 'r', encoding='utf-8') as f:
+        xml_content = f.read()
+    
+    # 정규표현식을 사용하여 <template>...</template> 사이의 내용을 추출
+    template_pattern = re.compile(r'<template>\s*(.+?)\s*</template>', re.DOTALL)
+    template_match = template_pattern.search(xml_content)
+    
+    if template_match:
+        prompt_template = template_match.group(1)
+        print(f"프롬프트 템플릿을 성공적으로 로드했습니다.")
+    else:
+        print("오류: 프롬프트 템플릿을 찾을 수 없습니다.")
+        prompt_template = ""
+    
+    # 디버깅을 위해 템플릿 길이 출력
+    print(f"템플릿 길이: {len(prompt_template)} 문자")
+    
+    # XML 파싱으로 프롬프트 ID와 설명 가져오기
+    tree = ET.parse(prompt_path)
+    root = tree.getroot()
+    
+    prompts = {}
+    for prompt_elem in root.findall('./prompt'):
+        prompt_id = prompt_elem.get('id')
+        description_elem = prompt_elem.find('description')
+        description = description_elem.text.strip() if description_elem is not None and description_elem.text else ""
+        
+        prompts[prompt_id] = {
+            'description': description,
+            'template': prompt_template  # 위에서 추출한 템플릿 사용
+        }
+    
+    # 프롬프트 템플릿 가져오기
+    if 'generate_optimized_feedback_scoring_prompt_binary' in prompts:
+        prompt_template = prompts['generate_optimized_feedback_scoring_prompt_binary']['template']
+        print("프롬프트 템플릿을 성공적으로 로드했습니다.")
+    else:
+        print("오류: 필요한 프롬프트 ID를 찾을 수 없습니다.")
+        prompt_template = ""
+        
+    # 디버깅을 위해 템플릿 내용 출력
+    print(f"템플릿 길이: {len(prompt_template)} 문자")
+    
+except Exception as e:
+    print(f"XML 파일 로딩 중 오류 발생: {e}")
+    prompt_template = ""
 
 # 템플릿을 사용하는 함수 정의
 def generate_optimized_feedback_scoring_prompt_binary(feedback):
     """
     피드백 텍스트를 분석하여 여러 카테고리에 대한 점수를 부여하는 프롬프트를 생성합니다.
-    YAML 파일에서 로드한 템플릿을 사용합니다.
+    XML 파일에서 로드한 템플릿을 사용합니다.
     
     Args:
         feedback (str): 평가할 피드백 텍스트
@@ -35,11 +76,20 @@ def generate_optimized_feedback_scoring_prompt_binary(feedback):
     Returns:
         str: 최적화된 피드백 스코어링 프롬프트
     """
-    # 템플릿에 변수 적용 ({{feedback}} -> ${feedback} 형식으로 변환)
-    template_str = prompt_template.replace('{{feedback}}', '${feedback}')
-    template_obj = Template(template_str)
-    
-    return template_obj.substitute(feedback=feedback)
+    if not prompt_template:
+        raise ValueError("프롬프트 템플릿이 비어있습니다. XML 파일을 확인해주세요.")
+        
+    try:
+        # 템플릿에 피드백 텍스트 삽입
+        prompt = prompt_template.replace('{{feedback}}', feedback)
+        
+        # 디버깅을 위해 최종 프롬프트 길이 출력
+        print(f"최종 프롬프트 길이: {len(prompt)} 문자")
+        
+        return prompt
+    except Exception as e:
+        print(f"프롬프트 생성 중 오류 발생: {e}")
+        raise
 
 # .env 파일 로드
 load_dotenv()
@@ -50,27 +100,55 @@ logging.langsmith("scorer-llm")
 
 class ClaudeFeedbackScorer:
     """
-    Claude API를 사용하여 피드백을 분석하고 점수를 매기는 클래스
+    Claude API를 사용하여 피드백 텍스트를 평가하는 클래스
     """
-
-    def __init__(self, model_name="claude-3-haiku-20240307", max_tokens=5000):
+    
+    # Claude 모델별 최대 토큰 제한
+    MODEL_TOKEN_LIMITS = {
+        "claude-3-haiku-20240307": 4096,
+        "claude-3-sonnet-20240229": 8192,
+        "claude-3-opus-20240229": 16384
+    }
+    
+    def __init__(self, model_name="claude-3-haiku-20240307", max_tokens=None):
         """
-        ClaudeFeedbackScorer 초기화
-
+        초기화 함수
+        
         Args:
             model_name (str): 사용할 Claude 모델 이름
-            max_tokens (int): 최대 토큰 수
+            max_tokens (int): 최대 토큰 수 (None인 경우 모델 기본값 사용)
         """
-        self.model_name = model_name
-        self.max_tokens = max_tokens
-
-        # API 키는 LangChain이 자동으로 환경 변수에서 가져옴
-        # LLM 모델 초기화
+        # 환경 변수 로드
+        load_dotenv()
+        
+        # LangSmith 추적 비활성화 (403 Forbidden 에러 방지)
+        os.environ["LANGSMITH_TRACING"] = "false"
+        
+        # 모델에 맞는 최대 토큰 설정
+        if max_tokens is None:
+            max_tokens = self.MODEL_TOKEN_LIMITS.get(model_name, 4000)
+        else:
+            # 사용자 지정 토큰이 모델 제한을 초과하는 경우 조정
+            model_limit = self.MODEL_TOKEN_LIMITS.get(model_name, 4000)
+            if max_tokens > model_limit:
+                print(f"경고: 지정한 max_tokens({max_tokens})가 {model_name}의 제한({model_limit})을 초과하여 {model_limit}으로 조정됩니다.")
+                max_tokens = model_limit
+        
+        # Claude API 설정
         self.llm = ChatAnthropic(
-            model=model_name,
-            temperature=0,
+            model_name=model_name,
             max_tokens=max_tokens,
+            temperature=0.0
         )
+        
+        # 저장 경로 설정 - 프로젝트 루트의 절대 경로 사용
+        self.save_dir = os.path.join(project_root, "data", "feedback_scores_log")
+        os.makedirs(self.save_dir, exist_ok=True)
+        print(f"결과 저장 경로: {self.save_dir}")
+        # 저장 경로가 존재하는지 확인
+        if not os.path.exists(self.save_dir):
+            print(f"경고: 저장 경로 {self.save_dir}가 존재하지 않습니다. 생성을 시도합니다.")
+            os.makedirs(self.save_dir, exist_ok=True)
 
     def score_feedback(self, feedback_text):
         """
@@ -155,9 +233,10 @@ class ClaudeFeedbackScorer:
         Returns:
             str: 저장된 파일 경로
         """
-        os.makedirs('data/feedback_scores', exist_ok=True)
+        # 이미 초기화 시 self.save_dir을 설정했으므로 그것을 사용
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        file_path = f'data/feedback_scores/feedback_score_{timestamp}.json'
+        file_name = f'feedback_score_{timestamp}.json'
+        file_path = os.path.join(self.save_dir, file_name)
         
         with open(file_path, 'w', encoding='utf-8') as f:
             json.dump(result, f, ensure_ascii=False, indent=2)

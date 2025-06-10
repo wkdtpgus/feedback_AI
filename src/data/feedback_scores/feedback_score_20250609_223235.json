@@ -1,0 +1,198 @@
+{
+  "success": true,
+  "result": {
+    "feedback_scoring": [
+      {
+        "category": "Goal and Outcome Focus",
+        "items": [
+          {
+            "item": "Result-oriented expression",
+            "score": 1,
+            "reason": "The feedback text directly mentions specific 'deliverables' such as 'obleot' and 'completion processing'."
+          },
+          {
+            "item": "Connection to work objectives",
+            "score": 1,
+            "reason": "The feedback text clearly connects to the recipient's work objectives by mentioning the need to 'check obleot one more time before leaving work' and 'accurately record the time'."
+          },
+          {
+            "item": "Evidence of performance/non-performance",
+            "score": 0,
+            "reason": "The feedback text does not provide any objective 'numbers', 'data', or 'facts' as evidence of the recipient's performance or non-performance."
+          },
+          {
+            "item": "Focus on actions rather than individuals",
+            "score": 1,
+            "reason": "The feedback text focuses on the specific 'actions' the recipient should take, such as 'checking obleot' and 'completing the processing', without mentioning any personal traits or attitudes."
+          },
+          {
+            "item": "Encouragement of behavior change",
+            "score": 1,
+            "reason": "The feedback text encourages the recipient to 'change' their behavior by 'checking obleot one more time' and 'accurately recording the time' before leaving work."
+          }
+        ],
+        "total_score": 4
+      },
+      {
+        "category": "Tone and Attitude of Expression",
+        "items": [
+          {
+            "item": "Absence of blame/emotion",
+            "score": 1,
+            "reason": "The feedback text does not contain any words or sentences expressing 'blame' or 'emotion'."
+          },
+          {
+            "item": "Inclusion of encouragement/recognition",
+            "score": 0,
+            "reason": "The feedback text does not explicitly acknowledge or encourage the recipient's 'efforts' or 'positive aspects'."
+          },
+          {
+            "item": "Collaborative tone",
+            "score": 1,
+            "reason": "The tone of the feedback text is cooperative, suggesting 'improvement together' rather than commanding."
+          },
+          {
+            "item": "Ease of feedback acceptance",
+            "score": 1,
+            "reason": "The tone and expression of the feedback text are structured in a way that does not make the recipient feel 'defensive' or 'resistant'."
+          },
+          {
+            "item": "Promotion of self-improvement",
+            "score": 0,
+            "reason": "The feedback text does not encourage the recipient to 'think' or 'propose' their own 'improvement methods'."
+          }
+        ],
+        "total_score": 3
+      },
+      {
+        "category": "Specificity: Content and Context",
+        "items": [
+          {
+            "item": "Inclusion of specific examples",
+            "score": 1,
+            "reason": "The feedback text clearly mentions the specific 'deliverable' of 'obleot' and the 'completion processing' as examples."
+          },
+          {
+            "item": "Clear improvement points",
+            "score": 1,
+            "reason": "The feedback text concretely suggests 'what' (checking obleot, accurately recording time) and 'how' (one more time before leaving work) to improve."
+          },
+          {
+            "item": "Inclusion of metrics/standards",
+            "score": 1,
+            "reason": "The feedback text includes the specific 'time-related information' of 'before leaving work'."
+          },
+          {
+            "item": "Distinction of work phases",
+            "score": 0,
+            "reason": "The feedback text does not clearly distinguish or mention any 'work progress stages'."
+          },
+          {
+            "item": "Avoidance of ambiguous expressions",
+            "score": 1,
+            "reason": "The feedback text avoids 'vague and abstract expressions' and is written in a clear, specific manner."
+          }
+        ],
+        "total_score": 4
+      },
+      {
+        "category": "Clarity: Sentence/Language Structure",
+        "items": [
+          {
+            "item": "Use of simple language",
+            "score": 1,
+            "reason": "The feedback text is written in 'easy-to-understand language' without excessive professional jargon or difficult words."
+          },
+          {
+            "item": "Logical flow",
+            "score": 1,
+            "reason": "The subjects and predicates match within the sentences, and the arrangement and composition of the sentences are natural and consistent."
+          },
+          {
+            "item": "Absence of redundant expressions",
+            "score": 1,
+            "reason": "The feedback text is written concisely without repeating the same meaning."
+          },
+          {
+            "item": "Avoidance of double negatives",
+            "score": 1,
+            "reason": "The feedback text does not contain any expressions with double negatives that could obscure the meaning."
+          },
+          {
+            "item": "Readable length",
+            "score": 1,
+            "reason": "The sentences in the feedback text are of appropriate length for easy reading, within the recommended 25 words."
+          }
+        ],
+        "total_score": 5
+      },
+      {
+        "category": "Recipient Customization",
+        "items": [
+          {
+            "item": "Consideration of role",
+            "score": 1,
+            "reason": "The feedback text includes expectations or content based on the recipient's current role, such as 'checking obleot' and 'completing the processing'."
+          },
+          {
+            "item": "Reflection of career level",
+            "score": 0,
+            "reason": "The feedback text does not reflect any tone or expectations appropriate for the recipient's specific career level."
+          },
+          {
+            "item": "Consideration of resource situation",
+            "score": 0,
+            "reason": "The feedback text does not mention or reflect any limitations of specific resources and physical conditions within the organization."
+          },
+          {
+            "item": "Reflection of work context",
+            "score": 0,
+            "reason": "The feedback text does not comprehensively mention or reflect various contexts across the organization and environment."
+          },
+          {
+            "item": "Connection to feedback history",
+            "score": 0,
+            "reason": "The feedback text does not explicitly mention any previous feedback content or improvement efforts by the recipient."
+          }
+        ],
+        "total_score": 1
+      },
+      {
+        "category": "Future Orientation and Feasibility",
+        "items": [
+          {
+            "item": "Expression of expectations",
+            "score": 1,
+            "reason": "The feedback text explicitly expresses a positive expectation for the recipient's future performance by encouraging them to 'check obleot one more time' and 'accurately record the time'."
+          },
+          {
+            "item": "Suggestion of improvement ideas",
+            "score": 1,
+            "reason": "The feedback text includes concrete and feasible improvement ideas, such as 'checking obleot one more time' and 'accurately recording the time'."
+          },
+          {
+            "item": "Feasibility",
+            "score": 1,
+            "reason": "The goals and solutions proposed in the feedback text are actually feasible in the recipient's realistic situation."
+          },
+          {
+            "item": "Long-term growth perspective",
+            "score": 0,
+            "reason": "The feedback text does not include any content related to the recipient's long-term capability enhancement or career growth."
+          },
+          {
+            "item": "Encouragement of self-direction",
+            "score": 0,
+            "reason": "The feedback text does not encourage the recipient to seek or decide on their own problem-solving methods."
+          }
+        ],
+        "total_score": 3
+      }
+    ],
+    "final_score": 20
+  },
+  "file_path": "/Users/kimjoonhee/Documents/Orblit_AI/data/feedback_scores/feedback_score_20250609_223235.json",
+  "final_score": 0,
+  "timestamp": "20250609_223235",
+  "feedback_text": "두분다 퇴근전에는 오블릿 한번 더 확인하고 완료처리랑 시간대 표기 확실하게 해주세요"
+}

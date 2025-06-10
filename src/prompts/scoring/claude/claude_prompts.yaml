@@ -67,66 +67,66 @@ generate_optimized_feedback_scoring_prompt_binary:
             {
                 "category": "Goal and Outcome Focus",
                 "items": [
-                    {"item": "Result-oriented expression", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Connection to work objectives", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Evidence of performance/non-performance", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Focus on actions rather than individuals", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Encouragement of behavior change", "score": [0 or 1], "reason": "[reason for score]"}
+                    {"item": "Result-oriented expression", "score": [0 or 1]},
+                    {"item": "Connection to work objectives", "score": [0 or 1]},
+                    {"item": "Evidence of performance/non-performance", "score": [0 or 1]},
+                    {"item": "Focus on actions rather than individuals", "score": [0 or 1]},
+                    {"item": "Encouragement of behavior change", "score": [0 or 1]}
                 ],
                 "total_score": [sum of item scores]
             },
             {
                 "category": "Tone and Attitude of Expression",
                 "items": [
-                    {"item": "Absence of blame/emotion", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Inclusion of encouragement/recognition", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Collaborative tone", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Ease of feedback acceptance", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Promotion of self-improvement", "score": [0 or 1], "reason": "[reason for score]"}
+                    {"item": "Absence of blame/emotion", "score": [0 or 1]},
+                    {"item": "Inclusion of encouragement/recognition", "score": [0 or 1]},
+                    {"item": "Collaborative tone", "score": [0 or 1]},
+                    {"item": "Ease of feedback acceptance", "score": [0 or 1]},
+                    {"item": "Promotion of self-improvement", "score": [0 or 1]}
                 ],
                 "total_score": [sum of item scores]
             },
             {
                 "category": "Specificity: Content and Context",
                 "items": [
-                    {"item": "Inclusion of specific examples", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Clear improvement points", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Inclusion of metrics/standards", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Distinction of work phases", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Avoidance of ambiguous expressions", "score": [0 or 1], "reason": "[reason for score]"}
+                    {"item": "Inclusion of specific examples", "score": [0 or 1]},
+                    {"item": "Clear improvement points", "score": [0 or 1]},
+                    {"item": "Inclusion of metrics/standards", "score": [0 or 1]},
+                    {"item": "Distinction of work phases", "score": [0 or 1]},
+                    {"item": "Avoidance of ambiguous expressions", "score": [0 or 1]}
                 ],
                 "total_score": [sum of item scores]
             },
             {
                 "category": "Clarity: Sentence/Language Structure",
                 "items": [
-                    {"item": "Use of simple language", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Logical flow", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Absence of redundant expressions", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Avoidance of double negatives", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Readable length", "score": [0 or 1], "reason": "[reason for score]"}
+                    {"item": "Use of simple language", "score": [0 or 1]},
+                    {"item": "Logical flow", "score": [0 or 1]},
+                    {"item": "Absence of redundant expressions", "score": [0 or 1]},
+                    {"item": "Avoidance of double negatives", "score": [0 or 1]},
+                    {"item": "Readable length", "score": [0 or 1]}
                 ],
                 "total_score": [sum of item scores]
             },
             {
                 "category": "Recipient Customization",
                 "items": [
-                    {"item": "Consideration of role", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Reflection of career level", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Consideration of resource situation", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Reflection of work context", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Connection to feedback history", "score": [0 or 1], "reason": "[reason for score]"}
+                    {"item": "Consideration of role", "score": [0 or 1]},
+                    {"item": "Reflection of career level", "score": [0 or 1]},
+                    {"item": "Consideration of resource situation", "score": [0 or 1]},
+                    {"item": "Reflection of work context", "score": [0 or 1]},
+                    {"item": "Connection to feedback history", "score": [0 or 1]}
                 ],
                 "total_score": [sum of item scores]
             },
             {
                 "category": "Future Orientation and Feasibility",
                 "items": [
-                    {"item": "Expression of expectations", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Suggestion of improvement ideas", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Feasibility", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Long-term growth perspective", "score": [0 or 1], "reason": "[reason for score]"},
-                    {"item": "Encouragement of self-direction", "score": [0 or 1], "reason": "[reason for score]"}
+                    {"item": "Expression of expectations", "score": [0 or 1]},
+                    {"item": "Suggestion of improvement ideas", "score": [0 or 1]},
+                    {"item": "Feasibility", "score": [0 or 1]},
+                    {"item": "Long-term growth perspective", "score": [0 or 1]},
+                    {"item": "Encouragement of self-direction", "score": [0 or 1]}
                 ],
                 "total_score": [sum of item scores]
             }

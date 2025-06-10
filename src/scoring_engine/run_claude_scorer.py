@@ -2,7 +2,6 @@
 Claude API를 사용한 피드백 스코어링 실행 파일
 """
 
-import os
 import sys
 import argparse
 
@@ -59,7 +58,15 @@ def main():
     # 결과 출력
     if result["success"]:
         print("\n===== 피드백 평가 결과 =====")
-        print(f"결과가 다음 파일에 저장되었습니다: {result['file_path']}")
+        # 절대 경로로 파일 경로 출력
+        import os
+        absolute_path = os.path.abspath(result['file_path'])
+        print(f"결과가 다음 파일에 저장되었습니다: {absolute_path}")
+        # 파일이 존재하는지 확인
+        if os.path.exists(absolute_path):
+            print(f"파일 확인 완료: {os.path.getsize(absolute_path)} 바이트")
+        else:
+            print("경고: 파일이 생성되지 않았습니다.")
     else:
         print(f"\n오류 발생: {result['error']}")
 
