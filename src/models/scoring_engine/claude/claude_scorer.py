@@ -11,7 +11,7 @@ from langchain_teddynote import logging
 
 # XML 파일 불러오기
 script_dir = os.path.dirname(os.path.abspath(__file__))
-project_root = os.path.abspath(os.path.join(script_dir, "../.."))
+project_root = os.path.abspath(os.path.join(script_dir, "../../../.."))
 prompt_path = os.path.join(project_root, "src/prompts/scoring/claude/claude_prompts.xml")
 
 # XML 파일을 읽어서 템플릿 추출
@@ -202,43 +202,98 @@ class ClaudeFeedbackScorer:
                         json_match_alt = re.search(json_pattern_alt, content_text)
                         
                         if json_match_alt:
-                            try:
-                                json_str = json_match_alt.group(1).strip()
-                                result = json.loads(json_str)
-                            except json.JSONDecodeError:
-                                # 시나리오 4: 원본 응답 사용
-                                result = {"raw_response": content_text}
+                            json_str = json_match_alt.group(1).strip()
+                            result = json.loads(json_str)
                         else:
-                            # JSON을 찾을 수 없는 경우 원본 응답 사용
-                            result = {"raw_response": content_text}
-            except json.JSONDecodeError:
-                # JSON 파싱 실패 시 원본 응답 사용
-                result = {"raw_response": content_text}
-            
-            # 결과 저장
-            file_path = self._save_result(result)
-
-            return {"success": True, "result": result, "file_path": file_path}
-
+                            # JSON을 찾을 수 없는 경우
+                            return self._create_error_result("응답에서 JSON 형식을 찾을 수 없습니다.")
+                
+                # 결과 저장
+                return self._save_result(result, feedback_text)
+                
+            except json.JSONDecodeError as e:
+                # JSON 파싱 오류
+                return self._create_error_result(f"JSON 파싱 오류: {str(e)}")
+                
         except Exception as e:
-            return {"success": False, "error": f"오류 발생: {str(e)}"}
+            # 기타 오류
+            return self._create_error_result(f"피드백 평가 중 오류 발생: {str(e)}")
 
-    def _save_result(self, result):
+    def _parse_response(self, response_text):
         """
-        결과를 JSON 파일로 저장합니다.
-
-        Args:
-            result (dict): 저장할 결과 객체
-
-        Returns:
-            str: 저장된 파일 경로
-        """
-        # 이미 초기화 시 self.save_dir을 설정했으므로 그것을 사용
-        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        file_name = f'feedback_score_{timestamp}.json'
-        file_path = os.path.join(self.save_dir, file_name)
+        LLM 응답에서 JSON 부분을 추출하고 파싱합니다.
         
-        with open(file_path, 'w', encoding='utf-8') as f:
-            json.dump(result, f, ensure_ascii=False, indent=2)
+        Args:
+            response_text (str): LLM 응답 텍스트
+            
+        Returns:
+            dict: 파싱된 JSON 결과
+        """
+        # JSON 부분 추출 (마크다운 코드 블록 또는 직접 JSON)
+        json_pattern = r"```(?:json)?\s*({[\s\S]*?})\s*```"
+        json_match = re.search(json_pattern, response_text)
+        
+        if json_match:
+            # JSON 문자열 추출
+            json_str = json_match.group(1).strip()
+            # JSON 파싱
+            return json.loads(json_str)
+        else:
+            # 코드 블록 없이 응답이 직접 JSON 형태인 경우
+            return json.loads(response_text)
 
-        return file_path
+    def _save_result(self, result, feedback_text):
+        """
+        평가 결과를 JSON 파일로 저장합니다.
+        
+        Args:
+            result (dict): 평가 결과
+            feedback_text (str): 원본 피드백 텍스트
+            
+        Returns:
+            dict: 저장 결과 정보
+        """
+        try:
+            # 타임스탬프 생성
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            
+            # 저장할 데이터 구성
+            data = {
+                "timestamp": timestamp,
+                "feedback": feedback_text,
+                "scores": result
+            }
+            
+            # 파일명 생성
+            filename = f"feedback_score_{timestamp}.json"
+            file_path = os.path.join(self.save_dir, filename)
+            
+            # JSON 파일로 저장
+            with open(file_path, 'w', encoding='utf-8') as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+            
+            # 성공 결과 반환
+            return {
+                "success": True,
+                "file_path": file_path,
+                "scores": result
+            }
+            
+        except Exception as e:
+            # 저장 중 오류 발생
+            return self._create_error_result(f"결과 저장 중 오류 발생: {str(e)}")
+
+    def _create_error_result(self, error_message):
+        """
+        오류 결과를 생성합니다.
+        
+        Args:
+            error_message (str): 오류 메시지
+            
+        Returns:
+            dict: 오류 정보
+        """
+        return {
+            "success": False,
+            "error": error_message
+        }

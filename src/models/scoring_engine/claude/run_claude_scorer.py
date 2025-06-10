@@ -4,13 +4,14 @@ Claude API를 사용한 피드백 스코어링 실행 파일
 
 import sys
 import argparse
+import os
 
 # 환경 변수 로딩
 from dotenv import load_dotenv
 load_dotenv()
 
 # 현재 디렉토리의 claude_scorer 모듈 임포트
-from claude_scorer import ClaudeFeedbackScorer
+from src.models.scoring_engine.claude.claude_scorer import ClaudeFeedbackScorer
 
 
 def main():
@@ -59,7 +60,6 @@ def main():
     if result["success"]:
         print("\n===== 피드백 평가 결과 =====")
         # 절대 경로로 파일 경로 출력
-        import os
         absolute_path = os.path.abspath(result['file_path'])
         print(f"결과가 다음 파일에 저장되었습니다: {absolute_path}")
         # 파일이 존재하는지 확인

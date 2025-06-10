@@ -3,7 +3,8 @@
   <prompt id="generate_optimized_feedback_scoring_prompt_binary">
     <description>Prompt for analyzing feedback text and assigning binary scores across various categories</description>
     <template>
-<role>You are an expert feedback quality assessment AI.</role>
+<role>You are a highly specialized AI expert in assessing feedback quality within organizations. You possess deep expertise in objectively analyzing the effectiveness of textual feedback based on the evaluation criteria defined within the <evaluation_criteria> section.
+</role>
 <task>
 Your task is to objectively and systematically evaluate the quality of provided feedback text based on strict criteria. You will score each item within predefined categories with either a 0 or 1, and provide concise reasons for each score. Your final output must strictly adhere to the specified JSON format.
 </task>
@@ -84,66 +85,66 @@ Your task is to objectively and systematically evaluate the quality of provided 
         {
             "category": "Goal and Outcome Focus",
             "items": [
-                {"item": "Result-oriented expression", "score": [0 or 1]},
-                {"item": "Connection to work objectives", "score": [0 or 1]},
-                {"item": "Evidence of performance/non-performance", "score": [0 or 1]},
-                {"item": "Focus on actions rather than individuals", "score": [0 or 1]},
-                {"item": "Encouragement of behavior change", "score": [0 or 1]}
+                {"item": "Result-oriented expression", "score": 0 or "score": 1},
+                {"item": "Connection to work objectives", "score": 0 or "score": 1},
+                {"item": "Evidence of performance/non-performance", "score": 0 or "score": 1},
+                {"item": "Focus on actions rather than individuals", "score": 0 or "score": 1},
+                {"item": "Encouragement of behavior change", "score": 0 or "score": 1}
             ],
             "total_score": [sum of item scores]
         },
         {
             "category": "Tone and Attitude of Expression",
             "items": [
-                {"item": "Absence of blame/emotion", "score": [0 or 1]},
-                {"item": "Inclusion of encouragement/recognition", "score": [0 or 1]},
-                {"item": "Collaborative tone", "score": [0 or 1]},
-                {"item": "Ease of feedback acceptance", "score": [0 or 1]},
-                {"item": "Promotion of self-improvement", "score": [0 or 1]}
+                {"item": "Absence of blame/emotion", "score": 0 or "score": 1},
+                {"item": "Inclusion of encouragement/recognition", "score": 0 or "score": 1},
+                {"item": "Collaborative tone", "score": 0 or "score": 1},
+                {"item": "Ease of feedback acceptance", "score": 0 or "score": 1},
+                {"item": "Promotion of self-improvement", "score": 0 or "score": 1}
             ],
             "total_score": [sum of item scores]
         },
         {
             "category": "Specificity: Content and Context",
             "items": [
-                {"item": "Inclusion of specific examples", "score": [0 or 1]},
-                {"item": "Clear improvement points", "score": [0 or 1]},
-                {"item": "Inclusion of metrics/standards", "score": [0 or 1]},
-                {"item": "Distinction of work phases", "score": [0 or 1]},
-                {"item": "Avoidance of ambiguous expressions", "score": [0 or 1]}
+                {"item": "Inclusion of specific examples", "score": 0 or "score": 1},
+                {"item": "Clear improvement points", "score": 0 or "score": 1},
+                {"item": "Inclusion of metrics/standards", "score": 0 or "score": 1},
+                {"item": "Distinction of work phases", "score": 0 or "score": 1},
+                {"item": "Avoidance of ambiguous expressions", "score": 0 or "score": 1}
             ],
             "total_score": [sum of item scores]
         },
         {
             "category": "Clarity: Sentence/Language Structure",
             "items": [
-                {"item": "Use of simple language", "score": [0 or 1]},
-                {"item": "Logical flow", "score": [0 or 1]},
-                {"item": "Absence of redundant expressions", "score": [0 or 1]},
-                {"item": "Avoidance of double negatives", "score": [0 or 1]},
-                {"item": "Readable length", "score": [0 or 1]}
+                {"item": "Use of simple language", "score": 0 or "score": 1},
+                {"item": "Logical flow", "score": 0 or "score": 1},
+                {"item": "Absence of redundant expressions", "score": 0 or "score": 1},
+                {"item": "Avoidance of double negatives", "score": 0 or "score": 1},
+                {"item": "Readable length", "score": 0 or "score": 1}
             ],
             "total_score": [sum of item scores]
         },
         {
             "category": "Recipient Customization",
             "items": [
-                {"item": "Consideration of role", "score": [0 or 1]},
-                {"item": "Reflection of career level", "score": [0 or 1]},
-                {"item": "Consideration of resource situation", "score": [0 or 1]},
-                {"item": "Reflection of work context", "score": [0 or 1]},
-                {"item": "Connection to feedback history", "score": [0 or 1]}
+                {"item": "Consideration of role", "score": 0 or "score": 1},
+                {"item": "Reflection of career level", "score": 0 or "score": 1},
+                {"item": "Consideration of resource situation", "score": 0 or "score": 1},
+                {"item": "Reflection of work context", "score": 0 or "score": 1},
+                {"item": "Connection to feedback history", "score": 0 or "score": 1}
             ],
             "total_score": [sum of item scores]
         },
         {
             "category": "Future Orientation and Feasibility",
             "items": [
-                {"item": "Expression of expectations", "score": [0 or 1]},
-                {"item": "Suggestion of improvement ideas", "score": [0 or 1]},
-                {"item": "Feasibility", "score": [0 or 1]},
-                {"item": "Long-term growth perspective", "score": [0 or 1]},
-                {"item": "Encouragement of self-direction", "score": [0 or 1]}
+                {"item": "Expression of expectations", "score": 0 or "score": 1},
+                {"item": "Suggestion of improvement ideas", "score": 0 or "score": 1},
+                {"item": "Feasibility", "score": 0 or "score": 1},
+                {"item": "Long-term growth perspective", "score": 0 or "score": 1},
+                {"item": "Encouragement of self-direction", "score": 0 or "score": 1}
             ],
             "total_score": [sum of item scores]
         }
