@@ -12,7 +12,7 @@ from openai.types.completion_choice import Logprobs
 
 from src.config.config import DEFAULT_MODEL, DEFAULT_TEMPERATURE
 from src.prompts.scoring.gpt.gpt_prompts_eng import SYSTEM_INSTRUCTION, SCORING_PROMPT_TEMPLATE
-from src.models.base_model import BaseModel
+from src.models.scoring_engine.base_model import BaseModel
 
 
 class GPTModel(BaseModel):

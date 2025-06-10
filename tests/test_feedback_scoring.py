@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # 스코어링 엔진 임포트 - 프로젝트 구조에 따라 임포트
-from src.scoring_engine import feedback_scorer
+from src.models.scoring_engine.gpt import feedback_scorer
 
 def test_feedback_scoring(example_index=None):
     """피드백 스코어링 기능 테스트

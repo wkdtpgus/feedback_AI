@@ -3,8 +3,8 @@ import re
 import traceback
 from typing import Dict, Any, List, Optional
 
-from src.models import GPTModel
-from src.scoring_engine.structure import FeedbackScoreResult, CriterionScore
+from src.models.scoring_engine.gpt.gpt_model import GPTModel
+from src.models.scoring_engine.gpt.structure import FeedbackScoreResult, CriterionScore
 from src.config.config import SCORING_CRITERIA
 
 # SCORING_CRITERIA에서 필요한 상수 추출
@@ -36,7 +36,9 @@ class FeedbackScorer:
     def __init__(self, 
                  model_name = None, 
                  temperature = None,
-                 api_key = None):
+                 api_key = None,
+                 system_instruction = None,
+                 prompt_template = None):
         """
         FeedbackScorer 초기화
         
@@ -44,6 +46,8 @@ class FeedbackScorer:
             model_name: 사용할 모델 이름(기본값: config에서 정의된 DEFAULT_MODEL)
             temperature: 응답 다양성 조정 파라미터 (기본값: config.DEFAULT_TEMPERATURE)
             api_key: API 키 (기본값: 환경 변수에서 가져옴)
+            system_instruction: 시스템 인스트럭션 (기본값: None)
+            prompt_template: 프롬프트 템플릿 (기본값: None)
         """
         # 모델 인스턴스 생성 - 매개변수가 None이 아닌 경우에만 전달
         model_params = {}
@@ -54,8 +58,11 @@ class FeedbackScorer:
         if api_key is not None:
             model_params['api_key'] = api_key
         
+        # 시스템 인스트럭션과 프롬프트 템플릿 저장
+        self.system_instruction = system_instruction
+        self.prompt_template = prompt_template
+        
         # GPT 모델 초기화
-        from src.models.gpt_model import GPTModel
         self.model = GPTModel(**model_params)
     
     def score_feedback(self, feedback: str) -> FeedbackScoreResult:
