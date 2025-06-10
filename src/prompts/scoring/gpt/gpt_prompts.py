@@ -144,11 +144,9 @@ SCORING_PROMPT_TEMPLATE = """
   "total_score": 0,
   "strengths": ["...", "...", "..."],
   "improvement_areas": ["...", "...", "..."],
-  "improved_feedback_suggestion": "..."
 }
 ```
 
 각 카테고리의 점수는 해당 카테고리의 세부 항목 점수의 합입니다. 총점은 모든 카테고리 점수의 합입니다.
 강점(strengths)은 높은 점수를 받은 영역, 개선 영역(improvement_areas)은 낮은 점수를 받은 영역을 나타냅니다.
-개선된 피드백 제안(improved_feedback_suggestion)은 원래 피드백을 개선한 예시입니다.
 """
