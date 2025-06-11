@@ -40,12 +40,12 @@ Orblit_AI/
 │   │   └── feedback_scores_log/ # 피드백 점수 로그 저장
 │   ├── models/                # 모델 관련 코드
 │   │   └── scoring_engine/    # 피드백 스코어링 엔진
-│   │       ├── Claude/        # Claude 모델 스코어링 구현
-│   │       └── GPT/           # GPT 모델 스코어링 구현(추후 구현 예정)
+│   │       ├── claude/        # Claude 모델 스코어링 구현
+│   │       └── gpt/           # GPT 모델 스코어링 구현
 │   ├── prompts/               # 프롬프트 템플릿
 │   │   └── scoring/           # 스코어링 관련 프롬프트
-│   │       ├── gpt/           # GPT 모델용 프롬프트
-│   │       └── claude/        # Claude 모델용 프롬프트
+│   │       ├── claude/        # Claude 모델용 프롬프트
+│   │       └── gpt/           # GPT 모델용 프롬프트
 │   ├── utils/                 # 유틸리티 함수(아직 미사용)
 │   └── web/                   # 웹 애플리케이션
 │       ├── main.py             # Streamlit 웹 애플리케이션
@@ -70,7 +70,7 @@ Orblit_AI/
 | 디렉토리 유형 | 네이밍 규칙 | 예시 |
 |------------|------------|------|
 | 기능/도메인 | `snake_case` | `scoring_engine`, `feedback_analysis` |
-| 모델명 | `PascalCase` | `Claude`, `GPT` |
+| 모델명 | `pascalcase` | `claude`, `gpt` |
 | 기본 구조 | 짧은 이름 | `src`, `docs`, `tests`, `data` |
 
 ### 파일 네이밍
