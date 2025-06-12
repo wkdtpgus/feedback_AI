@@ -44,12 +44,6 @@ def test_feedback_scoring(example_index=None):
         try:
             # 피드백 평가 수행
             result = scorer.score_feedback(feedback)
-            
-            # 디버깅 로그 출력
-            if hasattr(scorer, 'last_confidence_metrics') and scorer.last_confidence_metrics:
-                print(f"[디버깅] 평균 확신도: {scorer.last_confidence_metrics.get('average_token_confidence', 0):.4f}")
-                
-            # 결과 저장 경로 출력 (이 부분은 gpt_scorer.py의 _save_result 메서드에서 출력됨)
                 
         except Exception as e:
             print(f"오류 발생: {e}")

@@ -28,9 +28,8 @@ class FeedbackScoreResult:
     strengths: List[str]  # 강점 목록
     improvement_areas: List[str]  # 개선 영역 목록
     
-    # 원본 및 개선된 피드백
+    # 원본 피드백
     original_feedback: str
-    improved_feedback: Optional[str] = None
     
     #메서드
     def get_category_scores(self) -> Dict[str, int]:
@@ -84,7 +83,7 @@ class FeedbackScoreResult:
         summary = f"총점: {self.total_score}/30\n\n"
         summary += "카테고리별 점수:\n"
         
-        # 카테고리 이름과 설명
+        # 카테고리 이름과 점수만 간략히 표시
         category_names = {
             "objective_focus": "목표 및 결과 중심성",
             "positive_tone": "표현의 톤과 자세",
@@ -97,37 +96,8 @@ class FeedbackScoreResult:
         for key, name in category_names.items():
             category_score = category_scores[key]
             summary += f"- {name}: {category_score}/5\n"
-            
-            # 세부 항목별 점수 표시
-            # key는 현재 평가 항목(ex: "clarity")
-            subcriteria = self.get_subcriteria_scores(key)
-            # 디버그 출력 제거
-            
-            if subcriteria:
-                # 부분 점수인 경우(0<점수<5) 어떤 항목이 충족/미충족인지 명확히 표시
-                if 0 < category_score < 5:
-                    summary += f"  ※ {category_score}개 항목 충족, {5-category_score}개 항목 미충족\n"
-                
-                summary += "  세부 항목 점수:\n" # 세부항목이 존재할 경우 추가
-                
-                # 미충족(0점) 항목 먼저 표시하기 위해 점수별로 정렬
-                sorted_subcriteria = sorted(
-                    subcriteria.items(), 
-                    key=lambda x: x[1].get("score", 0)
-                )
-                
-                for sub_key, sub_data in sorted_subcriteria: # 각 세부항목(sub_key)과 그에 대한 점수/설명(sub_data) 반복
-                    sub_name = sub_data.get("name", sub_key) # name: 사람이 읽기 쉬운 이름이 있으면 쓰고, 없으면 sub_key를 그대로 씀 
-                    sub_score = sub_data.get("score", "?") # score: 점수가 없으면 ? 표시
-                    
-                    # 점수에 따른 표시 방식 변경
-                    if sub_score == 0:
-                        summary += f"    - ❌ {sub_name}: {sub_score}점 - 미충족 - {sub_data.get('explanation', '')}\n"
-                    elif sub_score == 1:
-                        summary += f"    - ✅ {sub_name}: {sub_score}점 - 충족 - {sub_data.get('explanation', '')}\n"
-                    else:
-                        summary += f"    - {sub_name}: {sub_score}점 - {sub_data.get('explanation', '')}\n"
         
+        # 강점과 개선 영역
         summary += "\n강점:\n"
         for strength in self.strengths:
             summary += f"- {strength}\n"
@@ -135,8 +105,5 @@ class FeedbackScoreResult:
         summary += "\n개선 영역:\n"
         for area in self.improvement_areas:
             summary += f"- {area}\n"
-        
-        if self.improved_feedback:
-            summary += f"\n개선된 피드백 제안:\n{self.improved_feedback}\n"
         
         return summary
