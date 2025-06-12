@@ -11,8 +11,8 @@ from dotenv import load_dotenv
 # 환경 변수 로드
 load_dotenv()
 
-# 스코어링 엔진 임포트 - 프로젝트 구조에 따라 임포트
-from src.models.scoring_engine.gpt import feedback_scorer
+# 스코어링 엔진 임포트 - 직접 임포트 방식으로 변경
+from src.models.scoring_engine.gpt.gpt_scorer import GPTFeedbackScorer
 
 def test_feedback_scoring(example_index=None):
     """피드백 스코어링 기능 테스트
@@ -21,7 +21,7 @@ def test_feedback_scoring(example_index=None):
         example_index (int, optional): 테스트할 특정 예시의 인덱스 (0, 1, 2). None이면 모든 예시 테스트.
     """
     # 스코어링 엔진 초기화
-    scorer = feedback_scorer.FeedbackScorer()
+    scorer = GPTFeedbackScorer()
     
     # 테스트할 피드백 예시
     feedback_examples = [

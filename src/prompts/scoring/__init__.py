@@ -7,7 +7,7 @@
 #     SCORE_INTERPRETATION,
 #     RESPONSE_SCHEMA
 # )
-from src.prompts.scoring.gpt.gpt_prompts import (
+from src.prompts.scoring.gpt.gpt_prompts_eng_v4 import (
     SYSTEM_INSTRUCTION,
     SCORING_PROMPT_TEMPLATE
 )
