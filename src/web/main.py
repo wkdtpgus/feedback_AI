@@ -1,11 +1,18 @@
 import streamlit as st
+import sys
 import os
 import pandas as pd
 import time
 from dotenv import load_dotenv
 
+# 프로젝트 루트 경로 추가 (가장 깔끔한 방법)
+# 이 방식은 프로젝트를 어디서 실행하든 상관없이 작동합니다
+root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+if root_dir not in sys.path:
+    sys.path.insert(0, root_dir)
+
 # 절대 경로 임포트 사용
-from src.config.config import CLAUDE_MODEL, CLAUDE_TEMPERATURE, CLAUDE_TOKEN_LIMITS
+from src.config.config import CLAUDE_MODEL, CLAUDE_TEMPERATURE, CLAUDE_MODEL_TOKEN_LIMITS
 
 # 직접 모듈 임포트 사용
 from src.models.scoring_engine.claude.claude_scorer import ClaudeFeedbackScorer
@@ -63,6 +70,10 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                 # 실제 분석 결과 가져오기
                 # Claude 스코러는 'scores' 키에 결과를 저장함
                 result = response.get("scores", {})
+                
+                # scores가 비어있는 경우 response 자체를 결과로 사용 (호환성 개선)
+                if not result and isinstance(response, dict):
+                    result = response
 
                 # 디버깅용 로그
                 print(f"Response keys: {response.keys()}")
