@@ -25,7 +25,7 @@ Your task is to objectively and systematically evaluate the quality of provided 
 </instructions>
 
 <feedback_to_evaluate>
-{{feedback}}
+{feedback}
 </feedback_to_evaluate>
 
 <evaluation_criteria>
