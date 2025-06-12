@@ -9,7 +9,7 @@ from langchain.schema.runnable import RunnablePassthrough
 from dotenv import load_dotenv
 
 # 절대 경로 임포트 사용
-from src.config.config import CLAUDE_MODEL, CLAUDE_TEMPERATURE, CLAUDE_TOKEN_LIMITS
+from src.config.config import CLAUDE_MODEL, CLAUDE_TEMPERATURE, CLAUDE_MODEL_TOKEN_LIMITS
 
 # 로깅 설정
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
@@ -59,9 +59,9 @@ class ClaudeFeedbackScorer:
     Claude API를 사용하여 피드백 텍스트를 평가하는 클래스
     """
 
-    # CLAUDE_TOKEN_LIMITS는 config.py에서 import 함
+    # CLAUDE_MODEL_TOKEN_LIMITS는 config.py에서 import 함
     # 클래스 내부에서 사용하기 위해 클래스 변수로 다시 할당
-    TOKEN_LIMITS = CLAUDE_TOKEN_LIMITS
+    TOKEN_LIMITS = CLAUDE_MODEL_TOKEN_LIMITS
 
     def __init__(self, model_name=CLAUDE_MODEL, max_tokens=None):
         """
@@ -76,21 +76,7 @@ class ClaudeFeedbackScorer:
 
         # LangSmith 추적 비활성화 (403 Forbidden 에러 방지)
         #os.environ["LANGSMITH_TRACING"] = "false"
-
-        # 모델 및 토큰 설정 초기화
-        self._initialize_model_settings(model_name, max_tokens)
         
-        # 저장 경로 설정 및 생성
-        self._setup_save_directory()
-        
-    def _initialize_model_settings(self, model_name, max_tokens):
-        """
-        모델 설정 및 토큰 제한을 초기화합니다.
-        
-        Args:
-            model_name (str): 사용할 Claude 모델 이름
-            max_tokens (int): 최대 토큰 수 (None인 경우 모델 기본값 사용)
-        """
         # 모델에 맞는 최대 토큰 설정
         if max_tokens is None:
             max_tokens = self.TOKEN_LIMITS.get(model_name, 4000)
@@ -109,6 +95,9 @@ class ClaudeFeedbackScorer:
         )
         print(f"모델 초기화 완료: {model_name}, max_tokens={max_tokens}, temperature={CLAUDE_TEMPERATURE}")
         
+        # 저장 경로 설정 및 생성
+        self._setup_save_directory()
+
     def _setup_save_directory(self):
         """
         결과 저장을 위한 디렉토리를 설정하고 생성합니다.

@@ -12,7 +12,7 @@ from typing import Dict, Any, Optional, Union
 from dotenv import load_dotenv
 
 # 절대 경로 임포트 사용
-from src.config.config import CLAUDE_MODEL, CLAUDE_TOKEN_LIMITS
+from src.config.config import CLAUDE_MODEL, CLAUDE_MODEL_TOKEN_LIMITS
 
 # 같은 패키지 내에서 상대 경로 임포트 사용
 from .claude_scorer import ClaudeFeedbackScorer
