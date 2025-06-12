@@ -7,6 +7,7 @@ import json
 import re
 import math
 import traceback
+from datetime import datetime
 from typing import Dict, Any, List, Optional
 
 import openai
@@ -54,7 +55,8 @@ class GPTFeedbackScorer:
                  api_key = None,
                  system_instruction = None,
                  prompt_template = None,
-                 max_tokens = None):
+                 max_tokens = None,
+                 save_results = True):
         """
         FeedbackScorer 초기화
         
@@ -65,12 +67,14 @@ class GPTFeedbackScorer:
             system_instruction: 시스템 인스트럭션 (기본값: None)
             prompt_template: 프롬프트 템플릿 (기본값: None)
             max_tokens: 최대 토큰 수 (기본값: 모델별 기본 제한 사용)
+            save_results: 결과를 파일로 저장할지 여부 (기본값: True)
         """
         # 모델 설정
         self.model_name = model_name if model_name is not None else GPT_MODEL
         self.temperature = temperature if temperature is not None else DEFAULT_TEMPERATURE
         self.system_instruction = system_instruction if system_instruction is not None else SYSTEM_INSTRUCTION
         self.prompt_template = prompt_template if prompt_template is not None else SCORING_PROMPT_TEMPLATE
+        self.save_results = save_results
         
         # API 키 설정
         if api_key:
@@ -90,6 +94,10 @@ class GPTFeedbackScorer:
             if self.max_tokens > model_limit:
                 print(f"경고: 지정한 max_tokens({self.max_tokens})가 {self.model_name}의 제한({model_limit})을 초과하여 {model_limit}으로 조정됩니다.")
                 self.max_tokens = model_limit
+                
+        # 결과 저장 디렉토리 설정
+        if self.save_results:
+            self._setup_save_directory()
     
     def _map_category_name_to_key(self, category_name: str) -> str:
         """
@@ -289,6 +297,84 @@ class GPTFeedbackScorer:
         
         return metrics
         
+    def _setup_save_directory(self):
+        """
+        결과 저장을 위한 디렉토리를 설정하고 생성합니다.
+        """
+        # 상대 경로를 사용하여 저장 경로 설정
+        self.save_dir = os.path.abspath(os.path.join(
+            os.path.dirname(__file__), 
+            "../../../../src/data/feedback_scores/gpt"
+        ))
+        
+        # 디렉토리가 없으면 생성
+        os.makedirs(self.save_dir, exist_ok=True)
+        print(f"결과 저장 경로: {self.save_dir}")
+    
+    def _save_result(self, result, feedback_text):
+        """
+        평가 결과를 JSON 파일로 저장합니다.
+
+        Args:
+            result (FeedbackScoreResult): 평가 결과 객체
+            feedback_text (str): 원본 피드백 텍스트
+
+        Returns:
+            dict: 저장 결과 정보
+        """
+        try:
+            # 타임스탬프 생성
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+            # 저장할 데이터 구성
+            data = {
+                "timestamp": timestamp,
+                "feedback": feedback_text,
+                "model": self.model_name,
+                "scores": {
+                    "total_score": result.total_score,
+                    "categories": {}
+                },
+                "strengths": result.strengths,
+                "improvement_areas": result.improvement_areas,
+                "improved_feedback": result.improved_feedback
+            }
+            
+            # 카테고리별 점수 및 설명 추가
+            for category_key in CATEGORY_KEYS:
+                category_score = getattr(result, category_key)
+                data["scores"]["categories"][category_key] = {
+                    "score": category_score.score,
+                    "explanation": category_score.explanation,
+                    "subcriteria": {}
+                }
+                
+                # 서브크라이테리아 점수 추가
+                if category_score.subcriteria_scores:
+                    for sub_key, sub_data in category_score.subcriteria_scores.items():
+                        data["scores"]["categories"][category_key]["subcriteria"][sub_key] = {
+                            "score": sub_data["score"],
+                            "explanation": sub_data["explanation"]
+                        }
+
+            # 파일명 생성
+            filename = f"gpt_feedback_score_{timestamp}.json"
+            file_path = os.path.join(self.save_dir, filename)
+
+            # JSON 파일로 저장
+            with open(file_path, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+
+            print(f"결과가 저장되었습니다: {file_path}")
+            # 성공 결과 반환
+            return {"success": True, "file_path": file_path, "scores": data["scores"]}
+
+        except Exception as e:
+            print(f"결과 저장 중 오류 발생: {str(e)}")
+            print(traceback.format_exc())
+            # 저장 중 오류 발생
+            return {"success": False, "error": str(e)}
+    
     def score_feedback(self, feedback: str, logprobs: bool = False) -> FeedbackScoreResult:
         """
         피드백 텍스트를 평가하고 점수와 분석 결과 반환
@@ -301,22 +387,22 @@ class GPTFeedbackScorer:
             FeedbackScoreResult: 평가 결과 객체
         """
         try:
-            # 빈 피드백 체크
-            if not feedback or not feedback.strip():
-                return self._create_error_result(feedback, "피드백이 비어 있습니다.")
-            
-            # 피드백 길이 체크
-            if len(feedback) < 10:
-                return self._create_error_result(feedback, "피드백이 너무 짧습니다.")
-            
-            # OpenAI API 호출 및 결과 처리
+            # 피드백 평가 수행
             result_json = self._evaluate_feedback(feedback, logprobs)
-            return self._create_score_result(result_json, feedback)
             
-        except Exception as ex:
-            print(f"피드백 평가 중 오류 발생: {ex}")
+            # 결과 객체 생성
+            result = self._create_score_result(result_json, feedback)
+            
+            # 결과 저장 (설정된 경우)
+            if self.save_results:
+                self._save_result(result, feedback)
+                
+            return result
+            
+        except Exception as e:
+            print(f"피드백 평가 중 오류 발생: {e}")
             print(traceback.format_exc())
-            return self._create_error_result(feedback, str(ex))
+            return self._create_error_result(feedback, str(e))
     
     def _evaluate_feedback(self, feedback: str, logprobs: bool = False) -> Dict[str, Any]:
         """
