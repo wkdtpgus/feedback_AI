@@ -2,16 +2,20 @@
 Claude API를 사용한 피드백 스코어링 실행 파일
 """
 
-import sys
 import argparse
 import os
+import json
+import sys
+from typing import Dict, Any, Optional, Union
 
 # 환경 변수 로딩
 from dotenv import load_dotenv
-load_dotenv()
 
-# 상대 경로로 변경하여 다른 모듈에 대한 의존성 제거
-from claude_scorer import ClaudeFeedbackScorer
+# 절대 경로 임포트 사용
+from src.config.config import CLAUDE_MODEL, CLAUDE_MODEL_TOKEN_LIMITS
+
+# 같은 패키지 내에서 상대 경로 임포트 사용
+from .claude_scorer import ClaudeFeedbackScorer
 
 
 def main():
@@ -24,7 +28,7 @@ def main():
     parser.add_argument(
         "--model",
         type=str,
-        default="claude-3-haiku-20240307",
+        default=CLAUDE_MODEL,
         help="사용할 Claude 모델",
     )
     parser.add_argument("--max-tokens", type=int, default=4000, help="최대 토큰 수")
@@ -60,7 +64,7 @@ def main():
     if result["success"]:
         print("\n===== 피드백 평가 결과 =====")
         # 절대 경로로 파일 경로 출력
-        absolute_path = os.path.abspath(result['file_path'])
+        absolute_path = os.path.abspath(result["file_path"])
         print(f"결과가 다음 파일에 저장되었습니다: {absolute_path}")
         # 파일이 존재하는지 확인
         if os.path.exists(absolute_path):
