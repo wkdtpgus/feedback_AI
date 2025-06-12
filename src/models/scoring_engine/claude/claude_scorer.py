@@ -3,16 +3,11 @@ import json
 import logging
 import sys
 from datetime import datetime
-
-# LangChain 관련 임포트
 from langchain_anthropic import ChatAnthropic
 from langchain_core.prompts import load_prompt
 from langchain_core.output_parsers import JsonOutputParser
-
-# 환경 변수 관련
 from dotenv import load_dotenv
 
-# 절대 경로 임포트 사용
 from src.config.config import (
     CLAUDE_MODEL,
     CLAUDE_TEMPERATURE,
@@ -33,27 +28,21 @@ root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."
 if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
-
 class ClaudeFeedbackScorer:
     """
     Claude API를 사용하여 피드백 텍스트를 평가하는 클래스
     LangChain의 JsonOutputParser를 활용하여 응답 파싱을 자동화합니다.
     """
 
-    # CLAUDE_MODEL_TOKEN_LIMITS는 config.py에서 import 함
-    # 클래스 내부에서 사용하기 위해 클래스 변수로 다시 할당
     TOKEN_LIMITS = CLAUDE_MODEL_TOKEN_LIMITS
 
     def __init__(self, model_name=CLAUDE_MODEL, max_tokens=None):
         """
         초기화 함수
-
         Args:
             model_name (str): 사용할 Claude 모델 이름
             max_tokens (int): 최대 토큰 수 (None인 경우 모델 기본값 사용)
         """
-        # 환경 변수 로드
-        load_dotenv()
 
         # 모델에 맞는 최대 토큰 설정
         if max_tokens is None:
@@ -78,36 +67,11 @@ class ClaudeFeedbackScorer:
         # 저장 경로 설정 및 생성
         self._setup_save_directory()
 
-    def _setup_save_directory(self):
-        """
-        결과 저장을 위한 디렉토리를 설정하고 생성합니다.
-        """
-        # 상대 경로를 사용하여 저장 경로 설정
-        self.save_dir = os.path.abspath(
-            os.path.join(os.path.dirname(__file__), "../../../../data/feedback_scores")
-        )
-
-        # 로그용 디렉토리도 설정 (기존 코드와 호환성 유지)
-        self.log_dir = os.path.abspath(
-            os.path.join(
-                os.path.dirname(__file__), "../../../../data/feedback_scores_log"
-            )
-        )
-
-        # 디렉토리가 없으면 생성
-        os.makedirs(self.save_dir, exist_ok=True)
-        os.makedirs(self.log_dir, exist_ok=True)
-        print(f"결과 저장 경로: {self.save_dir}")
-        print(f"로그 저장 경로: {self.log_dir}")
-
     def score_feedback(self, feedback_text):
         """
-        피드백 텍스트를 분석하여 점수를 매깁니다.
-        LangChain의 JsonOutputParser를 사용하여 응답을 자동으로 파싱합니다.
-
+        피드백 텍스트를 분석하여 점수를 계산
         Args:
             feedback_text (str): 평가할 피드백 텍스트
-
         Returns:
             dict: 피드백 점수 및 분석 결과
         """
@@ -119,63 +83,68 @@ class ClaudeFeedbackScorer:
                 "src/prompts/scoring/claude/claude_prompts.yaml"
             )
             logger.info("프롬프트 템플릿을 성공적으로 로드했습니다.")
-        except Exception as e:
-            logger.error(f"프롬프트 템플릿 로드 실패: {e}")
+        except (FileNotFoundError, IOError) as e:
+            logger.error(f"프롬프트 템플릿 파일을 찾을 수 없거나 읽을 수 없습니다: {e}")
+            raise
+        except ValueError as e:
+            logger.error(f"프롬프트 템플릿 형식이 잘못되었습니다: {e}")
             raise
 
+        # 빈 피드백 체크
+        if not feedback_text or not feedback_text.strip():
+            return {"success": False, "error": "피드백이 비어 있습니다."}
+
+        # 피드백 길이 체크
+        if len(feedback_text) < 10:
+            return {"success": False, "error": "피드백이 너무 짧습니다."}
+
         try:
-            # 빈 피드백 체크
-            if not feedback_text or not feedback_text.strip():
-                return {"success": False, "error": "피드백이 비어 있습니다."}
-
-            # 피드백 길이 체크
-            if len(feedback_text) < 10:
-                return {"success": False, "error": "피드백이 너무 짧습니다."}
-
             # 프롬프트 포맷팅 및 LLM 체인 구성
             formatted_prompt = self.prompt_template.format(feedback=feedback_text)
+            
+            # LLM 호출
+            response = self.llm.invoke(formatted_prompt)
+            content_text = response.content
 
-            try:
-                # LLM 호출
-                response = self.llm.invoke(formatted_prompt)
-                content_text = response.content
+            # JsonOutputParser를 사용하여 직접 파싱
+            self.parser = JsonOutputParser()
+            result = self.parser.parse(content_text)
 
-                # JsonOutputParser를 사용하여 직접 파싱
-                self.parser = JsonOutputParser()
-                result = self.parser.parse(content_text)
+            # 결과 저장
+            return self._save_result(result, feedback_text)
 
-                # 결과 저장
-                return self._save_result(result, feedback_text)
-
-            except json.JSONDecodeError as json_error:
-                error_msg = f"응답을 JSON으로 파싱할 수 없습니다: {str(json_error)}"
-                logger.error(error_msg)
-                return {
-                    "success": False,
-                    "error": error_msg
-                }
-
-            except Exception as e:
-                error_msg = f"피드백 평가 처리 중 오류 발생: {str(e)}"
-                logger.error(error_msg)
-                return {
-                    "success": False,
-                    "error": error_msg
-                }
-
+        except json.JSONDecodeError as json_error:
+            error_msg = f"응답을 JSON으로 파싱할 수 없습니다: {str(json_error)}"
+            logger.error(error_msg)
+            return {
+                "success": False,
+                "error": error_msg
+            }
+            
         except Exception as e:
-            # 기타 오류
-            error_msg = f"피드백 평가 중 오류 발생: {str(e)}"
+            error_msg = f"피드백 평가 중 예상치 못한 오류 발생: {str(e)}"
             logger.error(error_msg)
             return {
                 "success": False,
                 "error": error_msg
             }
 
+    def _setup_save_directory(self):
+        """
+        결과 저장을 위한 디렉토리를 설정하고 생성합니다.
+        """
+        # 상대 경로를 사용하여 저장 경로 설정
+        self.save_dir = os.path.abspath(
+            os.path.join(os.path.dirname(__file__), "../../../../data/feedback_scores")
+        )
+
+        # 디렉토리가 없으면 생성
+        os.makedirs(self.save_dir, exist_ok=True)
+        logger.info(f"결과 저장 경로: {self.save_dir}")
+
     def _save_result(self, result, feedback_text):
         """
-        평가 결과를 JSON 파일로 저장합니다.
-
+        (JsonOutputParser를 사용)평가 결과를 JSON 파일로 저장. 
         Args:
             result (dict): 평가 결과
             feedback_text (str): 원본 피드백 텍스트
@@ -208,8 +177,8 @@ class ClaudeFeedbackScorer:
             }
 
         except Exception as e:
-            # 저장 중 오류 발생
-            error_msg = f"결과 저장 중 오류 발생: {str(e)}"
+            # 기타 예상치 못한 오류
+            error_msg = f"결과 저장 중 예상치 못한 오류 발생: {str(e)}"
             logger.error(error_msg)
             return {
                 "success": False,
