@@ -1,0 +1,169 @@
+{
+  "timestamp": "20250612_112658",
+  "feedback": "이번 프로젝트에서 당신의 기술적 기여는 인상적이었습니다. 하지만 팀 미팅에 자주 늦게 참석하는 것이 문제였습니다. 앞으로는 시간 관리에 더 신경 써주세요.",
+  "model": "gpt-4.1-mini",
+  "scores": {
+    "total_score": 17,
+    "categories": {
+      "objective_focus": {
+        "score": 4,
+        "explanation": "The feedback mentions '기술적 기여' (technical contribution), which relates to results of the employee's work. The feedback is connected to the project by referencing the employee's contribution and meeting attendance affecting team meetings. No objective numbers, data, or specific facts are provided as evidence. The feedback points out the behavior of being late to team meetings as an improvable behavior. The feedback suggests a specific action: '앞으로는 시간 관리에 더 신경 써주세요' (please pay more attention to time management).",
+        "subcriteria": {
+          "result_centered": {
+            "score": 1,
+            "explanation": "The feedback mentions '기술적 기여' (technical contribution), which relates to results of the employee's work."
+          },
+          "goal_connection": {
+            "score": 1,
+            "explanation": "The feedback is connected to the project by referencing the employee's contribution and meeting attendance affecting team meetings."
+          },
+          "evidence_based": {
+            "score": 0,
+            "explanation": "No objective numbers, data, or specific facts are provided as evidence."
+          },
+          "behavior_focused": {
+            "score": 1,
+            "explanation": "The feedback points out the behavior of being late to team meetings as an improvable behavior."
+          },
+          "change_inducing": {
+            "score": 1,
+            "explanation": "The feedback suggests a specific action: '앞으로는 시간 관리에 더 신경 써주세요' (please pay more attention to time management)."
+          }
+        }
+      },
+      "positive_tone": {
+        "score": 4,
+        "explanation": "The feedback balances praise with constructive criticism without harsh language. The language is polite and respectful, using formal expressions like '당신의 기술적 기여는 인상적이었습니다'. Both positive ('기술적 기여는 인상적') and negative points (lateness) are included. The feedback suggests improvement by asking to pay more attention to time management rather than commanding. While polite, the feedback does not explicitly consider or encourage the recipient's self-esteem or motivation.",
+        "subcriteria": {
+          "constructive_expression": {
+            "score": 1,
+            "explanation": "The feedback balances praise with constructive criticism without harsh language."
+          },
+          "respectful_language": {
+            "score": 1,
+            "explanation": "The language is polite and respectful, using formal expressions like '당신의 기술적 기여는 인상적이었습니다'."
+          },
+          "balanced_feedback": {
+            "score": 1,
+            "explanation": "Both positive ('기술적 기여는 인상적') and negative points (lateness) are included."
+          },
+          "suggestive_approach": {
+            "score": 1,
+            "explanation": "The feedback suggests improvement by asking to pay more attention to time management rather than commanding."
+          },
+          "self_esteem_consideration": {
+            "score": 0,
+            "explanation": "While polite, the feedback does not explicitly consider or encourage the recipient's self-esteem or motivation."
+          }
+        }
+      },
+      "future_orientation": {
+        "score": 2,
+        "explanation": "The feedback focuses on future improvement by suggesting better time management. The action item is to pay more attention to time management. No resources or support for improvement are provided or suggested. No follow-up plan or timeline is included. No clear criteria for success after improvement are stated.",
+        "subcriteria": {
+          "improvement_focus": {
+            "score": 1,
+            "explanation": "The feedback focuses on future improvement by suggesting better time management."
+          },
+          "specific_action_items": {
+            "score": 1,
+            "explanation": "The action item is to pay more attention to time management."
+          },
+          "resource_provision": {
+            "score": 0,
+            "explanation": "No resources or support for improvement are provided or suggested."
+          },
+          "follow_up_plan": {
+            "score": 0,
+            "explanation": "No follow-up plan or timeline is included."
+          },
+          "success_criteria": {
+            "score": 0,
+            "explanation": "No clear criteria for success after improvement are stated."
+          }
+        }
+      },
+      "specificity": {
+        "score": 2,
+        "explanation": "No specific examples of work or incidents are provided, only general statements. The feedback does not explain the impact of the employee's lateness or technical contribution. The feedback references '이번 프로젝트' (this project) and '팀 미팅' (team meetings), providing some context. The feedback uses specific terms like '기술적 기여', '팀 미팅에 자주 늦게 참석하는 것', and '시간 관리'. No measurable or quantifiable information is included.",
+        "subcriteria": {
+          "concrete_examples": {
+            "score": 0,
+            "explanation": "No specific examples of work or incidents are provided, only general statements."
+          },
+          "impact_explanation": {
+            "score": 0,
+            "explanation": "The feedback does not explain the impact of the employee's lateness or technical contribution."
+          },
+          "contextual_information": {
+            "score": 1,
+            "explanation": "The feedback references '이번 프로젝트' (this project) and '팀 미팅' (team meetings), providing some context."
+          },
+          "specific_expressions": {
+            "score": 1,
+            "explanation": "The feedback uses specific terms like '기술적 기여', '팀 미팅에 자주 늦게 참석하는 것', and '시간 관리'."
+          },
+          "measurable_information": {
+            "score": 0,
+            "explanation": "No measurable or quantifiable information is included."
+          }
+        }
+      },
+      "clarity": {
+        "score": 5,
+        "explanation": "The feedback is concise and to the point. Technical terms like '기술적 기여' are used appropriately. The feedback flows logically from positive to negative points and then to suggestions. The language is simple and clear without unnecessary complexity. The purpose to acknowledge contribution and suggest improvement is clearly communicated.",
+        "subcriteria": {
+          "concise_structure": {
+            "score": 1,
+            "explanation": "The feedback is concise and to the point."
+          },
+          "technical_term_usage": {
+            "score": 1,
+            "explanation": "Technical terms like '기술적 기여' are used appropriately."
+          },
+          "logical_flow": {
+            "score": 1,
+            "explanation": "The feedback flows logically from positive to negative points and then to suggestions."
+          },
+          "simple_language": {
+            "score": 1,
+            "explanation": "The language is simple and clear without unnecessary complexity."
+          },
+          "clear_purpose": {
+            "score": 1,
+            "explanation": "The purpose to acknowledge contribution and suggest improvement is clearly communicated."
+          }
+        }
+      },
+      "recipient_adaptation": {
+        "score": 0,
+        "explanation": "No indication that the feedback is tailored to the recipient's experience level. No adaptation to learning style or preferences is evident. The feedback is general and not personalized beyond mentioning the recipient. No explicit cultural sensitivity or awareness is demonstrated. No consideration of how receptive the recipient might be is shown.",
+        "subcriteria": {
+          "experience_level": {
+            "score": 0,
+            "explanation": "No indication that the feedback is tailored to the recipient's experience level."
+          },
+          "learning_style": {
+            "score": 0,
+            "explanation": "No adaptation to learning style or preferences is evident."
+          },
+          "personalized_content": {
+            "score": 0,
+            "explanation": "The feedback is general and not personalized beyond mentioning the recipient."
+          },
+          "cultural_sensitivity": {
+            "score": 0,
+            "explanation": "No explicit cultural sensitivity or awareness is demonstrated."
+          },
+          "receptivity_awareness": {
+            "score": 0,
+            "explanation": "No consideration of how receptive the recipient might be is shown."
+          }
+        }
+      }
+    }
+  },
+  "strengths": [],
+  "improvement_areas": [],
+  "improved_feedback": ""
+}
