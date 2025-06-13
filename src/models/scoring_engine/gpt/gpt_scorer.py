@@ -10,12 +10,15 @@ import traceback
 from datetime import datetime
 from typing import Dict, Any, List, Optional
 
-import openai
-from openai.types.completion_choice import Logprobs
+from langchain_core.output_parsers import JsonOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai import ChatOpenAI
+from pydantic import BaseModel, Field
 
 from src.models.scoring_engine.gpt.structure import FeedbackScoreResult, CriterionScore
-from src.config.config import GPT_MODEL, DEFAULT_TEMPERATURE, GPT_MODEL_TOKEN_LIMITS
+from src.config.config import GPT_MODEL, GPT_TEMPERATURE, GPT_MODEL_TOKEN_LIMITS
 from src.prompts.scoring.gpt.gpt_prompts_eng_v4 import SYSTEM_INSTRUCTION, SCORING_PROMPT_TEMPLATE, CATEGORY_MAPPING
+from src.utils.gpt_storage_utils import setup_gpt_save_directory, save_gpt_result
 
 # 카테고리 매핑에서 필요한 상수 추출
 CATEGORY_KEYS = list(CATEGORY_MAPPING["category_display_names"].keys())
@@ -43,8 +46,22 @@ class GPTFeedbackScorer:
     1. 피드백 텍스트 분석 및 점수 산출 (6개 카테고리, 30점 만점)
     2. 카테고리별 세부 항목(subcriteria) 평가 및 설명 제공
     3. 강점 및 개선점 분석
-    4. 개선된 피드백 제안
     """
+    
+    class SubcriterionScore(BaseModel):
+        score: int = Field(description="세부 항목 점수 (0 또는 1)")
+        explanation: str = Field(description="세부 항목 평가 설명")
+    
+    class CategoryScore(BaseModel):
+        score: int = Field(description="카테고리 점수 (0-5)")
+        explanation: str = Field(description="카테고리 평가 설명")
+        subcriteria: Dict[str, 'GPTFeedbackScorer.SubcriterionScore'] = Field(description="세부 항목별 점수 및 설명")
+    
+    class FeedbackEvaluation(BaseModel):
+        total_score: int = Field(description="총점 (0-30)")
+        categories: Dict[str, 'GPTFeedbackScorer.CategoryScore'] = Field(description="카테고리별 점수 및 설명")
+        strengths: List[str] = Field(description="피드백의 강점 목록")
+        improvement_areas: List[str] = Field(description="피드백의 개선 영역 목록")
     
     # GPT 모델별 최대 토큰 제한
     MODEL_TOKEN_LIMITS = GPT_MODEL_TOKEN_LIMITS
@@ -52,7 +69,6 @@ class GPTFeedbackScorer:
     def __init__(self, 
                  model_name = None, 
                  temperature = None,
-                 api_key = None,
                  system_instruction = None,
                  prompt_template = None,
                  max_tokens = None,
@@ -62,8 +78,7 @@ class GPTFeedbackScorer:
         
         Args:
             model_name: 사용할 모델 이름(기본값: config에서 정의된 GPT_MODEL)
-            temperature: 응답 다양성 조정 파라미터 (기본값: config.DEFAULT_TEMPERATURE)
-            api_key: API 키 (기본값: 환경 변수에서 가져옴)
+            temperature: 응답 다양성 조정 파라미터 (기본값: config.GPT_TEMPERATURE)
             system_instruction: 시스템 인스트럭션 (기본값: None)
             prompt_template: 프롬프트 템플릿 (기본값: None)
             max_tokens: 최대 토큰 수 (기본값: 모델별 기본 제한 사용)
@@ -71,18 +86,13 @@ class GPTFeedbackScorer:
         """
         # 모델 설정
         self.model_name = model_name if model_name is not None else GPT_MODEL
-        self.temperature = temperature if temperature is not None else DEFAULT_TEMPERATURE
+        self.temperature = temperature if temperature is not None else GPT_TEMPERATURE
         self.system_instruction = system_instruction if system_instruction is not None else SYSTEM_INSTRUCTION
         self.prompt_template = prompt_template if prompt_template is not None else SCORING_PROMPT_TEMPLATE
         self.save_results = save_results
         
-        # API 키 설정
-        if api_key:
-            self.api_key = api_key
-            openai.api_key = api_key
-        else:
-            self.api_key = os.environ.get("OPENAI_API_KEY")
-            openai.api_key = self.api_key
+        # API 키는 LangChain이 자동으로 환경 변수에서 가져오므로 별도 설정 불필요
+        self.api_key = None
             
         # 모델에 맞는 최대 토큰 설정
         self.max_tokens = max_tokens
@@ -95,9 +105,18 @@ class GPTFeedbackScorer:
                 print(f"경고: 지정한 max_tokens({self.max_tokens})가 {self.model_name}의 제한({model_limit})을 초과하여 {model_limit}으로 조정됩니다.")
                 self.max_tokens = model_limit
                 
+        # LangChain LLM 초기화
+        self.llm = ChatOpenAI(
+            model=self.model_name,
+            temperature=self.temperature,
+            max_tokens=self.max_tokens,
+            api_key=self.api_key, #langchain apikey 없어서 오류발생?
+            model_kwargs={"response_format": {"type": "json_object"}}
+        )
+                
         # 결과 저장 디렉토리 설정
         if self.save_results:
-            self._setup_save_directory()
+            self.save_dir = setup_gpt_save_directory()
     
     def _map_category_name_to_key(self, category_name: str) -> str:
         """
@@ -125,277 +144,27 @@ class GPTFeedbackScorer:
         
         return None
     
-    def _extract_confidence_metrics(self, logprobs_data) -> Dict[str, Any]:
-        """
-        logprobs 데이터에서 확신도 메트릭 추출
-        
-        Args:
-            logprobs_data: API 응답의 logprobs 데이터
-            
-        Returns:
-            Dict[str, Any]: 확신도 메트릭을 담은 딕셔너리
-        """
-        metrics = {
-            "average_token_confidence": 0.0,
-            "min_token_confidence": 1.0,
-            "uncertain_tokens": [],
-            "uncertain_tokens_ratio": 0.0,
-            "category_confidence": {
-                "objective_focus": 0.0,
-                "positive_tone": 0.0,
-                "future_orientation": 0.0,
-                "specificity": 0.0,
-                "clarity": 0.0,
-                "recipient_adaptation": 0.0,
-                "total": 0.0
-            },
-            "lowest_confidence_token": {
-                "token": "",
-                "prob": 1.0,
-                "top_alternatives": []
-            }
-        }
-        
-        # logprobs가 없는 경우 기본값 반환
-        if not logprobs_data or not hasattr(logprobs_data, 'content'):
-            return metrics
-            
-        # 토큰별 확신도 계산 준비
-        token_logprobs = []
-        total_tokens = 0
-        uncertain_tokens = 0
-        lowest_confidence = 1.0
-        lowest_confidence_token = metrics["lowest_confidence_token"]
-        
-        # 카테고리별 토큰 확신도 추적
-        category_tokens = {
-            "objective_focus": [],
-            "positive_tone": [],
-            "future_orientation": [],
-            "specificity": [],
-            "clarity": [],
-            "recipient_adaptation": []
-        }
-        current_category = None
-        
-        # 각 토큰 처리
-        for token_info in logprobs_data.content:
-            total_tokens += 1
-            
-            # 토큰 텍스트와 확률 추출
-            token_text = token_info.token
-            token_prob = math.exp(token_info.logprob) if hasattr(token_info, 'logprob') else 0.0
-            
-            # 토큰 확률 저장
-            token_logprobs.append(token_prob)
-            
-            # 현재 카테고리 감지 (JSON 키 기반)
-            if '"objective' in token_text or '"Objective' in token_text:
-                current_category = "objective_focus"
-            elif '"positive' in token_text or '"Positive' in token_text:
-                current_category = "positive_tone"
-            elif '"future' in token_text or '"Future' in token_text:
-                current_category = "future_orientation"
-            elif '"specific' in token_text or '"Specific' in token_text:
-                current_category = "specificity"
-            elif '"clarity' in token_text or '"Clarity' in token_text:
-                current_category = "clarity"
-            elif '"recipient' in token_text or '"Recipient' in token_text:
-                current_category = "recipient_adaptation"
-            
-            # 현재 카테고리에 토큰 확률 추가
-            if current_category and current_category in category_tokens:
-                category_tokens[current_category].append(token_prob)
-            
-            # 가장 낮은 확신도 토큰 업데이트
-            if token_prob < lowest_confidence:
-                lowest_confidence = token_prob
-                lowest_confidence_token["token"] = token_text
-                lowest_confidence_token["prob"] = token_prob
-                lowest_confidence_token["top_alternatives"] = []
-                
-                # 대체 토큰 추출 (상위 5개)
-                if hasattr(token_info, 'top_logprobs'):
-                    # top_logprobs가 리스트인 경우 (새 API 형식)
-                    if isinstance(token_info.top_logprobs, list):
-                        for alt_info in token_info.top_logprobs:
-                            if hasattr(alt_info, 'token') and hasattr(alt_info, 'logprob'):
-                                if alt_info.token != token_text:  # 선택된 토큰 제외
-                                    lowest_confidence_token["top_alternatives"].append({
-                                        "token": alt_info.token,
-                                        "prob": math.exp(alt_info.logprob)
-                                    })
-                    # top_logprobs가 딕셔너리인 경우 (이전 API 형식)
-                    elif isinstance(token_info.top_logprobs, dict):
-                        for alt_token, alt_logprob in token_info.top_logprobs.items():
-                            if alt_token != token_text:  # 선택된 토큰 제외
-                                lowest_confidence_token["top_alternatives"].append({
-                                    "token": alt_token,
-                                    "prob": math.exp(alt_logprob)
-                                })
-            
-            # 낮은 확률의 토큰 카운트 (임계값: 0.9)
-            if token_prob < 0.9:
-                uncertain_tokens += 1
-                # 불확실한 토큰 정보 저장
-                uncertain_token_info = {
-                    "token": token_text,
-                    "prob": token_prob,
-                    "top_alternatives": []
-                }
-                
-                # 대체 토큰 추출 (상위 5개)
-                if hasattr(token_info, 'top_logprobs'):
-                    # top_logprobs가 리스트인 경우 (새 API 형식)
-                    if isinstance(token_info.top_logprobs, list):
-                        for alt_info in token_info.top_logprobs:
-                            if hasattr(alt_info, 'token') and hasattr(alt_info, 'logprob'):
-                                if alt_info.token != token_text:  # 선택된 토큰 제외
-                                    uncertain_token_info["top_alternatives"].append({
-                                        "token": alt_info.token,
-                                        "prob": math.exp(alt_info.logprob)
-                                    })
-                    # top_logprobs가 딕셔너리인 경우 (이전 API 형식)
-                    elif isinstance(token_info.top_logprobs, dict):
-                        for alt_token, alt_logprob in token_info.top_logprobs.items():
-                            if alt_token != token_text:  # 선택된 토큰 제외
-                                uncertain_token_info["top_alternatives"].append({
-                                    "token": alt_token,
-                                    "prob": math.exp(alt_logprob)
-                                })
-                
-                metrics["uncertain_tokens"].append(uncertain_token_info)
-        
-        # 평균 토큰 확신도 계산
-        if token_logprobs:
-            metrics["average_token_confidence"] = sum(token_logprobs) / len(token_logprobs)
-            metrics["min_token_confidence"] = min(token_logprobs)
-            metrics["lowest_confidence_token"] = lowest_confidence_token
-        
-        # 불확실한 토큰 비율
-        if total_tokens > 0:
-            metrics["uncertain_tokens_ratio"] = uncertain_tokens / total_tokens
-        
-        # 카테고리별 평균 확신도 계산
-        # 모든 카테고리에 대해 확신도 계산 (토큰이 없는 경우에도 기본값 설정)
-        for category, tokens in category_tokens.items():
-            if tokens:
-                metrics["category_confidence"][category] = sum(tokens) / len(tokens)
-            else:
-                # 해당 카테고리 섹션이 감지되지 않은 경우 기본값 설정
-                metrics["category_confidence"][category] = 0.0
-        
-        # 전체 평균 카테고리 확신도 계산
-        category_confidences = [conf for conf in metrics["category_confidence"].values() if conf > 0]
-        if category_confidences:
-            metrics["category_confidence"]["total"] = sum(category_confidences) / len(category_confidences)
-        else:
-            metrics["category_confidence"]["total"] = 0.0
-        
-        # 불확실한 토큰들을 확신도 오름차순으로 정렬
-        metrics["uncertain_tokens"] = sorted(metrics["uncertain_tokens"], key=lambda x: x["prob"])
-        
-        return metrics
-        
-    def _setup_save_directory(self):
-        """
-        결과 저장을 위한 디렉토리를 설정하고 생성합니다.
-        """
-        # 상대 경로를 사용하여 저장 경로 설정
-        self.save_dir = os.path.abspath(os.path.join(
-            os.path.dirname(__file__), 
-            "../../../../src/data/feedback_scores/gpt"
-        ))
-        
-        # 디렉토리가 없으면 생성
-        os.makedirs(self.save_dir, exist_ok=True)
-        print(f"결과 저장 경로: {self.save_dir}")
-    
-    def _save_result(self, result, feedback_text):
-        """
-        평가 결과를 JSON 파일로 저장합니다.
 
-        Args:
-            result (FeedbackScoreResult): 평가 결과 객체
-            feedback_text (str): 원본 피드백 텍스트
-
-        Returns:
-            dict: 저장 결과 정보
-        """
-        try:
-            # 타임스탬프 생성
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-
-            # 저장할 데이터 구성
-            data = {
-                "timestamp": timestamp,
-                "feedback": feedback_text,
-                "model": self.model_name,
-                "scores": {
-                    "total_score": result.total_score,
-                    "categories": {}
-                },
-                "strengths": result.strengths,
-                "improvement_areas": result.improvement_areas,
-                "improved_feedback": result.improved_feedback
-            }
-            
-            # 카테고리별 점수 및 설명 추가
-            for category_key in CATEGORY_KEYS:
-                category_score = getattr(result, category_key)
-                data["scores"]["categories"][category_key] = {
-                    "score": category_score.score,
-                    "explanation": category_score.explanation,
-                    "subcriteria": {}
-                }
-                
-                # 서브크라이테리아 점수 추가
-                if category_score.subcriteria_scores:
-                    for sub_key, sub_data in category_score.subcriteria_scores.items():
-                        data["scores"]["categories"][category_key]["subcriteria"][sub_key] = {
-                            "score": sub_data["score"],
-                            "explanation": sub_data["explanation"]
-                        }
-
-            # 파일명 생성
-            filename = f"gpt_feedback_score_{timestamp}.json"
-            file_path = os.path.join(self.save_dir, filename)
-
-            # JSON 파일로 저장
-            with open(file_path, "w", encoding="utf-8") as f:
-                json.dump(data, f, ensure_ascii=False, indent=2)
-
-            print(f"결과가 저장되었습니다: {file_path}")
-            # 성공 결과 반환
-            return {"success": True, "file_path": file_path, "scores": data["scores"]}
-
-        except Exception as e:
-            print(f"결과 저장 중 오류 발생: {str(e)}")
-            print(traceback.format_exc())
-            # 저장 중 오류 발생
-            return {"success": False, "error": str(e)}
-    
-    def score_feedback(self, feedback: str, logprobs: bool = False) -> FeedbackScoreResult:
+    def score_feedback(self, feedback: str) -> FeedbackScoreResult:
         """
         피드백 텍스트를 평가하고 점수와 분석 결과 반환
         
         Args:
             feedback: 평가할 피드백 텍스트
-            logprobs: 확신도 정보 수집 여부
             
         Returns:
             FeedbackScoreResult: 평가 결과 객체
         """
         try:
             # 피드백 평가 수행
-            result_json = self._evaluate_feedback(feedback, logprobs)
+            result_json = self._evaluate_feedback(feedback)
             
             # 결과 객체 생성
             result = self._create_score_result(result_json, feedback)
             
             # 결과 저장 (설정된 경우)
             if self.save_results:
-                self._save_result(result, feedback)
+                save_gpt_result(self.save_dir, result, feedback, self.model_name)
                 
             return result
             
@@ -404,142 +173,58 @@ class GPTFeedbackScorer:
             print(traceback.format_exc())
             return self._create_error_result(feedback, str(e))
     
-    def _evaluate_feedback(self, feedback: str, logprobs: bool = False) -> Dict[str, Any]:
+
+    def _evaluate_feedback(self, feedback: str) -> Dict[str, Any]:
         """
-        OpenAI API를 사용하여 피드백 평가 수행
+        LangChain과 OpenAI를 사용하여 피드백 평가 수행
         
         Args:
             feedback: 평가할 피드백 텍스트
-            logprobs: 확신도 정보 수집 여부
-            
+
         Returns:
-            Dict[str, Any]: 평가 결과 JSON(확신도 정보 포함)
+            Dict[str, Any]: 평가 결과 JSON
         """
         try:
-            # 프롬프트 생성
-            prompt = self.prompt_template.replace('{feedback}', feedback)
+            # JSON 출력 파서 설정
+            parser = JsonOutputParser(pydantic_object=self.FeedbackEvaluation)
             
-            # API 호출 파라미터
-            params = {
-                "model": self.model_name,
-                "messages": [
-                    {"role": "system", "content": self.system_instruction},
-                    {"role": "user", "content": prompt}
-                ],
-                "temperature": self.temperature,
-                "response_format": {"type": "json_object"},
-                "max_tokens": self.max_tokens
-            }
-
-            # logprobs 파라미터 추가(GPT-4 Turbo 이상에서 지원)
-            if logprobs and "gpt-4" in self.model_name:
-                params['logprobs'] = True
-                params['top_logprobs'] = 5  # 상위 5개 토큰의 logprob 값 요청
-
-            # API 호출
-            response = openai.chat.completions.create(**params)
-
-            # 응답 파싱
-            result = response.choices[0].message.content
-            print(f"GPT 응답 원본: {result[:200]}...")  # 디버깅용 출력 (응답 앞부분만)
-
-            # JSON 파싱
-            try:
-                result_json = json.loads(result)
-            except json.JSONDecodeError:
-                # JSON 파싱 실패 시 텍스트 정리 후 다시 시도
-                cleaned_result = self._clean_response_text(result)
-                result_json = json.loads(cleaned_result)
+            # 프롬프트 템플릿 설정
+            prompt = ChatPromptTemplate.from_messages([
+                ("system", self.system_instruction),
+                ("user", self.prompt_template.replace('{feedback}', feedback)),
+                ("system", "\n\n{format_instructions}")
+            ])
             
-            # 카테고리 이름 매핑 및 형식 변환
-            # GPT 응답에서 'categories'가 리스트인 경우 딕셔너리로 변환
-            if 'categories' in result_json and isinstance(result_json['categories'], list):
-                # 리스트 형태의 카테고리는 그대로 유지
-                # _create_score_result에서 매핑 처리
-                pass
+            # 파서 포맷 지침 추가
+            prompt_with_parser = prompt.partial(format_instructions=parser.get_format_instructions())
+            
+            # 프롬프트 렌더링
+            messages = prompt_with_parser.invoke({})
+            
+            # self.llm을 사용하여 응답 생성
+            response = self.llm.invoke(messages)
+            
+            # 파서를 통해 결과 구조화
+            result_json = parser.invoke(response.content)
+            print(f"LangChain 응답: {str(result_json)[:200]}...")  # 디버깅용 출력 (응답 앞부분만)
             
             # 이전 버전 호환성: category_scores가 있는 경우 categories로 변환
-            if 'category_scores' in result_json and not 'categories' in result_json:
-                result_json['categories'] = result_json['category_scores']
+            if hasattr(result_json, 'category_scores') and not hasattr(result_json, 'categories'):
+                result_json.categories = result_json.category_scores
             
-            # 확신도 정보 추출 (logprobs가 있는 경우)
-            confidence_data = {}
-            if logprobs and hasattr(response.choices[0], 'logprobs'):
-                confidence_data = self._extract_confidence_metrics(response.choices[0].logprobs)
-                result_json['confidence_metrics'] = confidence_data
-            
-            return result_json
+            # 딕셔너리로 변환하여 반환
+            return result_json.dict() if hasattr(result_json, 'dict') else result_json
             
         except Exception as ex:
             print(f"피드백 평가 중 오류 발생: {ex}")
             print(traceback.format_exc())
-            # 빈 결과 반환
-            return self._create_fallback_json(str(ex))
-    
-    def _clean_response_text(self, text: str) -> str:
-        """
-        응답 텍스트에서 JSON만 추출하고 정리
-        
-        Args:
-            text: 정리할 텍스트
-            
-        Returns:
-            str: 정리된 JSON 텍스트
-        
-        주요 정리 과정:
-        1. 마크다운 코드 블록(```) 제거
-        2. 앞뒤 공백 제거
-        3. JSON 시작 위치 찾기
-        4. JSON 끝 위치 찾기
-        """
-        # 마크다운 코드 블록 제거
-        text = re.sub(r'```(?:json)?\s*|\s*```', '', text)
-        
-        # 앞뒤 공백 제거
-        text = text.strip()
-        
-        # JSON 시작 위치 찾기
-        start_index = text.find('{')
-        if start_index == -1:
-            return text
-        
-        # JSON 끝 위치 찾기
-        end_index = text.rfind('}')
-        if end_index == -1:
-            return text
-        
-        # JSON 부분만 추출
-        return text[start_index:end_index+1]
-    
-    def _create_fallback_json(self, result_text: str) -> Dict[str, Any]:
-        """
-        파싱 실패 시 기본 JSON 결과 생성
-        
-        Args:
-            result_text: 원본 응답 텍스트
-            
-        Returns:
-            Dict[str, Any]: 기본 JSON 결과
-        """
-        # 기본 JSON 구조 생성
-        fallback_json = {
-            "categories": [],
-            "total_score": 0,
-            "strengths": ["파싱 오류로 인해 강점을 추출할 수 없습니다."],
-            "improvement_areas": ["파싱 오류로 인해 개선점을 추출할 수 없습니다."],
-            "improved_feedback": "",
-            "interpretation": f"파싱 오류: {result_text[:100]}..."
-        }
-        
-        # 각 카테고리별 기본 점수 설정
-        for category_key in CATEGORY_KEYS:
-            fallback_json["categories"].append({
-                "name": CATEGORY_DISPLAY_NAMES.get(category_key, category_key),
-                "score": 0,
-                "subcriteria": []
-            })
-        
-        return fallback_json
+            # 빈 결과 반환 (기본 구조만 포함)
+            return {
+                "total_score": 0,
+                "categories": {},
+                "strengths": ["평가 중 오류가 발생했습니다."],
+                "improvement_areas": ["평가 중 오류가 발생했습니다."]
+            }
     
     def _create_error_result(self, original_feedback: str, error_message: str) -> FeedbackScoreResult:
         """
@@ -566,7 +251,6 @@ class GPTFeedbackScorer:
             total_score=0,
             strengths=[],
             improvement_areas=[f"오류: {error_message}"],
-            improved_feedback="",
             original_feedback=original_feedback
         )
     
@@ -598,11 +282,32 @@ class GPTFeedbackScorer:
             # 총점 가져오기 (없으면 0)
             total_score = result_json.get("total_score", 0)
             
-            # categories가 딕셔너리인 경우 (gpt_model.py에서 변환된 형식)
+            # 카테고리 매핑 (API 응답의 카테고리 이름을 내부 키로 변환)
+            category_name_to_key = {
+                "Objective Focus": "objective_focus",
+                "Positive Tone": "positive_tone",
+                "Tone and Attitude": "positive_tone",  # 추가: 'Tone and Attitude'도 'positive_tone'으로 매핑
+                "Future Orientation": "future_orientation",
+                "Specificity": "specificity",
+                "Clarity": "clarity",
+                "Recipient Adaptation": "recipient_adaptation"
+            }
+            
+            # categories가 딕셔너리인 경우 (LangChain JsonOutputParser 형식)
             if isinstance(categories, dict):
-                for category_key, category_data in categories.items():
+                for category_name, category_data in categories.items():
+                    # 카테고리 이름을 내부 키로 변환
+                    category_key = category_name_to_key.get(category_name)
+                    if not category_key:
+                        # 직접 매핑이 안 되면 유사한 이름 찾기
+                        for key, name in category_name_to_key.items():
+                            if key.lower() in category_name.lower() or category_name.lower() in key.lower():
+                                category_key = name
+                                break
+                    
                     # 카테고리 키가 유효한지 확인
-                    if category_key not in category_scores:
+                    if not category_key or category_key not in category_scores:
+                        print(f"알 수 없는 카테고리: {category_name}")
                         continue
                     
                     # 점수와 설명 추출
@@ -658,7 +363,6 @@ class GPTFeedbackScorer:
                     
                     # 카테고리 키 찾기
                     category_key = self._map_category_name_to_key(category_name)
-                    print(f"카테고리 매핑: {category_name} -> {category_key}")
                     
                     if not category_key:
                         # 이전 방식으로 시도 (직접 비교)
@@ -741,10 +445,7 @@ class GPTFeedbackScorer:
             if not isinstance(areas_for_improvement, list):
                 areas_for_improvement = []
             
-            # 개선된 피드백 추출
-            improved_feedback = result_json.get("improved_feedback", "")
-            if not isinstance(improved_feedback, str):
-                improved_feedback = ""
+            # 개선된 피드백 관련 코드 제거
             
             # 결과 객체 생성
             return FeedbackScoreResult(
@@ -757,7 +458,6 @@ class GPTFeedbackScorer:
                 total_score=total_score,
                 strengths=strengths,
                 improvement_areas=areas_for_improvement,
-                improved_feedback=improved_feedback,
                 original_feedback=original_feedback
             )
             
