@@ -1,0 +1,96 @@
+"""
+GPT 피드백 스코어링 결과 저장 유틸리티 함수
+"""
+import os
+import json
+import traceback
+from datetime import datetime
+
+# 유틸리티 함수
+
+def setup_gpt_save_directory():
+    """
+    GPT 결과 저장을 위한 디렉토리를 설정하고 생성합니다.
+    
+    Returns:
+        str: 생성된 저장 디렉토리 경로
+    """
+    # 상대 경로를 사용하여 저장 경로 설정
+    save_dir = os.path.abspath(os.path.join(
+        os.path.dirname(__file__), 
+        "../../src/data/feedback_scores/gpt"
+    ))
+    
+    # 디렉토리가 없으면 생성
+    os.makedirs(save_dir, exist_ok=True)
+    print(f"GPT 결과 저장 경로: {save_dir}")
+    
+    return save_dir
+
+def save_gpt_result(save_dir, result, feedback_text, model_name):
+    """
+    GPT 평가 결과를 JSON 파일로 저장합니다.
+
+    Args:
+        save_dir (str): 저장 디렉토리 경로
+        result (FeedbackScoreResult): 평가 결과 객체
+        feedback_text (str): 원본 피드백 텍스트
+        model_name (str): 사용된 모델 이름
+
+    Returns:
+        dict: 저장 결과 정보
+    """
+    try:
+        # 타임스탬프 생성
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+        # 저장할 데이터 구성
+        data = {
+            "timestamp": timestamp,
+            "feedback": feedback_text,
+            "model": model_name,
+            "scores": {
+                "total_score": result.total_score,
+                "categories": {}
+            },
+            "strengths": result.strengths,
+            "improvement_areas": result.improvement_areas
+        }
+        
+        # 카테고리별 점수 및 설명 추가 - 객체 속성 동적 확인
+        # result 객체의 속성 중 CategoryScore 형태인 것만 처리
+        for attr_name, attr_value in result.__dict__.items():
+            # CategoryScore 형태의 속성만 처리 (점수와 설명이 있는 속성)
+            if hasattr(attr_value, 'score') and hasattr(attr_value, 'explanation'):
+                category_key = attr_name
+                category_score = attr_value
+                data["scores"]["categories"][category_key] = {
+                    "score": category_score.score,
+                    "explanation": category_score.explanation,
+                    "subcriteria": {}
+                }
+                
+                # 서브크라이테리아 점수 추가
+                if hasattr(category_score, 'subcriteria_scores') and category_score.subcriteria_scores:
+                    for sub_key, sub_data in category_score.subcriteria_scores.items():
+                        data["scores"]["categories"][category_key]["subcriteria"][sub_key] = {
+                            "score": sub_data["score"],
+                            "explanation": sub_data["explanation"]
+                        }
+
+        # 파일명 생성
+        filename = f"gpt_feedback_score_{timestamp}.json"
+        file_path = os.path.join(save_dir, filename)
+
+        # JSON 파일로 저장
+        with open(file_path, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+
+        print(f"결과가 저장되었습니다: {file_path}")
+        # 성공 결과 반환
+        return {"success": True, "file_path": file_path, "scores": data["scores"]}
+
+    except Exception as e:
+        print(f"결과 저장 중 오류 발생: {str(e)}")
+        print(traceback.format_exc())
+        return {"success": False, "error": str(e)}

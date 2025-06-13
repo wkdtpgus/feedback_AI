@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from src.models.scoring_engine.gpt.structure import FeedbackScoreResult, CriterionScore
 from src.config.config import GPT_MODEL, GPT_TEMPERATURE, GPT_MODEL_TOKEN_LIMITS
 from src.prompts.scoring.gpt.gpt_prompts_eng_v4 import SYSTEM_INSTRUCTION, SCORING_PROMPT_TEMPLATE, CATEGORY_MAPPING
+from src.utils.gpt_storage_utils import setup_gpt_save_directory, save_gpt_result
 
 # 카테고리 매핑에서 필요한 상수 추출
 CATEGORY_KEYS = list(CATEGORY_MAPPING["category_display_names"].keys())
@@ -115,7 +116,7 @@ class GPTFeedbackScorer:
                 
         # 결과 저장 디렉토리 설정
         if self.save_results:
-            self._setup_save_directory()
+            self.save_dir = setup_gpt_save_directory()
     
     def _map_category_name_to_key(self, category_name: str) -> str:
         """
@@ -144,83 +145,6 @@ class GPTFeedbackScorer:
         return None
     
 
-    def _setup_save_directory(self):
-        """
-        결과 저장을 위한 디렉토리를 설정하고 생성합니다.
-        """
-        # 상대 경로를 사용하여 저장 경로 설정
-        self.save_dir = os.path.abspath(os.path.join(
-            os.path.dirname(__file__), 
-            "../../../../src/data/feedback_scores/gpt"
-        ))
-        
-        # 디렉토리가 없으면 생성
-        os.makedirs(self.save_dir, exist_ok=True)
-        print(f"결과 저장 경로: {self.save_dir}")
-    
-    def _save_result(self, result, feedback_text):
-        """
-        평가 결과를 JSON 파일로 저장합니다.
-
-        Args:
-            result (FeedbackScoreResult): 평가 결과 객체
-            feedback_text (str): 원본 피드백 텍스트
-
-        Returns:
-            dict: 저장 결과 정보
-        """
-        try:
-            # 타임스탬프 생성
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-
-            # 저장할 데이터 구성
-            data = {
-                "timestamp": timestamp,
-                "feedback": feedback_text,
-                "model": self.model_name,
-                "scores": {
-                    "total_score": result.total_score,
-                    "categories": {}
-                },
-                "strengths": result.strengths,
-                "improvement_areas": result.improvement_areas
-            }
-            
-            # 카테고리별 점수 및 설명 추가
-            for category_key in CATEGORY_KEYS:
-                category_score = getattr(result, category_key)
-                data["scores"]["categories"][category_key] = {
-                    "score": category_score.score,
-                    "explanation": category_score.explanation,
-                    "subcriteria": {}
-                }
-                
-                # 서브크라이테리아 점수 추가
-                if category_score.subcriteria_scores:
-                    for sub_key, sub_data in category_score.subcriteria_scores.items():
-                        data["scores"]["categories"][category_key]["subcriteria"][sub_key] = {
-                            "score": sub_data["score"],
-                            "explanation": sub_data["explanation"]
-                        }
-
-            # 파일명 생성
-            filename = f"gpt_feedback_score_{timestamp}.json"
-            file_path = os.path.join(self.save_dir, filename)
-
-            # JSON 파일로 저장
-            with open(file_path, "w", encoding="utf-8") as f:
-                json.dump(data, f, ensure_ascii=False, indent=2)
-
-            print(f"결과가 저장되었습니다: {file_path}")
-            # 성공 결과 반환
-            return {"success": True, "file_path": file_path, "scores": data["scores"]}
-
-        except Exception as e:
-            print(f"결과 저장 중 오류 발생: {str(e)}")
-            print(traceback.format_exc())
-            # 저장 중 오류 발생
-            return {"success": False, "error": str(e)}
-    
     def score_feedback(self, feedback: str) -> FeedbackScoreResult:
         """
         피드백 텍스트를 평가하고 점수와 분석 결과 반환
@@ -240,7 +164,7 @@ class GPTFeedbackScorer:
             
             # 결과 저장 (설정된 경우)
             if self.save_results:
-                self._save_result(result, feedback)
+                save_gpt_result(self.save_dir, result, feedback, self.model_name)
                 
             return result
             

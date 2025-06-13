@@ -13,6 +13,7 @@ from src.config.config import (
     CLAUDE_TEMPERATURE,
     CLAUDE_MODEL_TOKEN_LIMITS,
 )
+from src.utils.claude_storage_utils import setup_claude_save_directory, save_claude_result
 
 # 로깅 설정
 logging.basicConfig(
@@ -44,6 +45,9 @@ class ClaudeFeedbackScorer:
             max_tokens (int): 최대 토큰 수 (None인 경우 모델 기본값 사용)
         """
 
+        # 모델 이름 저장
+        self.model_name = model_name
+        
         # 모델에 맞는 최대 토큰 설정
         if max_tokens is None:
             max_tokens = self.TOKEN_LIMITS.get(model_name, 4000)
@@ -65,7 +69,7 @@ class ClaudeFeedbackScorer:
         )
 
         # 저장 경로 설정 및 생성
-        self._setup_save_directory()
+        self.save_dir = setup_claude_save_directory()
 
     def score_feedback(self, feedback_text):
         """
@@ -111,7 +115,7 @@ class ClaudeFeedbackScorer:
             result = self.parser.parse(content_text)
 
             # 결과 저장
-            return self._save_result(result, feedback_text)
+            return save_claude_result(self.save_dir, result, feedback_text, self.model_name)
 
         except json.JSONDecodeError as json_error:
             error_msg = f"응답을 JSON으로 파싱할 수 없습니다: {str(json_error)}"
@@ -129,60 +133,6 @@ class ClaudeFeedbackScorer:
                 "error": error_msg
             }
 
-    def _setup_save_directory(self):
-        """
-        결과 저장을 위한 디렉토리를 설정하고 생성합니다.
-        """
-        # 상대 경로를 사용하여 저장 경로 설정
-        self.save_dir = os.path.abspath(
-            os.path.join(os.path.dirname(__file__), "../../../../data/feedback_scores")
-        )
 
-        # 디렉토리가 없으면 생성
-        os.makedirs(self.save_dir, exist_ok=True)
-        logger.info(f"결과 저장 경로: {self.save_dir}")
-
-    def _save_result(self, result, feedback_text):
-        """
-        (JsonOutputParser를 사용)평가 결과를 JSON 파일로 저장. 
-        Args:
-            result (dict): 평가 결과
-            feedback_text (str): 원본 피드백 텍스트
-
-        Returns:
-            dict: 저장 결과 정보
-        """
-        try:
-            # 타임스탬프 생성
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-
-            # 저장할 데이터 구성
-            data = {"timestamp": timestamp, "feedback": feedback_text, "scores": result}
-
-            # 파일명 생성
-            filename = f"feedback_score_{timestamp}.json"
-            file_path = os.path.join(self.save_dir, filename)
-
-            # JSON 파일로 저장
-            with open(file_path, "w", encoding="utf-8") as f:
-                json.dump(data, f, ensure_ascii=False, indent=2)
-
-            # 성공 결과 반환 - 웹 인터페이스와의 호환성을 위해 scores 키를 최상위에도 추가
-            return {
-                "success": True,
-                "file_path": file_path,
-                "scores": result,
-                "feedback_scoring": result.get("feedback_scoring", []),
-                "final_score": result.get("final_score", 0),
-            }
-
-        except Exception as e:
-            # 기타 예상치 못한 오류
-            error_msg = f"결과 저장 중 예상치 못한 오류 발생: {str(e)}"
-            logger.error(error_msg)
-            return {
-                "success": False,
-                "error": error_msg
-            }
 
 
