@@ -1,0 +1,40 @@
+{
+  "success": true,
+  "result": {
+    "feedback_scoring": [
+      {
+        "category": "Objective Focus",
+        "items": [],
+        "total_score": 0
+      },
+      {
+        "category": "Positive Tone",
+        "items": [],
+        "total_score": 0
+      },
+      {
+        "category": "Future Orientation",
+        "items": [],
+        "total_score": 0
+      },
+      {
+        "category": "Specificity",
+        "items": [],
+        "total_score": 0
+      },
+      {
+        "category": "Clarity",
+        "items": [],
+        "total_score": 0
+      },
+      {
+        "category": "Recipient Adaptation",
+        "items": [],
+        "total_score": 0
+      }
+    ],
+    "final_score": 0
+  },
+  "final_score": 0,
+  "feedback_text": "결과물은 괜찮았지만 너무 늦었어. 다음에는 시간 관리를 더 잘 했으면 좋겠어."
+}

@@ -1,0 +1,40 @@
+{
+  "success": true,
+  "result": {
+    "feedback_scoring": [
+      {
+        "category": "Objective Focus",
+        "items": [],
+        "total_score": 0
+      },
+      {
+        "category": "Positive Tone",
+        "items": [],
+        "total_score": 0
+      },
+      {
+        "category": "Future Orientation",
+        "items": [],
+        "total_score": 0
+      },
+      {
+        "category": "Specificity",
+        "items": [],
+        "total_score": 0
+      },
+      {
+        "category": "Clarity",
+        "items": [],
+        "total_score": 0
+      },
+      {
+        "category": "Recipient Adaptation",
+        "items": [],
+        "total_score": 0
+      }
+    ],
+    "final_score": 0
+  },
+  "final_score": 0,
+  "feedback_text": "코드 품질이 좋았고 문서화도 잘 되어 있었습니다. 다음 프로젝트에서는 팀원들과의 소통을 더 자주 해주시면 좋겠습니다."
+}

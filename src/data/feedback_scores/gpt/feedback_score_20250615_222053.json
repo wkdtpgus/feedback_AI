@@ -1,0 +1,196 @@
+{
+  "success": true,
+  "result": {
+    "feedback_scoring": [
+      {
+        "category": "Objective Focus",
+        "items": {
+          "Result-Centered Expression": {
+            "name": "Result-Centered Expression",
+            "score": 1,
+            "reason": "Mentions the result '결과물은 괜찮았지만 너무 늦었어' (The result was okay but too late)."
+          },
+          "Goal Connection": {
+            "name": "Goal Connection",
+            "score": 1,
+            "reason": "The feedback relates to the goal of timely delivery, which is a common project/work goal."
+          },
+          "Evidence-Based": {
+            "name": "Evidence-Based",
+            "score": 0,
+            "reason": "No objective numbers, data, or facts are provided."
+          },
+          "Behavior-Focused": {
+            "name": "Behavior-Focused",
+            "score": 1,
+            "reason": "Points out the behavior '시간 관리를 더 잘 했으면 좋겠어' (better time management)."
+          },
+          "Change-Inducing": {
+            "name": "Change-Inducing",
+            "score": 0,
+            "reason": "Suggests improvement but does not specify concrete actions to induce change."
+          }
+        },
+        "total_score": 3
+      },
+      {
+        "category": "Positive Tone",
+        "items": {
+          "Constructive Expression": {
+            "name": "Constructive Expression",
+            "score": 1,
+            "reason": "Uses constructive phrasing '다음에는 시간 관리를 더 잘 했으면 좋겠어' (I hope you manage time better next time)."
+          },
+          "Respectful Language": {
+            "name": "Respectful Language",
+            "score": 1,
+            "reason": "Language is polite and respectful without negative criticism."
+          },
+          "Balanced Feedback": {
+            "name": "Balanced Feedback",
+            "score": 1,
+            "reason": "Includes a positive aspect '결과물은 괜찮았지만' (The result was okay) and an improvement point."
+          },
+          "Suggestive Approach": {
+            "name": "Suggestive Approach",
+            "score": 0,
+            "reason": "The feedback suggests improvement but does not explicitly avoid commanding tone; however, it is mild and not commanding."
+          },
+          "Self-Esteem Consideration": {
+            "name": "Self-Esteem Consideration",
+            "score": 0,
+            "reason": "No explicit consideration of recipient's self-esteem or motivation beyond polite tone."
+          }
+        },
+        "total_score": 3
+      },
+      {
+        "category": "Future Orientation",
+        "items": {
+          "Improvement Focus": {
+            "name": "Improvement Focus",
+            "score": 1,
+            "reason": "Focuses on improving time management in the future."
+          },
+          "Specific Action Items": {
+            "name": "Specific Action Items",
+            "score": 0,
+            "reason": "Does not specify concrete actions to improve time management."
+          },
+          "Resource Provision": {
+            "name": "Resource Provision",
+            "score": 0,
+            "reason": "No resources or suggestions for improvement are provided."
+          },
+          "Follow-up Plan": {
+            "name": "Follow-Up Plan",
+            "score": 0,
+            "reason": "No follow-up plan or timeline is mentioned."
+          },
+          "Success Criteria": {
+            "name": "Success Criteria",
+            "score": 1,
+            "reason": "Implied success is timely delivery, though not explicitly defined."
+          }
+        },
+        "total_score": 2
+      },
+      {
+        "category": "Specificity",
+        "items": {
+          "Concrete Examples": {
+            "name": "Concrete Examples",
+            "score": 0,
+            "reason": "No specific examples of work are provided."
+          },
+          "Impact Explanation": {
+            "name": "Impact Explanation",
+            "score": 0,
+            "reason": "No explanation of the impact of the late delivery."
+          },
+          "Contextual Information": {
+            "name": "Contextual Information",
+            "score": 0,
+            "reason": "No context about the project or situation is given."
+          },
+          "Specific Expressions": {
+            "name": "Specific Expressions",
+            "score": 1,
+            "reason": "Uses specific terms like '결과물' (result) and '시간 관리' (time management)."
+          },
+          "Measurable Information": {
+            "name": "Measurable Information",
+            "score": 0,
+            "reason": "No measurable or quantifiable information is included."
+          }
+        },
+        "total_score": 1
+      },
+      {
+        "category": "Clarity",
+        "items": {
+          "Concise Structure": {
+            "name": "Concise Structure",
+            "score": 1,
+            "reason": "The feedback is brief and to the point."
+          },
+          "Technical Term Usage": {
+            "name": "Technical Term Usage",
+            "score": 0,
+            "reason": "No technical terms are used."
+          },
+          "Logical Flow": {
+            "name": "Logical Flow",
+            "score": 1,
+            "reason": "The feedback flows logically from result evaluation to suggestion."
+          },
+          "Simple Language": {
+            "name": "Simple Language",
+            "score": 1,
+            "reason": "Uses simple and clear language."
+          },
+          "Clear Purpose": {
+            "name": "Clear Purpose",
+            "score": 1,
+            "reason": "Clearly communicates the purpose to improve time management."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Recipient Adaptation",
+        "items": {
+          "Experience Level Consideration": {
+            "name": "Experience Level Consideration",
+            "score": 0,
+            "reason": "No indication of considering recipient's experience level."
+          },
+          "Learning Style Adaptation": {
+            "name": "Learning Style Adaptation",
+            "score": 0,
+            "reason": "No adaptation to learning style or preferences."
+          },
+          "Personalized Content": {
+            "name": "Personalized Content",
+            "score": 0,
+            "reason": "No personalized content specific to the recipient."
+          },
+          "Cultural Sensitivity": {
+            "name": "Cultural Sensitivity",
+            "score": 0,
+            "reason": "No explicit cultural sensitivity or awareness."
+          },
+          "Receptivity Awareness": {
+            "name": "Receptivity Awareness",
+            "score": 0,
+            "reason": "No consideration of how receptive the recipient might be."
+          }
+        },
+        "total_score": 0
+      }
+    ],
+    "final_score": 14
+  },
+  "final_score": 14,
+  "feedback_text": "결과물은 괜찮았지만 너무 늦었어. 다음에는 시간 관리를 더 잘 했으면 좋겠어."
+}

@@ -13,12 +13,12 @@ from typing import Dict, Any, List, Optional
 from langchain_core.output_parsers import JsonOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
-from pydantic import BaseModel, Field
 
 from src.models.scoring_engine.gpt.structure import FeedbackScoreResult, CriterionScore
 from src.config.config import GPT_MODEL, GPT_TEMPERATURE, GPT_MODEL_TOKEN_LIMITS
 from src.prompts.scoring.gpt.gpt_prompts_eng_v4 import SYSTEM_INSTRUCTION, SCORING_PROMPT_TEMPLATE, CATEGORY_MAPPING
 from src.utils.gpt_storage_utils import setup_gpt_save_directory, save_gpt_result
+from src.utils.feedback_scoring_schema import SubcriterionScore, CategoryScore, FeedbackEvaluation
 
 # 카테고리 매핑에서 필요한 상수 추출
 CATEGORY_KEYS = list(CATEGORY_MAPPING["category_display_names"].keys())
@@ -44,24 +44,9 @@ class GPTFeedbackScorer:
     
     주요 기능:
     1. 피드백 텍스트 분석 및 점수 산출 (6개 카테고리, 30점 만점)
-    2. 카테고리별 세부 항목(subcriteria) 평가 및 설명 제공
+    2. 카테고리별 세부 항목(items) 평가 및 설명 제공
     3. 강점 및 개선점 분석
     """
-    
-    class SubcriterionScore(BaseModel):
-        score: int = Field(description="세부 항목 점수 (0 또는 1)")
-        explanation: str = Field(description="세부 항목 평가 설명")
-    
-    class CategoryScore(BaseModel):
-        score: int = Field(description="카테고리 점수 (0-5)")
-        explanation: str = Field(description="카테고리 평가 설명")
-        subcriteria: Dict[str, 'GPTFeedbackScorer.SubcriterionScore'] = Field(description="세부 항목별 점수 및 설명")
-    
-    class FeedbackEvaluation(BaseModel):
-        total_score: int = Field(description="총점 (0-30)")
-        categories: Dict[str, 'GPTFeedbackScorer.CategoryScore'] = Field(description="카테고리별 점수 및 설명")
-        strengths: List[str] = Field(description="피드백의 강점 목록")
-        improvement_areas: List[str] = Field(description="피드백의 개선 영역 목록")
     
     # GPT 모델별 최대 토큰 제한
     MODEL_TOKEN_LIMITS = GPT_MODEL_TOKEN_LIMITS
@@ -185,8 +170,8 @@ class GPTFeedbackScorer:
             Dict[str, Any]: 평가 결과 JSON
         """
         try:
-            # JSON 출력 파서 설정
-            parser = JsonOutputParser(pydantic_object=self.FeedbackEvaluation)
+            # JSON 출력 파서 설정 - 공유 모델 클래스 사용
+            parser = JsonOutputParser(pydantic_object=FeedbackEvaluation)
             
             # 프롬프트 템플릿 설정
             prompt = ChatPromptTemplate.from_messages([
@@ -203,6 +188,9 @@ class GPTFeedbackScorer:
             
             # self.llm을 사용하여 응답 생성
             response = self.llm.invoke(messages)
+            
+            # 디버깅을 위해 원본 응답 출력
+            print(f"\n\nGPT 원본 응답: {response.content[:500]}...\n\n")
             
             # 파서를 통해 결과 구조화
             result_json = parser.invoke(response.content)
@@ -221,9 +209,7 @@ class GPTFeedbackScorer:
             # 빈 결과 반환 (기본 구조만 포함)
             return {
                 "total_score": 0,
-                "categories": {},
-                "strengths": ["평가 중 오류가 발생했습니다."],
-                "improvement_areas": ["평가 중 오류가 발생했습니다."]
+                "categories": {}
             }
     
     def _create_error_result(self, original_feedback: str, error_message: str) -> FeedbackScoreResult:
@@ -238,7 +224,7 @@ class GPTFeedbackScorer:
             FeedbackScoreResult: 오류 정보가 포함된 결과 객체
         """
         # 빈 기준 점수 생성
-        empty_score = CriterionScore(score=0, explanation=f"오류: {error_message}", subcriteria_scores={})
+        empty_score = CriterionScore(score=0, reason=f"오류: {error_message}", items={})
         
         # 결과 객체 생성
         return FeedbackScoreResult(
@@ -249,8 +235,6 @@ class GPTFeedbackScorer:
             clarity=empty_score,
             recipient_adaptation=empty_score,
             total_score=0,
-            strengths=[],
-            improvement_areas=[f"오류: {error_message}"],
             original_feedback=original_feedback
         )
     
@@ -271,12 +255,12 @@ class GPTFeedbackScorer:
             
             # 기본 카테고리 점수 초기화
             category_scores = {
-                "objective_focus": CriterionScore(score=0, explanation="", subcriteria_scores={}),
-                "positive_tone": CriterionScore(score=0, explanation="", subcriteria_scores={}),
-                "future_orientation": CriterionScore(score=0, explanation="", subcriteria_scores={}),
-                "specificity": CriterionScore(score=0, explanation="", subcriteria_scores={}),
-                "clarity": CriterionScore(score=0, explanation="", subcriteria_scores={}),
-                "recipient_adaptation": CriterionScore(score=0, explanation="", subcriteria_scores={})
+                "objective_focus": CriterionScore(score=0, reason="", items={}),
+                "positive_tone": CriterionScore(score=0, reason="", items={}),
+                "future_orientation": CriterionScore(score=0, reason="", items={}),
+                "specificity": CriterionScore(score=0, reason="", items={}),
+                "clarity": CriterionScore(score=0, reason="", items={}),
+                "recipient_adaptation": CriterionScore(score=0, reason="", items={})
             }
             
             # 총점 가져오기 (없으면 0)
@@ -312,30 +296,30 @@ class GPTFeedbackScorer:
                     
                     # 점수와 설명 추출
                     score = category_data.get("score", 0)
-                    explanation = category_data.get("explanation", "")
+                    explanation = category_data.get("reason", "") or category_data.get("explanation", "")
                     
                     # 점수 범위 제한 (0-5)
                     score = max(0, min(5, score))
                     
                     # subcriteria 처리 - 세부 항목 점수 추출
                     subcriteria_scores_for_category = {}
-                    subcriteria = category_data.get("subcriteria", {})
+                    subcriteria = category_data.get("items", {}) or category_data.get("subcriteria", {})
                     
                     # subcriteria가 딕셔너리인 경우
                     if isinstance(subcriteria, dict):
                         sub_explanations = []
                         for sub_key, sub_data in subcriteria.items():
                             sub_score = sub_data.get("score", 0)
-                            sub_explanation = sub_data.get("explanation", "")
+                            sub_explanation = sub_data.get("reason", "") or sub_data.get("explanation", "")
                             
                             # 점수 범위 제한 (0-1)
                             sub_score = max(0, min(1, sub_score))
                             
                             # 서브크라이테리아 점수 저장
-                            subcriteria_scores_for_category[sub_key] = {
-                                "score": sub_score,
-                                "explanation": sub_explanation
-                            }
+                            subcriteria_scores_for_category[sub_key] = SubcriterionScore(
+                                score=sub_score,
+                                reason=sub_explanation
+                            )
                             
                             if sub_explanation:
                                 sub_explanations.append(sub_explanation)
@@ -345,10 +329,10 @@ class GPTFeedbackScorer:
                             explanation = " ".join(sub_explanations)
                     
                     # 카테고리 점수 저장
-                    category_scores[category_key] = CriterionScore(
+                    category_scores[category_key] = CategoryScore(
                         score=score,
-                        explanation=explanation,
-                        subcriteria_scores=subcriteria_scores_for_category
+                        reason=explanation,
+                        items=subcriteria_scores_for_category
                     )
                     
             # categories가 리스트인 경우 (이전 형식 호환성)
@@ -375,14 +359,14 @@ class GPTFeedbackScorer:
                         continue
                     
                     # 카테고리 설명 추출
-                    explanation = category_data.get("explanation", "")
+                    explanation = category_data.get("reason", "")
                     if not isinstance(explanation, str):
                         explanation = ""
                     
-                    # subcriteria 처리 - 세부 항목 점수 추출
+                    # 세부 항목 점수 추출
                     subcriteria_scores_for_category = {}
-                    if "subcriteria" in category_data:
-                        subcriteria = category_data.get("subcriteria", [])
+                    if "items" in category_data:
+                        subcriteria = category_data.get("items", [])
                         
                         if subcriteria:
                             # subcriteria가 리스트인지 확인
@@ -390,7 +374,7 @@ class GPTFeedbackScorer:
                             if isinstance(subcriteria, list):
                                 for sub_data in subcriteria:
                                     sub_name = sub_data.get("name", "")
-                                    sub_explanation = sub_data.get("explanation", "")
+                                    sub_explanation = sub_data.get("reason", "")
                                     sub_score = sub_data.get("score", 0)
                                     
                                     # 점수 범위 제한 (0-1)
@@ -411,10 +395,10 @@ class GPTFeedbackScorer:
                                         continue
                                     
                                     # 서브크라이테리아 점수 저장
-                                    subcriteria_scores_for_category[sub_key] = {
-                                        "score": sub_score,
-                                        "explanation": sub_explanation
-                                    }
+                                    subcriteria_scores_for_category[sub_key] = SubcriterionScore(
+                                        score=sub_score,
+                                        reason=sub_explanation
+                                    )
                                     
                                     if sub_explanation:
                                         sub_explanations.append(sub_explanation)
@@ -423,10 +407,10 @@ class GPTFeedbackScorer:
                                 explanation = " ".join(sub_explanations)
                     
                     # 카테고리 점수 저장
-                    category_scores[category_key] = CriterionScore(
+                    category_scores[category_key] = CategoryScore(
                         score=score,
-                        explanation=explanation,
-                        subcriteria_scores=subcriteria_scores_for_category
+                        reason=explanation,
+                        items=subcriteria_scores_for_category
                     )
                     
                 # 총점 계산 (카테고리 점수의 합)
@@ -435,17 +419,6 @@ class GPTFeedbackScorer:
             
             # 총점 범위 제한 (0-30)
             total_score = max(0, min(30, total_score))
-            
-            # 강점 및 개선점 추출
-            strengths = result_json.get("strengths", [])
-            if not isinstance(strengths, list):
-                strengths = []
-            
-            areas_for_improvement = result_json.get("improvement_areas", [])
-            if not isinstance(areas_for_improvement, list):
-                areas_for_improvement = []
-            
-            # 개선된 피드백 관련 코드 제거
             
             # 결과 객체 생성
             return FeedbackScoreResult(
@@ -456,8 +429,6 @@ class GPTFeedbackScorer:
                 clarity=category_scores["clarity"],
                 recipient_adaptation=category_scores["recipient_adaptation"],
                 total_score=total_score,
-                strengths=strengths,
-                improvement_areas=areas_for_improvement,
                 original_feedback=original_feedback
             )
             
