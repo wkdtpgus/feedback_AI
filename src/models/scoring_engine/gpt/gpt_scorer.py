@@ -15,7 +15,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 
 from src.models.scoring_engine.gpt.structure import FeedbackScoreResult, CriterionScore
-from src.config.config import GPT_MODEL, GPT_TEMPERATURE, GPT_MODEL_TOKEN_LIMITS
+from src.config.config import GPT_MODEL, GPT_TEMPERATURE, MAX_TOKENS
 from src.prompts.scoring.gpt.gpt_prompts_eng_v4 import SYSTEM_INSTRUCTION, SCORING_PROMPT_TEMPLATE, CATEGORY_MAPPING
 from src.utils.gpt_storage_utils import setup_gpt_save_directory, save_gpt_result
 from src.utils.feedback_scoring_schema import SubcriterionScore, CategoryScore, FeedbackEvaluation
@@ -49,7 +49,7 @@ class GPTFeedbackScorer:
     """
     
     # GPT 모델별 최대 토큰 제한
-    MODEL_TOKEN_LIMITS = GPT_MODEL_TOKEN_LIMITS
+    MODEL_TOKEN_LIMITS = MAX_TOKENS
 
     def __init__(self, 
                  model_name = None, 
@@ -82,10 +82,10 @@ class GPTFeedbackScorer:
         # 모델에 맞는 최대 토큰 설정
         self.max_tokens = max_tokens
         if self.max_tokens is None:
-            self.max_tokens = self.MODEL_TOKEN_LIMITS.get(self.model_name, 4000)
+            self.max_tokens = MAX_TOKENS
         else:
             # 사용자 지정 토큰이 모델 제한을 초과하는 경우 조정
-            model_limit = self.MODEL_TOKEN_LIMITS.get(self.model_name, 4000)
+            model_limit = MAX_TOKENS
             if self.max_tokens > model_limit:
                 print(f"경고: 지정한 max_tokens({self.max_tokens})가 {self.model_name}의 제한({model_limit})을 초과하여 {model_limit}으로 조정됩니다.")
                 self.max_tokens = model_limit

@@ -21,14 +21,6 @@ CLAUDE_MODEL_TOKEN_LIMITS = {
     "claude-3-opus-20240229": 16384,
 }
 
-# GPT 모델 토큰 제한
-GPT_MODEL_TOKEN_LIMITS = {
-    "gpt-3.5-turbo": 4096,
-    "gpt-4": 8192,
-    "gpt-4.1-mini": 8192,
-    "gpt-4-turbo": 16384,
-    "gpt-4o": 32768
-}
-
 # 전체 모델 토큰 제한 (효용성을 위해 유지)
-MODEL_TOKEN_LIMITS = {**CLAUDE_MODEL_TOKEN_LIMITS, **GPT_MODEL_TOKEN_LIMITS}
+MODEL_TOKEN_LIMITS = {**CLAUDE_MODEL_TOKEN_LIMITS}
+MAX_TOKENS = 3000
