@@ -1,32 +1,27 @@
 import streamlit as st
-import sys
 import os
-import pandas as pd
+import sys
 import time
+import pandas as pd
 from dotenv import load_dotenv
 
-# 프로젝트 루트 경로 추가 (가장 깔끔한 방법)
-# 이 방식은 프로젝트를 어디서 실행하든 상관없이 작동합니다
-root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
-if root_dir not in sys.path:
-    sys.path.insert(0, root_dir)
-
-# 절대 경로 임포트 사용
-from src.config.config import (
-    CLAUDE_MODEL,
-    CLAUDE_TEMPERATURE,
-    CLAUDE_MODEL_TOKEN_LIMITS,
-)
-
-# 직접 모듈 임포트 사용
+# 임포트 경로 설정 후 임포트
+from src.config.config import CLAUDE_MODEL, GPT_MODEL
 from src.models.scoring_engine.claude.claude_scorer import ClaudeFeedbackScorer
+from src.models.scoring_engine.gpt.gpt_scorer import GPTFeedbackScorer
 
 # API KEY 정보로드
 load_dotenv()
 
-# API Key 확인 (Anthropic API Key 필요)
+# API Key 확인 (필요한 API Key 확인)
+api_keys_missing = []
 if os.getenv("ANTHROPIC_API_KEY") is None:
-    st.error("환경 변수 'ANTHROPIC_API_KEY'가 설정되지 않았습니다.")
+    api_keys_missing.append("ANTHROPIC_API_KEY")
+if os.getenv("OPENAI_API_KEY") is None:
+    api_keys_missing.append("OPENAI_API_KEY")
+
+if api_keys_missing:
+    st.error(f"다음 환경 변수가 설정되지 않았습니다: {', '.join(api_keys_missing)}")
     st.stop()
 
 st.set_page_config(
@@ -41,14 +36,33 @@ st.title("피드백 스코어링")
 with st.sidebar:
     # 설정 탭
     st.header("설정")
-    model_name = st.selectbox(
-        "모델 선택",
-        [
-            CLAUDE_MODEL,  # config에서 가져온 기본 모델
-            "claude-3-haiku-20240307",
-        ],
+    model_type = st.radio(
+        "모델 타입 선택",
+        ["Claude", "GPT"],
         index=0,
     )
+    
+    # 모델 타입에 따라 다른 모델 선택 옵션 제공
+    if model_type == "Claude":
+        model_name = st.selectbox(
+            "Claude 모델 선택",
+            [
+                CLAUDE_MODEL,  # config에서 가져온 기본 모델
+            ],
+            index=0,
+        )
+    else:  # GPT 모델
+        model_name = st.selectbox(
+            "GPT 모델 선택",
+            [
+                GPT_MODEL,  # config에서 가져온 기본 모델
+                "gpt-4",
+                "gpt-4-turbo",
+                "gpt-4o",
+                "gpt-3.5-turbo",
+            ],
+            index=0,
+        )
 
 # 피드백 텍스트 입력 받기
 feedback_text = st.text_area("피드백 텍스트를 입력하세요:", height=300)
@@ -66,45 +80,99 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
 
     with st.spinner("피드백을 분석 중입니다..."):
         try:
-            # 스코러 초기화 및 분석 실행
-            scorer = ClaudeFeedbackScorer(model_name=model_name)
-            response = scorer.score_feedback(feedback_text)
+            # 모델 타입에 따라 다른 스코러 초기화 및 분석 실행
+            if model_type == "Claude":
+                scorer = ClaudeFeedbackScorer(model_name=model_name, max_tokens=3000)
+                response = scorer.score_feedback(feedback_text)
+                
+                # Claude 스코러는 딕셔너리를 반환
+                is_success = response and response.get("success", False)
+            else:  # GPT 모델
+                scorer = GPTFeedbackScorer(model_name=model_name, max_tokens=3000)
+                response = scorer.score_feedback(feedback_text)
+                
+                # GPT 스코러는 FeedbackScoreResult 객체를 반환
+                is_success = response is not None
 
-            if response and response.get("success", False):
-                # 실제 분석 결과 가져오기
-                # Claude 스코러는 'scores' 키에 결과를 저장함
-                result = response.get("scores", {})
+            if is_success:
+                # 모델 타입에 따라 다른 방식으로 결과 처리
+                if model_type == "Claude":
+                    # Claude 스코러는 'scores' 키에 결과를 저장함
+                    result = response.get("scores", {})
 
-                # scores가 비어있는 경우 response 자체를 결과로 사용 (호환성 개선)
-                if not result and isinstance(response, dict):
-                    result = response
+                    # scores가 비어있는 경우 response 자체를 결과로 사용 (호환성 개선)
+                    if not result and isinstance(response, dict):
+                        result = response
 
-                # 디버깅용 로그
-                print(f"Response keys: {response.keys()}")
-                print(f"Response content: {response}")
+                    # 디버깅용 로그
+                    print(f"Claude Response keys: {response.keys()}")
+                    print(f"Claude Response content: {response}")
 
-                # 현재 결과를 세션 상태에 저장
-                st.session_state.current_result = result
+                    # 현재 결과를 세션 상태에 저장
+                    st.session_state.current_result = result
 
-                if "feedback_scoring" in result:
-                    print(f"Categories: {len(result['feedback_scoring'])}")
-                if "final_score" in result:
-                    print(f"Final score: {result['final_score']}")
+                    if "feedback_scoring" in result:
+                        print(f"Categories: {len(result['feedback_scoring'])}")
+                    if "final_score" in result:
+                        print(f"Final score: {result['final_score']}")
 
-                # 총점 미리 계산
-                final_score = result.get("final_score", 0)
-                if not final_score and "feedback_scoring" in result:
-                    # final_score가 없으면 각 카테고리의 total_score를 합산
-                    for category in result["feedback_scoring"]:
-                        if "total_score" in category:
-                            final_score += category["total_score"]
+                    # 총점 미리 계산
+                    final_score = result.get("final_score", 0)
+                    if not final_score and "feedback_scoring" in result:
+                        # final_score가 없으면 각 카테고리의 total_score를 합산
+                        for category in result["feedback_scoring"]:
+                            if "total_score" in category:
+                                final_score += category["total_score"]
 
-                # 파일 경로 표시
-                if "file_path" in response:
-                    st.success(f"결과가 저장되었습니다: {response['file_path']}")
+                    # 파일 경로 표시
+                    if "file_path" in response:
+                        st.success(f"결과가 저장되었습니다: {response['file_path']}")
+
+                    # 카테고리별 점수를 간단한 텍스트로 표시
+                    has_feedback_scoring = "feedback_scoring" in result
+                else:  # GPT 모델
+                    # GPT 스코러는 FeedbackScoreResult 객체를 반환
+                    # 디버깅용 로그
+                    print(f"GPT Response type: {type(response)}")
+                    
+                    # 현재 결과를 세션 상태에 저장
+                    st.session_state.current_result = response
+                    
+                    # 총점 가져오기
+                    final_score = response.total_score
+                    
+                    # 파일 경로 표시 (GPT 스코러에서는 다른 방식으로 저장될 수 있음)
+                    st.success(f"결과가 저장되었습니다")
+                    
+                    # GPT 모델은 feedback_scoring 대신 카테고리 객체를 직접 사용
+                    has_feedback_scoring = False
+                    
+                    # GPT 결과를 Claude 형식으로 변환하여 호환성 유지
+                    result = {
+                        "final_score": response.total_score,
+                        "feedback_scoring": [
+                            {"category": "Goal and Outcome Focus", "total_score": response.objective_focus.score, "items": []},
+                            {"category": "Tone and Attitude of Expression", "total_score": response.positive_tone.score, "items": []},
+                            {"category": "Future Orientation and Feasibility", "total_score": response.future_orientation.score, "items": []},
+                            {"category": "Specificity: Content and Context", "total_score": response.specificity.score, "items": []},
+                            {"category": "Clarity: Sentence/Language Structure", "total_score": response.clarity.score, "items": []},
+                            {"category": "Recipient Customization", "total_score": response.recipient_adaptation.score, "items": []}
+                        ],
+                        "feedback_text": response.original_feedback
+                    }
+                    
+                    # 각 카테고리의 세부 항목 추가
+                    for i, category_key in enumerate(["objective_focus", "positive_tone", "future_orientation", "specificity", "clarity", "recipient_adaptation"]):
+                        subcriteria = response.get_subcriteria_scores(category_key)
+                        for sub_key, sub_data in subcriteria.items():
+                            result["feedback_scoring"][i]["items"].append({
+                                "item": sub_key,
+                                "score": sub_data.get("score", 0),
+                                "reason": sub_data.get("explanation", "")
+                            })
 
                 # 카테고리별 점수를 간단한 텍스트로 표시
-                if "feedback_scoring" in result:
+                if has_feedback_scoring:
                     # 영어 카테고리명을 한글로 변환하는 사전
                     category_translation = {
                         "Goal and Outcome Focus": "목표 및 결과 중심성",
@@ -259,8 +327,10 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                     result["feedback_text"] = feedback_text
 
             else:
-                st.error(
-                    f"분석 중 오류가 발생했습니다: {response.get('error', '알 수 없는 오류')}"
-                )
+                if model_type == "Claude":
+                    error_msg = response.get('error', '알 수 없는 오류')
+                else:  # GPT 모델
+                    error_msg = "분석 결과가 없습니다."
+                st.error(f"분석 중 오류가 발생했습니다: {error_msg}")
         except Exception as e:
             st.error(f"오류 발생: {str(e)}")
