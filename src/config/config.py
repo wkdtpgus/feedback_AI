@@ -13,13 +13,6 @@ GPT_MODEL = "gpt-4.1-mini"  # 기본 모델 설정
 GPT_TEMPERATURE = 0.0  # 일관된 결과를 위해 낮은 온도 설정
 
 # 모델별 최대 토큰 제한
-# Claude 모델 토큰 제한
-CLAUDE_MODEL_TOKEN_LIMITS = {
-    "claude-3-haiku-20240307": 4096,
-    "claude-3-sonnet-20240229": 8192,
-    "claude-sonnet-4-20250514": 8192,
-    "claude-3-opus-20240229": 16384,
-}
 
 # GPT 모델 토큰 제한
 GPT_MODEL_TOKEN_LIMITS = {
@@ -31,4 +24,4 @@ GPT_MODEL_TOKEN_LIMITS = {
 }
 
 # 전체 모델 토큰 제한 (효용성을 위해 유지)
-MODEL_TOKEN_LIMITS = {**CLAUDE_MODEL_TOKEN_LIMITS, **GPT_MODEL_TOKEN_LIMITS}
+#MODEL_TOKEN_LIMITS = {**CLAUDE_MODEL_TOKEN_LIMITS, **GPT_MODEL_TOKEN_LIMITS}
