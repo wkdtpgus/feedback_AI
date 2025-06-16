@@ -167,8 +167,8 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                         for sub_key, sub_data in subcriteria.items():
                             result["feedback_scoring"][i]["items"].append({
                                 "item": sub_key,
-                                "score": sub_data.get("score", 0),
-                                "reason": sub_data.get("explanation", "")
+                                "score": sub_data.score,
+                                "reason": sub_data.reason
                             })
 
                 # 카테고리별 점수를 간단한 텍스트로 표시
