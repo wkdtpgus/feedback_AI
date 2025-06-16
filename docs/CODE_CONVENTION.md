@@ -113,8 +113,8 @@ GPT_TOKEN_LIMITS = {
     # 추가 GPT 모델
 }
 
-# 호환성을 위한 통합 토큰 제한
-MODEL_TOKEN_LIMITS = {**CLAUDE_TOKEN_LIMITS, **GPT_TOKEN_LIMITS}
+# 최대 토큰 제한
+MAX_TOKENS = 3000
 ```
 
 ### 중앙화된 설정 사용

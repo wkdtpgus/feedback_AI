@@ -93,13 +93,12 @@ Subcriteria:
 
 Your JSON response should follow this schema:
 
-1. A "categories" array containing 6 category objects, each with:
-   - "name": The category name (e.g., "Objective Focus")
+1. A "categories" object containing 6 category objects, each with:
    - "score": The sum of subcriteria scores (0-5)
-   - "subcriteria": An array of 5 subcriteria objects, each with:
-     - "name": The subcriterion name
+   - "reason": Explanation for the category score
+   - "items": An object with 5 subcriteria objects, where each key is the subcriterion ID and each value is an object with:
      - "score": Either 0 or 1
-     - "explanation": Evidence from the feedback supporting the score
+     - "reason": Evidence from the feedback supporting the score
 
 2. A "total_score" field with the sum of all category scores (0-30)
 

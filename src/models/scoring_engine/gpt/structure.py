@@ -9,8 +9,8 @@ from dataclasses import dataclass
 class CriterionScore:
     """6개 카테고리에 대한 개별 기준 점수"""
     score: int  # 0-5 점수
-    explanation: str  # 점수에 대한 설명
-    subcriteria_scores: Dict[str, Dict[str, any]] = None  # 세부 항목별 점수 및 설명
+    reason: str  # 점수에 대한 설명 (이전 explanation)
+    items: Dict[str, Dict[str, any]] = None  # 세부 항목별 점수 및 설명 (이전 subcriteria_scores)
 
 @dataclass
 class FeedbackScoreResult:
@@ -25,9 +25,7 @@ class FeedbackScoreResult:
     
     # 종합 정보
     total_score: int  # 0-30 종합 점수
-    strengths: List[str]  # 강점 목록
-    improvement_areas: List[str]  # 개선 영역 목록
-    
+
     # 원본 피드백
     original_feedback: str
     
@@ -46,34 +44,34 @@ class FeedbackScoreResult:
     def get_category_explanations(self) -> Dict[str, str]:
         """모든 카테고리별 <설명>을 딕셔너리로 반환"""
         return {
-            "objective_focus": self.objective_focus.explanation,
-            "positive_tone": self.positive_tone.explanation,
-            "future_orientation": self.future_orientation.explanation,
-            "specificity": self.specificity.explanation,
-            "clarity": self.clarity.explanation,
-            "recipient_adaptation": self.recipient_adaptation.explanation
+            "objective_focus": self.objective_focus.reason,
+            "positive_tone": self.positive_tone.reason,
+            "future_orientation": self.future_orientation.reason,
+            "specificity": self.specificity.reason,
+            "clarity": self.clarity.reason,
+            "recipient_adaptation": self.recipient_adaptation.reason
         }
     
     def get_subcriteria_scores(self, category_key: str) -> Dict[str, Dict[str, any]]:
         """특정 카테고리의 세부 항목별 점수와 설명을 반환"""
-        if category_key == "objective_focus" and self.objective_focus.subcriteria_scores:
+        if category_key == "objective_focus" and self.objective_focus.items:
             # 디버그 출력 제거
-            return self.objective_focus.subcriteria_scores
-        elif category_key == "positive_tone" and self.positive_tone.subcriteria_scores:
+            return self.objective_focus.items
+        elif category_key == "positive_tone" and self.positive_tone.items:
             # 디버그 출력 제거
-            return self.positive_tone.subcriteria_scores
-        elif category_key == "future_orientation" and self.future_orientation.subcriteria_scores:
+            return self.positive_tone.items
+        elif category_key == "future_orientation" and self.future_orientation.items:
             # 디버그 출력 제거
-            return self.future_orientation.subcriteria_scores
-        elif category_key == "specificity" and self.specificity.subcriteria_scores:
+            return self.future_orientation.items
+        elif category_key == "specificity" and self.specificity.items:
             # 디버그 출력 제거
-            return self.specificity.subcriteria_scores
-        elif category_key == "clarity" and self.clarity.subcriteria_scores:
+            return self.specificity.items
+        elif category_key == "clarity" and self.clarity.items:
             # 디버그 출력 제거
-            return self.clarity.subcriteria_scores
-        elif category_key == "recipient_adaptation" and self.recipient_adaptation.subcriteria_scores:
+            return self.clarity.items
+        elif category_key == "recipient_adaptation" and self.recipient_adaptation.items:
             # 디버그 출력 제거
-            return self.recipient_adaptation.subcriteria_scores
+            return self.recipient_adaptation.items
         return {}
     
     def get_score_summary(self) -> str:
@@ -96,14 +94,5 @@ class FeedbackScoreResult:
         for key, name in category_names.items():
             category_score = category_scores[key]
             summary += f"- {name}: {category_score}/5\n"
-        
-        # 강점과 개선 영역
-        summary += "\n강점:\n"
-        for strength in self.strengths:
-            summary += f"- {strength}\n"
-        
-        summary += "\n개선 영역:\n"
-        for area in self.improvement_areas:
-            summary += f"- {area}\n"
         
         return summary
