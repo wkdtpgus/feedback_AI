@@ -26,6 +26,8 @@ class ClaudeFeedbackResult(BaseModel):
     feedback_scoring: List[CategoryScore] = Field(description="카테고리별 점수")
     final_score: int = Field(description="최종 점수")
     feedback_text: Optional[str] = Field(default="", description="원본 피드백 텍스트")
+    success: bool = Field(default=True, description="분석 성공 여부")
+    error: Optional[str] = Field(default=None, description="오류 메시지")
     
     def get_category_by_name(self, category_name: str) -> Optional[CategoryScore]:
         """카테고리 이름으로 카테고리 점수 객체 찾기"""
@@ -57,28 +59,7 @@ class ClaudeFeedbackResult(BaseModel):
         summary = f"총점: {self.final_score}/30\n\n"
         summary += "카테고리별 점수:\n"
         
-        # 카테고리 이름과 한글 번역 매핑
-        category_translation = {
-            "Goal and Outcome Focus": "목표 및 결과 중심성",
-            "Goal and Outcome Orientation": "목표 및 결과 중심성",
-            "Tone and Attitude of Expression": "표현의 톤과 자세",
-            "Specificity: Content and Context": "구체성: 내용 및 맥락",
-            "Clarity: Sentence/Language Structure": "명확성: 문장/언어 구조",
-            "Recipient Customization": "수용자 맞춤성",
-            "Future Orientation and Feasibility": "미래 지향성 및 실행 가능성",
-        }
-        
         for category in self.feedback_scoring:
-            # 카테고리 이름 한글로 번역
-            category_name = category_translation.get(category.category, category.category)
-            summary += f"- {category_name}: {category.total_score}/5\n"
+            summary += f"- {category.category}: {category.total_score}/5\n"
         
         return summary
-
-
-class ClaudeResponse(BaseModel):
-    """Claude API 응답 결과 모델"""
-    success: bool = Field(description="성공 여부")
-    scores: Optional[ClaudeFeedbackResult] = Field(default=None, description="점수 결과")
-    error: Optional[str] = Field(default=None, description="오류 메시지")
-    file_path: Optional[str] = Field(default=None, description="결과 파일 경로")
