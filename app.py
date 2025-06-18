@@ -110,8 +110,8 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                 scorer = ClaudeFeedbackScorer(model_name=model_name, max_tokens=3000)
                 response = scorer.score_feedback(feedback_text)
                 
-                # Claude 스코러는 딕셔너리를 반환
-                is_success = response and response.get("success", False)
+                # Claude 스코러는 Pydantic 모델 객체를 반환
+                is_success = response and (hasattr(response, 'success') and response.success)
             else:  # GPT 모델
                 scorer = GPTFeedbackScorer(model_name=model_name, max_tokens=3000)
                 response = scorer.score_feedback(feedback_text)
