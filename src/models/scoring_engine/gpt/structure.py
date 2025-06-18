@@ -6,11 +6,17 @@ from typing import Dict, List, Optional
 from dataclasses import dataclass
 
 @dataclass
+class SubCriterionDetail:
+    """세부 항목 점수 및 설명 (데이터클래스용)"""
+    score: int
+    reason: str
+
+@dataclass
 class CriterionScore:
     """6개 카테고리에 대한 개별 기준 점수"""
     score: int  # 0-5 점수
     reason: str  # 점수에 대한 설명 (이전 explanation)
-    items: Dict[str, Dict[str, any]] = None  # 세부 항목별 점수 및 설명 (이전 subcriteria_scores)
+    items: Optional[Dict[str, SubCriterionDetail]] = None  # 세부 항목별 점수 및 설명
 
 @dataclass
 class FeedbackScoreResult:
@@ -28,7 +34,8 @@ class FeedbackScoreResult:
 
     # 원본 피드백
     original_feedback: str
-    
+    interpretation: Optional[str] = None # 종합 평가 의견
+
     #메서드
     def get_category_scores(self) -> Dict[str, int]:
         """모든 카테고리별 <점수>를 딕셔너리로 반환"""
@@ -52,7 +59,7 @@ class FeedbackScoreResult:
             "recipient_adaptation": self.recipient_adaptation.reason
         }
     
-    def get_subcriteria_scores(self, category_key: str) -> Dict[str, Dict[str, any]]:
+    def get_subcriteria_scores(self, category_key: str) -> Optional[Dict[str, SubCriterionDetail]]:
         """특정 카테고리의 세부 항목별 점수와 설명을 반환"""
         if category_key == "objective_focus" and self.objective_focus.items:
             # 디버그 출력 제거
