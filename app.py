@@ -2,11 +2,13 @@ import streamlit as st
 import os
 import sys
 import time
+import json
 import pandas as pd
 from dotenv import load_dotenv
+from typing import Dict, Any, Optional
 
 # 임포트 경로 설정 후 임포트
-from src.config.config import CLAUDE_MODEL, GPT_MODEL
+from src.config.config import CLAUDE_MODEL, GPT_MODEL, GPT_TEMPERATURE, MAX_TOKENS
 from src.models.scoring_engine.claude.claude_scorer import ClaudeFeedbackScorer
 from src.models.scoring_engine.gpt.gpt_scorer import GPTFeedbackScorer
 
@@ -56,10 +58,6 @@ with st.sidebar:
             "GPT 모델 선택",
             [
                 GPT_MODEL,  # config에서 가져온 기본 모델
-                "gpt-4",
-                "gpt-4-turbo",
-                "gpt-4o",
-                "gpt-3.5-turbo",
             ],
             index=0,
         )
@@ -80,21 +78,23 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
 
     with st.spinner("피드백을 분석 중입니다..."):
         try:
+            # 스트리밍 응답을 표시할 컨테이너 생성
+            response_container = st.empty()
+            full_response = ""
+            
             # 모델 타입에 따라 다른 스코러 초기화 및 분석 실행
             if model_type == "Claude":
-                scorer = ClaudeFeedbackScorer(model_name=model_name, max_tokens=3000)
-                response = scorer.score_feedback(feedback_text)
-                
-                # Claude 스코러는 딕셔너리를 반환
-                is_success = response and response.get("success", False)
+                with st.spinner("Claude 모델로 분석 중입니다..."):
+                    scorer = ClaudeFeedbackScorer(model_name=model_name, max_tokens=3000)
+                    response = scorer.score_feedback(feedback_text)
+                    is_success = response and response.get("success", False)
             else:  # GPT 모델
-                scorer = GPTFeedbackScorer(model_name=model_name, max_tokens=3000)
-                response = scorer.score_feedback(feedback_text)
-                
-                # GPT 스코러는 FeedbackScoreResult 객체를 반환
-                is_success = response is not None
+                with st.spinner("GPT 모델로 분석 중입니다..."):
+                    scorer = GPTFeedbackScorer(model_name=model_name, max_tokens=MAX_TOKENS, temperature=GPT_TEMPERATURE)
+                    response = scorer.score_feedback(feedback_text)
+                    is_success = response is not None
 
-            if is_success:
+            if is_success and (model_type == "Claude" or (model_type == "GPT" and hasattr(response, 'total_score') or (isinstance(response, dict) and 'total_score' in response))):
                 # 모델 타입에 따라 다른 방식으로 결과 처리
                 if model_type == "Claude":
                     # Claude 스코러는 'scores' 키에 결과를 저장함
