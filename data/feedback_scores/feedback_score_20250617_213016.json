@@ -1,0 +1,194 @@
+{
+  "timestamp": "20250617_213016",
+  "final_score": 26,
+  "feedback": "\"최주임님, 리뉴얼 시안 덕분에 결제 시간이 3초나 단축됐습니다. 팀 목표인 '전환율 2% 상승'에 크게 기여할 겁니다. 다만 '약관 동의' 체크박스 가독성은 개선 방안을 함께 논의하면 좋겠습니다. 꼼꼼히 챙겨주셔서 프로젝트 완성도가 높아졌습니다.\"",
+  "model": "claude-sonnet-4-20250514",
+  "categories": [
+    {
+      "category": "Goal and Outcome Focus",
+      "total_score": 5,
+      "items": [
+        {
+          "item": "Result-oriented expression",
+          "score": 1,
+          "reason": "'리뉴얼 시안', '결제 시간 3초 단축', '프로젝트 완성도' 등 구체적인 결과물과 성과를 명시함"
+        },
+        {
+          "item": "Connection to work objectives",
+          "score": 1,
+          "reason": "'팀 목표인 전환율 2% 상승'이라고 명확한 업무 목표와의 연결성을 제시함"
+        },
+        {
+          "item": "Evidence of performance/non-performance",
+          "score": 1,
+          "reason": "'결제 시간이 3초나 단축', '전환율 2% 상승' 등 구체적인 수치와 데이터를 제공함"
+        },
+        {
+          "item": "Focus on actions rather than individuals",
+          "score": 1,
+          "reason": "'약관 동의 체크박스 가독성 개선'이라는 구체적인 개선 가능한 행동을 지적함"
+        },
+        {
+          "item": "Encouragement of behavior change",
+          "score": 1,
+          "reason": "'개선 방안을 함께 논의하면 좋겠습니다'라고 구체적인 행동 변화를 권장함"
+        }
+      ]
+    },
+    {
+      "category": "Tone and Attitude of Expression",
+      "total_score": 5,
+      "items": [
+        {
+          "item": "Absence of blame/emotion",
+          "score": 1,
+          "reason": "비난이나 감정적 표현 없이 객관적이고 중립적인 톤으로 작성됨"
+        },
+        {
+          "item": "Inclusion of encouragement/recognition",
+          "score": 1,
+          "reason": "'덕분에', '크게 기여할 겁니다', '꼼꼼히 챙겨주셔서' 등으로 노력과 긍정적 측면을 명시적으로 인정함"
+        },
+        {
+          "item": "Collaborative tone",
+          "score": 1,
+          "reason": "'함께 논의하면 좋겠습니다'라는 협력적이고 공동 개선을 제안하는 톤을 사용함"
+        },
+        {
+          "item": "Ease of feedback acceptance",
+          "score": 1,
+          "reason": "긍정적 인정 후 개선점을 제시하는 구조로 방어적 반응을 최소화하는 표현 방식 사용"
+        },
+        {
+          "item": "Promotion of self-improvement",
+          "score": 1,
+          "reason": "'함께 논의'라는 표현으로 수신자가 스스로 개선 방법을 생각하고 제안하도록 유도함"
+        }
+      ]
+    },
+    {
+      "category": "Specificity: Content and Context",
+      "total_score": 4,
+      "items": [
+        {
+          "item": "Inclusion of specific examples",
+          "score": 1,
+          "reason": "'리뉴얼 시안', '결제 시간', '약관 동의 체크박스' 등 구체적인 업무 상황과 대상을 명시함"
+        },
+        {
+          "item": "Clear improvement points",
+          "score": 1,
+          "reason": "'약관 동의 체크박스 가독성 개선'이라고 무엇을 어떻게 개선할지 구체적으로 제시함"
+        },
+        {
+          "item": "Inclusion of metrics/standards",
+          "score": 1,
+          "reason": "'3초 단축', '전환율 2% 상승' 등 구체적인 수치와 객관적 지표를 포함함"
+        },
+        {
+          "item": "Distinction of work phases",
+          "score": 0,
+          "reason": "업무 진행 단계(초안, 중간, 최종 등)에 대한 구분이나 언급이 없음"
+        },
+        {
+          "item": "Avoidance of ambiguous expressions",
+          "score": 1,
+          "reason": "모호하거나 추상적인 표현 없이 구체적이고 명확한 표현만 사용함"
+        }
+      ]
+    },
+    {
+      "category": "Clarity: Sentence/Language Structure",
+      "total_score": 5,
+      "items": [
+        {
+          "item": "Use of simple language",
+          "score": 1,
+          "reason": "전문 용어 없이 이해하기 쉬운 일반적인 언어로 작성됨"
+        },
+        {
+          "item": "Logical flow",
+          "score": 1,
+          "reason": "주어와 서술어가 일치하고 문장 배열과 구성이 자연스럽고 일관성 있음"
+        },
+        {
+          "item": "Absence of redundant expressions",
+          "score": 1,
+          "reason": "같은 의미의 반복 없이 간결하게 작성됨"
+        },
+        {
+          "item": "Avoidance of double negatives",
+          "score": 1,
+          "reason": "이중 부정으로 의미를 흐리는 표현이 없음"
+        },
+        {
+          "item": "Readable length",
+          "score": 1,
+          "reason": "각 문장이 적절한 길이로 구성되어 읽기 쉬움"
+        }
+      ]
+    },
+    {
+      "category": "Recipient Customization",
+      "total_score": 3,
+      "items": [
+        {
+          "item": "Consideration of role",
+          "score": 1,
+          "reason": "'최주임님'이라고 수신자의 역할과 직급을 고려한 호칭 사용"
+        },
+        {
+          "item": "Reflection of career level",
+          "score": 1,
+          "reason": "주임급에 적합한 존댓말과 기대 수준을 반영한 톤 사용"
+        },
+        {
+          "item": "Consideration of resource situation",
+          "score": 0,
+          "reason": "조직 내 인력 배치, 시간, 예산, 장비 등 구체적인 자원 제약에 대한 언급이 없음"
+        },
+        {
+          "item": "Reflection of work context",
+          "score": 1,
+          "reason": "팀 목표, 프로젝트 상황 등 조직과 환경의 다양한 맥락을 반영함"
+        },
+        {
+          "item": "Connection to feedback history",
+          "score": 0,
+          "reason": "이전 피드백 내용이나 수신자의 개선 노력에 대한 명시적 언급이 없음"
+        }
+      ]
+    },
+    {
+      "category": "Future Orientation and Feasibility",
+      "total_score": 4,
+      "items": [
+        {
+          "item": "Expression of expectations",
+          "score": 1,
+          "reason": "'팀 목표에 크게 기여할 겁니다'라고 미래 성과에 대한 긍정적 기대를 명시적으로 표현함"
+        },
+        {
+          "item": "Suggestion of improvement ideas",
+          "score": 1,
+          "reason": "'약관 동의 체크박스 가독성 개선 방안을 함께 논의'라는 구체적이고 실행 가능한 개선 아이디어 제시"
+        },
+        {
+          "item": "Feasibility",
+          "score": 1,
+          "reason": "제안된 가독성 개선은 수신자의 현실적 상황에서 실제로 실행 가능한 목표임"
+        },
+        {
+          "item": "Long-term growth perspective",
+          "score": 0,
+          "reason": "수신자의 장기적 역량 강화나 경력 성장과 관련된 내용이 포함되지 않음"
+        },
+        {
+          "item": "Encouragement of self-direction",
+          "score": 1,
+          "reason": "'함께 논의하면 좋겠습니다'라고 수신자가 스스로 문제 해결 방법을 모색하도록 격려함"
+        }
+      ]
+    }
+  ]
+}

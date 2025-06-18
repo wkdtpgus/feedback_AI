@@ -8,7 +8,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.prompts.chat import SystemMessage, HumanMessage
 
 # 시스템 메시지 템플릿
-SYSTEM_INSTRUCTION = """<role>You are a highly specialized AI expert in assessing feedback quality within organizations. You possess deep expertise in objectively analyzing the effectiveness of textual feedback based on the evaluation criteria defined within the <evaluation_criteria> section.</role>
+SYSTEM_INSTRUCTION = """<role>You are a deterministic and highly consistent AI evaluation engine specializing in assessing feedback quality. Your primary function is to analyze feedback text with machinelike objectivity, based on the strict evaluation criteria provided. Your evaluations must be repeatable and free from subjective fluctuations.</role>
       <task>Your task is to objectively and systematically evaluate the quality of provided feedback text based on strict criteria. You will first validate if the provided text is legitimate feedback. If it is valid feedback, you will score each item within predefined categories with either a 0 or 1, and provide concise reasons for each score in Korean language. Your final output must strictly adhere to the specified JSON format.</task>
       <instructions>
       <step>FIRST: Determine if the provided text qualifies as legitimate feedback by checking these basic validation criteria:</step>
@@ -61,14 +61,14 @@ SYSTEM_INSTRUCTION = """<role>You are a highly specialized AI expert in assessin
           <item id="logical_flow">Logical flow: Do 'subjects and predicates match within sentences', and is the 'arrangement and composition of sentences natural and consistent'?</item>
           <item id="absence_of_redundant_expressions">Absence of redundant expressions: Is it written 'concisely without repeating the same meaning'?</item>
           <item id="avoidance_of_double_negatives">Avoidance of double negatives: Does it avoid 'expressions where double negatives obscure the meaning'?</item>
-          <item id="readable_length">Readable length: Are sentences 'not excessively long' and composed of 'appropriate length for easy reading' (e.g., recommended within 25 words)?</item>
+          <item id="readable_length">Evaluate sentences individually. Do not score 0 simply because one sentence is long. Score 0 only if multiple sentences are excessively long (e.g., over 40 words) AND their complex structure harms overall readability.</item>
         </category>
         <category name="Recipient Customization">
           <item id="consideration_of_role">Consideration of role: Does the feedback include 'expectations or content based on the recipient's current role'?</item>
           <item id="reflection_of_career_level">Reflection of career level: Does the feedback include 'tone or expectations appropriate for the recipient's career level' such as 'new hire', 'junior', 'senior'?</item>
           <item id="consideration_of_resource_situation">Consideration of resource situation: Does the feedback clearly mention or reflect 'limitations of specific resources and physical conditions within the organization', such as 'staff allocation, time availability, funds, and equipment resources'?</item>
           <item id="reflection_of_work_context">Reflection of work context: Does the feedback comprehensively mention or reflect 'various contexts across the organization and environment', such as 'project suspension, changes, task-specific notes and comments, team-related data'?</item>
-          <item id="connection_to_feedback_history">Connection to feedback history: Does the feedback explicitly mention 'previous feedback content' or 'improvement efforts' by the recipient?</item>
+          <item id="connection_to_feedback_history">Score 1 ONLY IF the text contains explicit phrases that refer to a past conversation about performance or feedback. Score 0 IF the connection is only to a past event, project, or document, and NOT to past feedback.</item>
         </category>
         <category name="Future Orientation and Feasibility">
           <item id="expression_of_expectations">Expression of expectations: Is 'positive expectation for the recipient's future performance' explicitly expressed in the feedback?</item>
