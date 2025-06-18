@@ -1,6 +1,5 @@
 import streamlit as st
 import os
-import sys
 import time
 import pandas as pd
 from dotenv import load_dotenv
@@ -148,7 +147,6 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                     
                     # GPT 결과 처리
                     result = response
-                    has_feedback_scoring = True
 
                 # 영어 카테고리명을 한글로 변환하는 사전
                 category_translation = {
@@ -183,13 +181,8 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                 # 각 카테고리별 상세 분석 결과
                 st.subheader("상세 분석 결과")
 
-                # 디버깅용 정보 추가
-                if not hasattr(result, 'feedback_scoring') or not result.feedback_scoring:
-                    st.warning(
-                        "피드백 점수 데이터가 없습니다."
-                    )
-
-                if model_type == "Claude" and result.feedback_scoring:
+                # 모델 타입에 따라 다른 방식으로 상세 분석 결과 표시
+                if model_type == "Claude" and hasattr(result, 'feedback_scoring') and result.feedback_scoring:
                     # 카테고리 수 확인
                     st.info(f"총 {len(result.feedback_scoring)}개 카테고리 분석 결과")
 
@@ -272,6 +265,75 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                                 )
                                 # 데이터프레임을 화면에 표시
                                 st.dataframe(item_df, use_container_width=True)
+
+                # GPT 모델 결과 표시
+                elif model_type == "GPT":
+                    # 카테고리 속성 정의
+                    category_attrs = [
+                        "objective_focus", "positive_tone", "future_orientation", 
+                        "specificity", "clarity", "recipient_adaptation"
+                    ]
+                    
+                    # 사용 가능한 카테고리 확인
+                    available_categories = [attr for attr in category_attrs if hasattr(result, attr) and getattr(result, attr) is not None]
+                    st.info(f"총 {len(available_categories)}개 카테고리 분석 결과")
+                    
+                    for category_attr in available_categories:
+                        # 각 카테고리 객체 가져오기 (예: result.objective_focus)
+                        category_obj = getattr(result, category_attr)
+                        
+                        # 카테고리 이름 한글로 번역
+                        category_name = category_attr.replace('_', ' ').title()
+                        translated_name = CATEGORY_TRANSLATION.get(category_name, category_name)
+                        
+                        # 카테고리 점수 가져오기
+                        category_score = category_obj.score if hasattr(category_obj, 'score') else 0
+                        
+                        with st.expander(f"{translated_name} ({category_score}/5)"):
+                            # 카테고리 이유 표시
+                            if hasattr(category_obj, 'reason') and category_obj.reason:
+                                st.write(f"평가 이유: {category_obj.reason}")
+                            
+                            # 카테고리의 세부 항목 가져오기
+                            if hasattr(category_obj, 'items') and category_obj.items:
+                                items = []
+                                item_scores = []
+                                reasons = []
+                                
+                                # 세부 항목 처리
+                                for item_key, item_data in category_obj.items.items():
+                                    # 항목명 추출
+                                    item_name = item_key.replace('_', ' ').title()
+                                    
+                                    # 점수와 이유 추출
+                                    if hasattr(item_data, 'score'):
+                                        item_score = item_data.score
+                                    elif isinstance(item_data, dict) and 'score' in item_data:
+                                        item_score = item_data['score']
+                                    else:
+                                        item_score = 0
+                                        
+                                    if hasattr(item_data, 'reason'):
+                                        item_reason = item_data.reason
+                                    elif isinstance(item_data, dict) and 'reason' in item_data:
+                                        item_reason = item_data['reason']
+                                    else:
+                                        item_reason = '-'
+                                    
+                                    items.append(item_name)
+                                    item_scores.append(item_score)
+                                    reasons.append(item_reason)
+                                
+                                if items:  # 항목이 있을 경우에만 표 생성
+                                    item_df = pd.DataFrame(
+                                        {
+                                            "평가 항목": items,
+                                            "점수": item_scores,
+                                            "평가 이유": reasons,
+                                        }
+                                    )
+                                    # 데이터프레임을 화면에 표시
+                                    st.dataframe(item_df, use_container_width=True)
 
                 # 피드백 텍스트는 항상 있음 (score_feedback 메서드에서 추가됨)
 
