@@ -1,0 +1,196 @@
+{
+  "success": true,
+  "result": {
+    "feedback_scoring": [
+      {
+        "category": "Objective Focus",
+        "items": {
+          "Result-Centered Expression": {
+            "name": "Result-Centered Expression",
+            "score": 1,
+            "reason": "Mentions 'UI 개선 제안' which is a result-related contribution."
+          },
+          "Goal Connection": {
+            "name": "Goal Connection",
+            "score": 1,
+            "reason": "Feedback connects to the employee's role as a marketer and their contribution to UI improvement, which relates to work goals."
+          },
+          "Evidence-Based": {
+            "name": "Evidence-Based",
+            "score": 0,
+            "reason": "No objective numbers, data, or facts are provided."
+          },
+          "Behavior-Focused": {
+            "name": "Behavior-Focused",
+            "score": 1,
+            "reason": "Points out the behavior of proposing UI improvements and suggests learning technology trends."
+          },
+          "Change-Inducing": {
+            "name": "Change-Inducing",
+            "score": 0,
+            "reason": "Suggests considering technology trend learning but does not specify concrete actions."
+          }
+        },
+        "total_score": 3
+      },
+      {
+        "category": "Positive Tone",
+        "items": {
+          "Constructive Expression": {
+            "name": "Constructive Expression",
+            "score": 1,
+            "reason": "Uses positive language like '훌륭했어요' and suggests improvement gently."
+          },
+          "Respectful Language": {
+            "name": "Respectful Language",
+            "score": 1,
+            "reason": "Polite and respectful expressions are used throughout."
+          },
+          "Balanced Feedback": {
+            "name": "Balanced Feedback",
+            "score": 1,
+            "reason": "Includes both praise for UI improvement and suggestion for learning technology trends."
+          },
+          "Suggestive Approach": {
+            "name": "Suggestive Approach",
+            "score": 1,
+            "reason": "Uses '고민해보면 좋겠습니다' which is a suggestive, non-demanding expression."
+          },
+          "Self-Esteem Consideration": {
+            "name": "Self-Esteem Consideration",
+            "score": 1,
+            "reason": "Positive reinforcement supports recipient's self-esteem."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Future Orientation",
+        "items": {
+          "Improvement Focus": {
+            "name": "Improvement Focus",
+            "score": 1,
+            "reason": "Encourages future learning of technology trends."
+          },
+          "Specific Action Items": {
+            "name": "Specific Action Items",
+            "score": 0,
+            "reason": "No specific actions are detailed."
+          },
+          "Resource Provision": {
+            "name": "Resource Provision",
+            "score": 0,
+            "reason": "No resources or references provided."
+          },
+          "Follow-up Plan": {
+            "name": "Follow-Up Plan",
+            "score": 0,
+            "reason": "No follow-up plan or timeline mentioned."
+          },
+          "Success Criteria": {
+            "name": "Success Criteria",
+            "score": 0,
+            "reason": "No criteria for success after improvement are given."
+          }
+        },
+        "total_score": 1
+      },
+      {
+        "category": "Specificity",
+        "items": {
+          "Concrete Examples": {
+            "name": "Concrete Examples",
+            "score": 1,
+            "reason": "Mentions 'UI 개선 제안' as a specific example."
+          },
+          "Impact Explanation": {
+            "name": "Impact Explanation",
+            "score": 0,
+            "reason": "Does not explain the impact of the UI improvement proposal."
+          },
+          "Contextual Information": {
+            "name": "Contextual Information",
+            "score": 1,
+            "reason": "Mentions '이번 중간 점검 미팅' providing situational context."
+          },
+          "Specific Expressions": {
+            "name": "Specific Expressions",
+            "score": 0,
+            "reason": "Expressions are somewhat general; no detailed specifics beyond UI improvement."
+          },
+          "Measurable Information": {
+            "name": "Measurable Information",
+            "score": 0,
+            "reason": "No measurable or quantifiable data included."
+          }
+        },
+        "total_score": 2
+      },
+      {
+        "category": "Clarity",
+        "items": {
+          "Concise Structure": {
+            "name": "Concise Structure",
+            "score": 1,
+            "reason": "Feedback is brief and to the point."
+          },
+          "Technical Term Usage": {
+            "name": "Technical Term Usage",
+            "score": 1,
+            "reason": "'UI 개선 제안' is an appropriate technical term used correctly."
+          },
+          "Logical Flow": {
+            "name": "Logical Flow",
+            "score": 1,
+            "reason": "Feedback flows logically from praise to suggestion."
+          },
+          "Simple Language": {
+            "name": "Simple Language",
+            "score": 1,
+            "reason": "Uses clear and simple Korean expressions."
+          },
+          "Clear Purpose": {
+            "name": "Clear Purpose",
+            "score": 1,
+            "reason": "Purpose of feedback (praise and suggestion) is clearly communicated."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Recipient Adaptation",
+        "items": {
+          "Experience Level Consideration": {
+            "name": "Experience Level Consideration",
+            "score": 0,
+            "reason": "No indication of tailoring to experience level."
+          },
+          "Learning Style Adaptation": {
+            "name": "Learning Style Adaptation",
+            "score": 0,
+            "reason": "No adaptation to learning style or preferences."
+          },
+          "Personalized Content": {
+            "name": "Personalized Content",
+            "score": 1,
+            "reason": "Mentions the recipient's role as a marketer, personalizing the feedback."
+          },
+          "Cultural Sensitivity": {
+            "name": "Cultural Sensitivity",
+            "score": 0,
+            "reason": "No explicit cultural sensitivity elements."
+          },
+          "Receptivity Awareness": {
+            "name": "Receptivity Awareness",
+            "score": 0,
+            "reason": "No evidence of considering recipient's receptivity."
+          }
+        },
+        "total_score": 1
+      }
+    ],
+    "final_score": 17
+  },
+  "final_score": 17,
+  "feedback_text": "이번 중간 점검 미팅 중에서 마케터로서 보여준 UI 개선 제안는 훌륭했어요. 다만 기술 트렌드 학습도 함께 고민해보면 좋겠습니다."
+}

@@ -1,0 +1,196 @@
+{
+  "success": true,
+  "result": {
+    "feedback_scoring": [
+      {
+        "category": "Objective Focus",
+        "items": {
+          "Result-Centered Expression": {
+            "name": "Result-Centered Expression",
+            "score": 1,
+            "reason": "Mentions '현재 보여주는 역량은 기대 이상' and '문제 해결력' as strengths, focusing on results."
+          },
+          "Goal Connection": {
+            "name": "Goal Connection",
+            "score": 1,
+            "reason": "Feedback relates to work goals such as problem solving and data interpretation accuracy."
+          },
+          "Evidence-Based": {
+            "name": "Evidence-Based",
+            "score": 0,
+            "reason": "No objective numbers, data, or facts are provided as evidence."
+          },
+          "Behavior-Focused": {
+            "name": "Behavior-Focused",
+            "score": 1,
+            "reason": "Points out '데이터 해석 정확도' as an improvable behavior."
+          },
+          "Change-Inducing": {
+            "name": "Change-Inducing",
+            "score": 1,
+            "reason": "Suggests conscious attention to data interpretation accuracy to improve performance."
+          }
+        },
+        "total_score": 4
+      },
+      {
+        "category": "Positive Tone",
+        "items": {
+          "Constructive Expression": {
+            "name": "Constructive Expression",
+            "score": 1,
+            "reason": "Uses constructive language like '개선 여지가 있어 보여요' and '의식적으로 신경 쓰면 훨씬 더 좋은 퍼포먼스를 낼 수 있을 거예요.'"
+          },
+          "Respectful Language": {
+            "name": "Respectful Language",
+            "score": 1,
+            "reason": "Uses polite and respectful expressions such as '기대 이상입니다' and '확실한 강점으로 자리 잡고 있어요.'"
+          },
+          "Balanced Feedback": {
+            "name": "Balanced Feedback",
+            "score": 1,
+            "reason": "Includes both positive aspects ('기대 이상', '확실한 강점') and areas for improvement ('개선 여지')."
+          },
+          "Suggestive Approach": {
+            "name": "Suggestive Approach",
+            "score": 1,
+            "reason": "Suggests improvement by saying '의식적으로 신경 쓰면' rather than commanding."
+          },
+          "Self-Esteem Consideration": {
+            "name": "Self-Esteem Consideration",
+            "score": 1,
+            "reason": "Acknowledges strengths first and encourages improvement in a motivating way."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Future Orientation",
+        "items": {
+          "Improvement Focus": {
+            "name": "Improvement Focus",
+            "score": 1,
+            "reason": "Encourages focusing on improving data interpretation accuracy."
+          },
+          "Specific Action Items": {
+            "name": "Specific Action Items",
+            "score": 1,
+            "reason": "Suggests '의식적으로 신경 쓰면' as a specific action."
+          },
+          "Resource Provision": {
+            "name": "Resource Provision",
+            "score": 0,
+            "reason": "No resources or references for improvement are provided."
+          },
+          "Follow-up Plan": {
+            "name": "Follow-Up Plan",
+            "score": 0,
+            "reason": "No follow-up plan or timeline is mentioned."
+          },
+          "Success Criteria": {
+            "name": "Success Criteria",
+            "score": 0,
+            "reason": "Does not clarify what success looks like after improvement."
+          }
+        },
+        "total_score": 2
+      },
+      {
+        "category": "Specificity",
+        "items": {
+          "Concrete Examples": {
+            "name": "Concrete Examples",
+            "score": 0,
+            "reason": "No specific examples of work or tasks are provided."
+          },
+          "Impact Explanation": {
+            "name": "Impact Explanation",
+            "score": 0,
+            "reason": "Does not explain the impact of the recipient's actions."
+          },
+          "Contextual Information": {
+            "name": "Contextual Information",
+            "score": 0,
+            "reason": "No detailed context or situation is described."
+          },
+          "Specific Expressions": {
+            "name": "Specific Expressions",
+            "score": 1,
+            "reason": "Uses specific terms like '문제 해결력', '데이터 해석 정확도' rather than vague terms."
+          },
+          "Measurable Information": {
+            "name": "Measurable Information",
+            "score": 1,
+            "reason": "Mentions '기대 이상' which implies a relative measure, though no exact numbers are given."
+          }
+        },
+        "total_score": 2
+      },
+      {
+        "category": "Clarity",
+        "items": {
+          "Concise Structure": {
+            "name": "Concise Structure",
+            "score": 1,
+            "reason": "Feedback is brief and to the point."
+          },
+          "Technical Term Usage": {
+            "name": "Technical Term Usage",
+            "score": 1,
+            "reason": "Uses appropriate terms like '문제 해결력', '데이터 해석 정확도' without unnecessary jargon."
+          },
+          "Logical Flow": {
+            "name": "Logical Flow",
+            "score": 1,
+            "reason": "Starts with strengths, then points out improvement, and ends with a suggestion."
+          },
+          "Simple Language": {
+            "name": "Simple Language",
+            "score": 1,
+            "reason": "Uses straightforward and clear expressions."
+          },
+          "Clear Purpose": {
+            "name": "Clear Purpose",
+            "score": 1,
+            "reason": "Purpose of feedback—to acknowledge strengths and suggest improvement—is clearly communicated."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Recipient Adaptation",
+        "items": {
+          "Experience Level Consideration": {
+            "name": "Experience Level Consideration",
+            "score": 1,
+            "reason": "Mentions '신입' indicating awareness of experience level."
+          },
+          "Learning Style Adaptation": {
+            "name": "Learning Style Adaptation",
+            "score": 0,
+            "reason": "No adaptation to learning style or preferences is evident."
+          },
+          "Personalized Content": {
+            "name": "Personalized Content",
+            "score": 1,
+            "reason": "Feedback is personalized to the individual's current capabilities and areas for improvement."
+          },
+          "Cultural Sensitivity": {
+            "name": "Cultural Sensitivity",
+            "score": 0,
+            "reason": "No explicit cultural sensitivity or awareness is demonstrated."
+          },
+          "Receptivity Awareness": {
+            "name": "Receptivity Awareness",
+            "score": 1,
+            "reason": "Tone and wording suggest consideration of how the recipient might receive the feedback."
+          }
+        },
+        "total_score": 3
+      }
+    ],
+    "final_score": 21
+  },
+  "final_score": 21,
+  "feedback_text": "신입로서 현재 보여주는 역량은 기대 이상입니다. 특히 문제 해결력는 확실한 강점으로 자리 잡고 있어요. 다만 데이터 해석 정확도는 아직 개선 여지가 있어 보여요. 해당 부분을 의식적으로 신경 쓰면 훨씬 더 좋은 퍼포먼스를 낼 수 있을 거예요."
+}

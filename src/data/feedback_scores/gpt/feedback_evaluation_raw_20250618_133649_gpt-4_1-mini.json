@@ -1,0 +1,163 @@
+{
+  "total_score": 15,
+  "categories": {
+    "objective_focus": {
+      "score": 3,
+      "reason": "Feedback mentions problem-solving as a result and suggests improvement in time management, focusing on behaviors and inducing change, but lacks objective data and explicit goal connection.",
+      "items": {
+        "result_centered_expression": {
+          "score": 1,
+          "reason": "Mentions problem-solving ability as a positive result."
+        },
+        "goal_connection": {
+          "score": 0,
+          "reason": "No explicit link to specific work goals or project objectives."
+        },
+        "objective_data_utilization": {
+          "score": 0,
+          "reason": "No objective data or specific numbers provided."
+        },
+        "behavior_oriented_language": {
+          "score": 1,
+          "reason": "Focuses on observable behavior (problem-solving and time management)."
+        },
+        "inducing_change_and_action": {
+          "score": 1,
+          "reason": "Suggests considering time management as an area for improvement."
+        }
+      }
+    },
+    "tone_and_manner": {
+      "score": 5,
+      "reason": "The tone is respectful, constructive, balanced, professional, and avoids emotional language.",
+      "items": {
+        "respectful_language": {
+          "score": 1,
+          "reason": "Language is polite and respectful."
+        },
+        "constructive_framing": {
+          "score": 1,
+          "reason": "Feedback is framed to encourage improvement, not blame."
+        },
+        "avoiding_emotional_language": {
+          "score": 1,
+          "reason": "No emotional or subjective expressions present."
+        },
+        "balanced_perspective": {
+          "score": 1,
+          "reason": "Acknowledges strength and area for improvement."
+        },
+        "professional_demeanor": {
+          "score": 1,
+          "reason": "Overall tone is professional and supportive."
+        }
+      }
+    },
+    "specificity_content_context": {
+      "score": 1,
+      "reason": "Feedback provides minimal context and no concrete examples; observations are somewhat vague.",
+      "items": {
+        "concrete_examples": {
+          "score": 0,
+          "reason": "No specific examples or situations given."
+        },
+        "clear_context": {
+          "score": 1,
+          "reason": "Mentions '이번 프로젝트 회고' (this project retrospective), providing some context."
+        },
+        "actionable_observations": {
+          "score": 0,
+          "reason": "Observations are general and not detailed enough to be fully actionable."
+        },
+        "avoiding_vague_statements": {
+          "score": 0,
+          "reason": "Statements like '시간 관리도 함께 고민해보면 좋겠습니다' are somewhat vague."
+        },
+        "detail_level": {
+          "score": 0,
+          "reason": "Level of detail is minimal and insufficient for clear guidance."
+        }
+      }
+    },
+    "clarity_sentence_language_structure": {
+      "score": 5,
+      "reason": "Feedback is clear, concise, grammatically correct, logically structured, and uses appropriate vocabulary.",
+      "items": {
+        "unambiguous_wording": {
+          "score": 1,
+          "reason": "Language is clear and direct."
+        },
+        "concise_expression": {
+          "score": 1,
+          "reason": "Feedback is brief and to the point."
+        },
+        "logical_structure": {
+          "score": 1,
+          "reason": "Feedback flows logically from praise to suggestion."
+        },
+        "grammatical_correctness": {
+          "score": 1,
+          "reason": "No grammatical errors detected."
+        },
+        "appropriate_vocabulary": {
+          "score": 1,
+          "reason": "Vocabulary is appropriate for the recipient."
+        }
+      }
+    },
+    "audience_appropriateness": {
+      "score": 0,
+      "reason": "Feedback does not demonstrate clear consideration of recipient's experience, avoids assumptions, empathy, or cultural sensitivity.",
+      "items": {
+        "recipients_role_consideration": {
+          "score": 0,
+          "reason": "No explicit tailoring to recipient's role beyond generic mention of 'designer'."
+        },
+        "recipients_experience_level": {
+          "score": 0,
+          "reason": "No indication of adjusting feedback to experience level."
+        },
+        "avoiding_assumptions": {
+          "score": 0,
+          "reason": "Assumes time management is an issue without clear evidence."
+        },
+        "empathy_and_understanding": {
+          "score": 0,
+          "reason": "No explicit empathy or understanding expressed."
+        },
+        "cultural_sensitivity": {
+          "score": 0,
+          "reason": "No cultural sensitivity elements present."
+        }
+      }
+    },
+    "future_orientation_and_actionability": {
+      "score": 1,
+      "reason": "Feedback suggests future improvement in time management but lacks specific actionable steps, resource support, or encouragement for growth.",
+      "items": {
+        "forward_looking_perspective": {
+          "score": 1,
+          "reason": "Focuses on future improvement in time management."
+        },
+        "actionable_suggestions": {
+          "score": 0,
+          "reason": "Suggestion to consider time management is vague and not specific."
+        },
+        "realistic_expectations": {
+          "score": 0,
+          "reason": "No clear expectations or goals defined."
+        },
+        "resource_support_indication": {
+          "score": 0,
+          "reason": "No mention of resources or support."
+        },
+        "encouraging_growth": {
+          "score": 0,
+          "reason": "No explicit encouragement for learning or growth."
+        }
+      }
+    }
+  },
+  "interpretation": "The feedback is respectful, clear, and professionally framed, acknowledging strengths and suggesting improvement. However, it lacks specificity, objective data, tailored audience consideration, and detailed actionable guidance, limiting its overall effectiveness.",
+  "original_feedback": "이번 프로젝트 회고 중에서 디자이너로서 보여준 문제 해결력는 훌륭했어요. 다만 시간 관리도 함께 고민해보면 좋겠습니다."
+}

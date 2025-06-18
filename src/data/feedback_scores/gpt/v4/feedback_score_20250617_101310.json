@@ -1,0 +1,196 @@
+{
+  "success": true,
+  "result": {
+    "feedback_scoring": [
+      {
+        "category": "Objective Focus",
+        "items": {
+          "Result-Centered Expression": {
+            "name": "Result-Centered Expression",
+            "score": 1,
+            "reason": "Mentions '팀 성과가 향상됐어요' indicating a result."
+          },
+          "Goal Connection": {
+            "name": "Goal Connection",
+            "score": 1,
+            "reason": "References '최근 패션 프로젝트' linking feedback to a project goal."
+          },
+          "Evidence-Based": {
+            "name": "Evidence-Based",
+            "score": 0,
+            "reason": "No numbers, data, or objective facts are provided."
+          },
+          "Behavior-Focused": {
+            "name": "Behavior-Focused",
+            "score": 0,
+            "reason": "Does not specify particular behaviors to improve."
+          },
+          "Change-Inducing": {
+            "name": "Change-Inducing",
+            "score": 0,
+            "reason": "No specific actions or suggestions for change are given."
+          }
+        },
+        "total_score": 2
+      },
+      {
+        "category": "Positive Tone",
+        "items": {
+          "Constructive Expression": {
+            "name": "Constructive Expression",
+            "score": 1,
+            "reason": "Uses positive and encouraging language without negative criticism."
+          },
+          "Respectful Language": {
+            "name": "Respectful Language",
+            "score": 1,
+            "reason": "Respectfully acknowledges the importance of the HR role."
+          },
+          "Balanced Feedback": {
+            "name": "Balanced Feedback",
+            "score": 0,
+            "reason": "Feedback is only positive; no improvement points mentioned."
+          },
+          "Suggestive Approach": {
+            "name": "Suggestive Approach",
+            "score": 0,
+            "reason": "No suggestions or recommendations are provided."
+          },
+          "Self-Esteem Consideration": {
+            "name": "Self-Esteem Consideration",
+            "score": 1,
+            "reason": "Positive reinforcement likely supports recipient's motivation."
+          }
+        },
+        "total_score": 4
+      },
+      {
+        "category": "Future Orientation",
+        "items": {
+          "Improvement Focus": {
+            "name": "Improvement Focus",
+            "score": 0,
+            "reason": "Focuses on past achievement, not future improvement."
+          },
+          "Specific Action Items": {
+            "name": "Specific Action Items",
+            "score": 0,
+            "reason": "No specific actions suggested."
+          },
+          "Resource Provision": {
+            "name": "Resource Provision",
+            "score": 0,
+            "reason": "No resources or support mentioned."
+          },
+          "Follow-up Plan": {
+            "name": "Follow-Up Plan",
+            "score": 0,
+            "reason": "No follow-up or timeline included."
+          },
+          "Success Criteria": {
+            "name": "Success Criteria",
+            "score": 0,
+            "reason": "No criteria for success after feedback implementation."
+          }
+        },
+        "total_score": 0
+      },
+      {
+        "category": "Specificity",
+        "items": {
+          "Concrete Examples": {
+            "name": "Concrete Examples",
+            "score": 1,
+            "reason": "Mentions '최근 패션 프로젝트' as a specific example."
+          },
+          "Impact Explanation": {
+            "name": "Impact Explanation",
+            "score": 1,
+            "reason": "States that problem-solving improved team performance."
+          },
+          "Contextual Information": {
+            "name": "Contextual Information",
+            "score": 0,
+            "reason": "No detailed context about the project or situation is given."
+          },
+          "Specific Expressions": {
+            "name": "Specific Expressions",
+            "score": 0,
+            "reason": "Uses general terms like '문제 해결력' without detailed description."
+          },
+          "Measurable Information": {
+            "name": "Measurable Information",
+            "score": 0,
+            "reason": "No quantifiable or measurable information included."
+          }
+        },
+        "total_score": 2
+      },
+      {
+        "category": "Clarity",
+        "items": {
+          "Concise Structure": {
+            "name": "Concise Structure",
+            "score": 1,
+            "reason": "Feedback is brief and to the point."
+          },
+          "Technical Term Usage": {
+            "name": "Technical Term Usage",
+            "score": 1,
+            "reason": "Appropriate use of terms like '문제 해결력' and '팀 성과' without unnecessary jargon."
+          },
+          "Logical Flow": {
+            "name": "Logical Flow",
+            "score": 1,
+            "reason": "Flows logically from problem-solving to impact and role importance."
+          },
+          "Simple Language": {
+            "name": "Simple Language",
+            "score": 1,
+            "reason": "Uses straightforward and understandable language."
+          },
+          "Clear Purpose": {
+            "name": "Clear Purpose",
+            "score": 1,
+            "reason": "Clearly aims to acknowledge contribution and importance."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Recipient Adaptation",
+        "items": {
+          "Experience Level Consideration": {
+            "name": "Experience Level Consideration",
+            "score": 0,
+            "reason": "No indication of tailoring to experience level."
+          },
+          "Learning Style Adaptation": {
+            "name": "Learning Style Adaptation",
+            "score": 0,
+            "reason": "No adaptation to learning preferences."
+          },
+          "Personalized Content": {
+            "name": "Personalized Content",
+            "score": 0,
+            "reason": "No personalized content beyond general praise."
+          },
+          "Cultural Sensitivity": {
+            "name": "Cultural Sensitivity",
+            "score": 0,
+            "reason": "No cultural considerations evident."
+          },
+          "Receptivity Awareness": {
+            "name": "Receptivity Awareness",
+            "score": 0,
+            "reason": "No indication of considering recipient's receptivity."
+          }
+        },
+        "total_score": 0
+      }
+    ],
+    "final_score": 13
+  },
+  "final_score": 13,
+  "feedback_text": "최근 패션 프로젝트에서 보여준 문제 해결력 덕분에 팀 성과가 향상됐어요. 인사 담당자의 역할이 중요했음을 보여준 사례였습니다."
+}

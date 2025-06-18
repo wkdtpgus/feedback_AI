@@ -1,0 +1,196 @@
+{
+  "success": true,
+  "result": {
+    "feedback_scoring": [
+      {
+        "category": "Objective Focus",
+        "items": {
+          "Result-Centered Expression": {
+            "name": "Result-Centered Expression",
+            "score": 0,
+            "reason": "No specific results or their components are mentioned."
+          },
+          "Goal Connection": {
+            "name": "Goal Connection",
+            "score": 1,
+            "reason": "The feedback connects to the project goal by mentioning the approach as a planner and understanding the user perspective."
+          },
+          "Evidence-Based": {
+            "name": "Evidence-Based",
+            "score": 0,
+            "reason": "No objective numbers, data, or facts are provided."
+          },
+          "Behavior-Focused": {
+            "name": "Behavior-Focused",
+            "score": 1,
+            "reason": "The feedback points out the behavior of the approach and understanding from the user perspective."
+          },
+          "Change-Inducing": {
+            "name": "Change-Inducing",
+            "score": 0,
+            "reason": "No specific actions or suggestions for change are included."
+          }
+        },
+        "total_score": 2
+      },
+      {
+        "category": "Positive Tone",
+        "items": {
+          "Constructive Expression": {
+            "name": "Constructive Expression",
+            "score": 1,
+            "reason": "The feedback uses positive and constructive language, highlighting what was impressive."
+          },
+          "Respectful Language": {
+            "name": "Respectful Language",
+            "score": 1,
+            "reason": "The language is polite and respectful, valuing the recipient's approach."
+          },
+          "Balanced Feedback": {
+            "name": "Balanced Feedback",
+            "score": 0,
+            "reason": "Only positive aspects are mentioned; no improvement points are included."
+          },
+          "Suggestive Approach": {
+            "name": "Suggestive Approach",
+            "score": 0,
+            "reason": "No suggestions or recommendations for improvement are provided."
+          },
+          "Self-Esteem Consideration": {
+            "name": "Self-Esteem Consideration",
+            "score": 1,
+            "reason": "The positive tone supports the recipient's self-esteem and motivation."
+          }
+        },
+        "total_score": 4
+      },
+      {
+        "category": "Future Orientation",
+        "items": {
+          "Improvement Focus": {
+            "name": "Improvement Focus",
+            "score": 0,
+            "reason": "No focus on future improvement."
+          },
+          "Specific Action Items": {
+            "name": "Specific Action Items",
+            "score": 0,
+            "reason": "No specific actions suggested."
+          },
+          "Resource Provision": {
+            "name": "Resource Provision",
+            "score": 0,
+            "reason": "No resources or suggestions for improvement are provided."
+          },
+          "Follow-up Plan": {
+            "name": "Follow-Up Plan",
+            "score": 0,
+            "reason": "No follow-up plan or timeline is included."
+          },
+          "Success Criteria": {
+            "name": "Success Criteria",
+            "score": 0,
+            "reason": "No clarification of success criteria after changes."
+          }
+        },
+        "total_score": 0
+      },
+      {
+        "category": "Specificity",
+        "items": {
+          "Concrete Examples": {
+            "name": "Concrete Examples",
+            "score": 1,
+            "reason": "Mentions the 'midterm check meeting' and the 'planner's approach' as specific examples."
+          },
+          "Impact Explanation": {
+            "name": "Impact Explanation",
+            "score": 0,
+            "reason": "The impact of the actions is not explained."
+          },
+          "Contextual Information": {
+            "name": "Contextual Information",
+            "score": 1,
+            "reason": "Provides context by specifying the meeting and the role (planner)."
+          },
+          "Specific Expressions": {
+            "name": "Specific Expressions",
+            "score": 0,
+            "reason": "Expressions are somewhat general and lack detailed specificity."
+          },
+          "Measurable Information": {
+            "name": "Measurable Information",
+            "score": 0,
+            "reason": "No measurable or quantifiable information is included."
+          }
+        },
+        "total_score": 2
+      },
+      {
+        "category": "Clarity",
+        "items": {
+          "Concise Structure": {
+            "name": "Concise Structure",
+            "score": 1,
+            "reason": "The feedback is brief and to the point."
+          },
+          "Technical Term Usage": {
+            "name": "Technical Term Usage",
+            "score": 1,
+            "reason": "Uses terms like 'planner' and 'user perspective' appropriately without unnecessary jargon."
+          },
+          "Logical Flow": {
+            "name": "Logical Flow",
+            "score": 1,
+            "reason": "The feedback flows logically from the meeting to the approach and specific aspect appreciated."
+          },
+          "Simple Language": {
+            "name": "Simple Language",
+            "score": 1,
+            "reason": "Language is simple and easy to understand."
+          },
+          "Clear Purpose": {
+            "name": "Clear Purpose",
+            "score": 1,
+            "reason": "The purpose to praise the approach and understanding is clearly communicated."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Recipient Adaptation",
+        "items": {
+          "Experience Level Consideration": {
+            "name": "Experience Level Consideration",
+            "score": 0,
+            "reason": "No indication of consideration for the recipient's experience level."
+          },
+          "Learning Style Adaptation": {
+            "name": "Learning Style Adaptation",
+            "score": 0,
+            "reason": "No adaptation to learning style or preferences is evident."
+          },
+          "Personalized Content": {
+            "name": "Personalized Content",
+            "score": 0,
+            "reason": "Feedback is general and not personalized beyond role mention."
+          },
+          "Cultural Sensitivity": {
+            "name": "Cultural Sensitivity",
+            "score": 0,
+            "reason": "No cultural sensitivity or awareness is demonstrated."
+          },
+          "Receptivity Awareness": {
+            "name": "Receptivity Awareness",
+            "score": 0,
+            "reason": "No consideration of how receptive the recipient might be."
+          }
+        },
+        "total_score": 0
+      }
+    ],
+    "final_score": 13
+  },
+  "final_score": 13,
+  "feedback_text": "이번 중간 점검 미팅에서 보여준 기획자로서의 접근 방식이 인상 깊었어요. 특히 사용자 관점 이해 부분이 좋았습니다."
+}

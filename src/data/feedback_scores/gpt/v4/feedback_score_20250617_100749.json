@@ -1,0 +1,196 @@
+{
+  "success": true,
+  "result": {
+    "feedback_scoring": [
+      {
+        "category": "Objective Focus",
+        "items": {
+          "Result-Centered Expression": {
+            "name": "Result-Centered Expression",
+            "score": 1,
+            "reason": "Mentions '최근의 프로젝트 기여도는 매우 높게 평가됩니다' indicating focus on results."
+          },
+          "Goal Connection": {
+            "name": "Goal Connection",
+            "score": 1,
+            "reason": "Feedback is connected to '성과 개선 요청' and project contribution, linking to work goals."
+          },
+          "Evidence-Based": {
+            "name": "Evidence-Based",
+            "score": 0,
+            "reason": "No objective numbers, data, or facts are provided as evidence."
+          },
+          "Behavior-Focused": {
+            "name": "Behavior-Focused",
+            "score": 1,
+            "reason": "Points out '문서화 습관 부분은 종종 병목 요소로 작용할 수 있어요' as improvable behavior."
+          },
+          "Change-Inducing": {
+            "name": "Change-Inducing",
+            "score": 1,
+            "reason": "Suggests starting with '작은 실천부터 시작해보면 어떨까요?' to induce change."
+          }
+        },
+        "total_score": 4
+      },
+      {
+        "category": "Positive Tone",
+        "items": {
+          "Constructive Expression": {
+            "name": "Constructive Expression",
+            "score": 1,
+            "reason": "Uses constructive expressions like '작은 실천부터 시작해보면 어떨까요?' instead of negative criticism."
+          },
+          "Respectful Language": {
+            "name": "Respectful Language",
+            "score": 1,
+            "reason": "Polite and respectful language is used throughout the feedback."
+          },
+          "Balanced Feedback": {
+            "name": "Balanced Feedback",
+            "score": 1,
+            "reason": "Includes both positive aspects (high project contribution, communication skills) and improvement points (documentation habits)."
+          },
+          "Suggestive Approach": {
+            "name": "Suggestive Approach",
+            "score": 1,
+            "reason": "Suggests improvements gently with '어떨까요?' rather than commanding."
+          },
+          "Self-Esteem Consideration": {
+            "name": "Self-Esteem Consideration",
+            "score": 1,
+            "reason": "Acknowledges strengths first and encourages small steps, supporting motivation and self-esteem."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Future Orientation",
+        "items": {
+          "Improvement Focus": {
+            "name": "Improvement Focus",
+            "score": 1,
+            "reason": "Encourages starting small improvements rather than focusing on past mistakes."
+          },
+          "Specific Action Items": {
+            "name": "Specific Action Items",
+            "score": 0,
+            "reason": "No detailed or specific actions are suggested beyond '작은 실천부터 시작해보면 어떨까요?'."
+          },
+          "Resource Provision": {
+            "name": "Resource Provision",
+            "score": 0,
+            "reason": "No resources or references for improvement are provided."
+          },
+          "Follow-up Plan": {
+            "name": "Follow-Up Plan",
+            "score": 0,
+            "reason": "No follow-up plan or timeline is mentioned."
+          },
+          "Success Criteria": {
+            "name": "Success Criteria",
+            "score": 1,
+            "reason": "Implicitly success is linked to overcoming bottlenecks in documentation habits, but not explicitly defined."
+          }
+        },
+        "total_score": 2
+      },
+      {
+        "category": "Specificity",
+        "items": {
+          "Concrete Examples": {
+            "name": "Concrete Examples",
+            "score": 1,
+            "reason": "Mentions '최근의 프로젝트 기여도' and '커뮤니케이션 능력 역량' as examples."
+          },
+          "Impact Explanation": {
+            "name": "Impact Explanation",
+            "score": 1,
+            "reason": "Explains that communication skills contributed to work efficiency."
+          },
+          "Contextual Information": {
+            "name": "Contextual Information",
+            "score": 1,
+            "reason": "Context of '성과 개선 요청' and recent projects is provided."
+          },
+          "Specific Expressions": {
+            "name": "Specific Expressions",
+            "score": 0,
+            "reason": "Expressions are somewhat general; no detailed or precise descriptions."
+          },
+          "Measurable Information": {
+            "name": "Measurable Information",
+            "score": 0,
+            "reason": "No measurable or quantifiable data included."
+          }
+        },
+        "total_score": 3
+      },
+      {
+        "category": "Clarity",
+        "items": {
+          "Concise Structure": {
+            "name": "Concise Structure",
+            "score": 1,
+            "reason": "Feedback is brief and to the point."
+          },
+          "Technical Term Usage": {
+            "name": "Technical Term Usage",
+            "score": 1,
+            "reason": "Uses appropriate terms like '커뮤니케이션 능력 역량', '문서화 습관' without unnecessary jargon."
+          },
+          "Logical Flow": {
+            "name": "Logical Flow",
+            "score": 1,
+            "reason": "Flows logically from positive evaluation to improvement suggestion."
+          },
+          "Simple Language": {
+            "name": "Simple Language",
+            "score": 1,
+            "reason": "Uses clear and simple language understandable to the recipient."
+          },
+          "Clear Purpose": {
+            "name": "Clear Purpose",
+            "score": 1,
+            "reason": "Purpose of improving performance and encouraging change is clearly communicated."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Recipient Adaptation",
+        "items": {
+          "Experience Level Consideration": {
+            "name": "Experience Level Consideration",
+            "score": 0,
+            "reason": "No explicit consideration of recipient's experience level."
+          },
+          "Learning Style Adaptation": {
+            "name": "Learning Style Adaptation",
+            "score": 0,
+            "reason": "No adaptation to learning style or preferences is evident."
+          },
+          "Personalized Content": {
+            "name": "Personalized Content",
+            "score": 1,
+            "reason": "Mentions specific recent project contribution and documentation habits, indicating some personalization."
+          },
+          "Cultural Sensitivity": {
+            "name": "Cultural Sensitivity",
+            "score": 0,
+            "reason": "No explicit cultural sensitivity or awareness shown."
+          },
+          "Receptivity Awareness": {
+            "name": "Receptivity Awareness",
+            "score": 0,
+            "reason": "No clear indication of considering how receptive the recipient might be."
+          }
+        },
+        "total_score": 1
+      }
+    ],
+    "final_score": 20
+  },
+  "final_score": 20,
+  "feedback_text": "성과 개선 요청과 관련하여 최근의 프로젝트 기여도는 매우 높게 평가됩니다. 특히 커뮤니케이션 능력 역량이 업무 효율성에 기여한 바가 큽니다. 하지만 문서화 습관 부분은 종종 병목 요소로 작용할 수 있어요. 개선을 위한 작은 실천부터 시작해보면 어떨까요?"
+}

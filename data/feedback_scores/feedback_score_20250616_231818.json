@@ -1,0 +1,197 @@
+{
+  "timestamp": "20250616_231818",
+  "feedback": "안녕하세요 피드백입니다\n",
+  "scores": {
+    "feedback_scoring": [
+      {
+        "category": "Goal and Outcome Focus",
+        "items": [
+          {
+            "item": "Result-oriented expression",
+            "score": 0,
+            "reason": "구체적인 성과물이나 결과물에 대한 언급이 전혀 없음"
+          },
+          {
+            "item": "Connection to work objectives",
+            "score": 0,
+            "reason": "업무 목표나 프로젝트 목표와의 연결성이 전혀 나타나지 않음"
+          },
+          {
+            "item": "Evidence of performance/non-performance",
+            "score": 0,
+            "reason": "객관적인 수치, 데이터, 사실 등의 증거가 제시되지 않음"
+          },
+          {
+            "item": "Focus on actions rather than individuals",
+            "score": 0,
+            "reason": "개선 가능한 행동에 대한 구체적인 지적이 없음"
+          },
+          {
+            "item": "Encouragement of behavior change",
+            "score": 0,
+            "reason": "구체적인 행동 변화를 유도하는 내용이 포함되지 않음"
+          }
+        ],
+        "total_score": 0
+      },
+      {
+        "category": "Tone and Attitude of Expression",
+        "items": [
+          {
+            "item": "Absence of blame/emotion",
+            "score": 1,
+            "reason": "비난이나 감정적 표현이 없는 중립적인 톤"
+          },
+          {
+            "item": "Inclusion of encouragement/recognition",
+            "score": 0,
+            "reason": "수신자의 노력이나 긍정적 측면에 대한 인정이나 격려가 없음"
+          },
+          {
+            "item": "Collaborative tone",
+            "score": 0,
+            "reason": "함께 개선하자는 협력적 어조가 나타나지 않음"
+          },
+          {
+            "item": "Ease of feedback acceptance",
+            "score": 1,
+            "reason": "방어적이거나 저항감을 유발하지 않는 단순한 인사말"
+          },
+          {
+            "item": "Promotion of self-improvement",
+            "score": 0,
+            "reason": "수신자가 스스로 개선 방법을 생각하도록 유도하는 내용이 없음"
+          }
+        ],
+        "total_score": 2
+      },
+      {
+        "category": "Specificity: Content and Context",
+        "items": [
+          {
+            "item": "Inclusion of specific examples",
+            "score": 0,
+            "reason": "구체적인 업무 상황이나 관련 문서에 대한 언급이 없음"
+          },
+          {
+            "item": "Clear improvement points",
+            "score": 0,
+            "reason": "무엇을, 어떻게 개선해야 하는지에 대한 구체적 제안이 없음"
+          },
+          {
+            "item": "Inclusion of metrics/standards",
+            "score": 0,
+            "reason": "객관적 지표나 구체적인 시간 정보가 포함되지 않음"
+          },
+          {
+            "item": "Distinction of work phases",
+            "score": 0,
+            "reason": "업무 진행 단계에 대한 구분이나 언급이 없음"
+          },
+          {
+            "item": "Avoidance of ambiguous expressions",
+            "score": 1,
+            "reason": "모호하거나 추상적인 표현 없이 명확한 인사말"
+          }
+        ],
+        "total_score": 1
+      },
+      {
+        "category": "Clarity: Sentence/Language Structure",
+        "items": [
+          {
+            "item": "Use of simple language",
+            "score": 1,
+            "reason": "이해하기 쉬운 간단한 언어로 작성됨"
+          },
+          {
+            "item": "Logical flow",
+            "score": 1,
+            "reason": "주어와 서술어가 일치하고 자연스러운 문장 구성"
+          },
+          {
+            "item": "Absence of redundant expressions",
+            "score": 1,
+            "reason": "중복되는 의미 없이 간결하게 작성됨"
+          },
+          {
+            "item": "Avoidance of double negatives",
+            "score": 1,
+            "reason": "이중 부정 표현이 사용되지 않음"
+          },
+          {
+            "item": "Readable length",
+            "score": 1,
+            "reason": "적절한 길이의 짧은 문장으로 구성됨"
+          }
+        ],
+        "total_score": 5
+      },
+      {
+        "category": "Recipient Customization",
+        "items": [
+          {
+            "item": "Consideration of role",
+            "score": 0,
+            "reason": "수신자의 역할에 기반한 기대나 내용이 포함되지 않음"
+          },
+          {
+            "item": "Reflection of career level",
+            "score": 0,
+            "reason": "수신자의 경력 수준에 적합한 톤이나 기대가 반영되지 않음"
+          },
+          {
+            "item": "Consideration of resource situation",
+            "score": 0,
+            "reason": "조직 내 자원 제약이나 물리적 조건에 대한 언급이 없음"
+          },
+          {
+            "item": "Reflection of work context",
+            "score": 0,
+            "reason": "조직이나 환경의 다양한 맥락이 반영되지 않음"
+          },
+          {
+            "item": "Connection to feedback history",
+            "score": 0,
+            "reason": "이전 피드백이나 개선 노력에 대한 언급이 없음"
+          }
+        ],
+        "total_score": 0
+      },
+      {
+        "category": "Future Orientation and Feasibility",
+        "items": [
+          {
+            "item": "Expression of expectations",
+            "score": 0,
+            "reason": "수신자의 미래 성과에 대한 긍정적 기대가 명시되지 않음"
+          },
+          {
+            "item": "Suggestion of improvement ideas",
+            "score": 0,
+            "reason": "구체적이고 실행 가능한 개선 아이디어가 제시되지 않음"
+          },
+          {
+            "item": "Feasibility",
+            "score": 0,
+            "reason": "실현 가능한 목표나 해결책이 제안되지 않음"
+          },
+          {
+            "item": "Long-term growth perspective",
+            "score": 0,
+            "reason": "장기적 역량 강화나 경력 성장 관련 내용이 없음"
+          },
+          {
+            "item": "Encouragement of self-direction",
+            "score": 0,
+            "reason": "수신자가 스스로 문제 해결 방법을 찾도록 격려하는 내용이 없음"
+          }
+        ],
+        "total_score": 0
+      }
+    ],
+    "final_score": 8,
+    "feedback_text": "안녕하세요 피드백입니다\n"
+  },
+  "model": "claude-sonnet-4-20250514"
+}

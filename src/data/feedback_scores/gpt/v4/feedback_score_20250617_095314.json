@@ -1,0 +1,196 @@
+{
+  "success": true,
+  "result": {
+    "feedback_scoring": [
+      {
+        "category": "Objective Focus",
+        "items": {
+          "Result-Centered Expression": {
+            "name": "Result-Centered Expression",
+            "score": 0,
+            "reason": "No specific results or their components are directly mentioned."
+          },
+          "Goal Connection": {
+            "name": "Goal Connection",
+            "score": 0,
+            "reason": "The feedback does not explicitly connect to specific work or project goals."
+          },
+          "Evidence-Based": {
+            "name": "Evidence-Based",
+            "score": 0,
+            "reason": "No objective numbers, data, or facts are provided."
+          },
+          "Behavior-Focused": {
+            "name": "Behavior-Focused",
+            "score": 1,
+            "reason": "Points out the need to improve learning of technical trends, which is a behavior."
+          },
+          "Change-Inducing": {
+            "name": "Change-Inducing",
+            "score": 1,
+            "reason": "Suggests that complementing technical trend learning will lead to more effective outcomes."
+          }
+        },
+        "total_score": 3
+      },
+      {
+        "category": "Positive Tone",
+        "items": {
+          "Constructive Expression": {
+            "name": "Constructive Expression",
+            "score": 1,
+            "reason": "Uses constructive expressions like '보완이 이루어진다면 더 효과적인 성과로 이어질 것입니다' (if complemented, will lead to better results)."
+          },
+          "Respectful Language": {
+            "name": "Respectful Language",
+            "score": 1,
+            "reason": "Polite and respectful language is used throughout."
+          },
+          "Balanced Feedback": {
+            "name": "Balanced Feedback",
+            "score": 1,
+            "reason": "Includes both positive aspects (user perspective understanding) and improvement points (technical trend learning)."
+          },
+          "Suggestive Approach": {
+            "name": "Suggestive Approach",
+            "score": 1,
+            "reason": "Suggests improvement rather than commands or demands."
+          },
+          "Self-Esteem Consideration": {
+            "name": "Self-Esteem Consideration",
+            "score": 1,
+            "reason": "Acknowledges strengths first, which supports self-esteem."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Future Orientation",
+        "items": {
+          "Improvement Focus": {
+            "name": "Improvement Focus",
+            "score": 1,
+            "reason": "Focuses on improving technical trend learning for better outcomes."
+          },
+          "Specific Action Items": {
+            "name": "Specific Action Items",
+            "score": 1,
+            "reason": "Suggests complementing technical trend learning."
+          },
+          "Resource Provision": {
+            "name": "Resource Provision",
+            "score": 0,
+            "reason": "No resources or references for improvement are provided."
+          },
+          "Follow-up Plan": {
+            "name": "Follow-Up Plan",
+            "score": 0,
+            "reason": "No follow-up plan or timeline is mentioned."
+          },
+          "Success Criteria": {
+            "name": "Success Criteria",
+            "score": 0,
+            "reason": "Does not clarify what success looks like after improvements."
+          }
+        },
+        "total_score": 2
+      },
+      {
+        "category": "Specificity",
+        "items": {
+          "Concrete Examples": {
+            "name": "Concrete Examples",
+            "score": 0,
+            "reason": "No concrete examples of specific work or actions are provided."
+          },
+          "Impact Explanation": {
+            "name": "Impact Explanation",
+            "score": 1,
+            "reason": "Explains that understanding from the user perspective is a clear strength."
+          },
+          "Contextual Information": {
+            "name": "Contextual Information",
+            "score": 1,
+            "reason": "Mentions the context of a mid-term check meeting and role as HR personnel."
+          },
+          "Specific Expressions": {
+            "name": "Specific Expressions",
+            "score": 0,
+            "reason": "Uses somewhat general terms without detailed specifics."
+          },
+          "Measurable Information": {
+            "name": "Measurable Information",
+            "score": 0,
+            "reason": "No measurable or quantifiable information is included."
+          }
+        },
+        "total_score": 2
+      },
+      {
+        "category": "Clarity",
+        "items": {
+          "Concise Structure": {
+            "name": "Concise Structure",
+            "score": 1,
+            "reason": "The feedback is brief and to the point."
+          },
+          "Technical Term Usage": {
+            "name": "Technical Term Usage",
+            "score": 1,
+            "reason": "Technical terms like '기술 트렌드 학습' are used appropriately."
+          },
+          "Logical Flow": {
+            "name": "Logical Flow",
+            "score": 1,
+            "reason": "The feedback flows logically from strengths to improvement suggestions."
+          },
+          "Simple Language": {
+            "name": "Simple Language",
+            "score": 1,
+            "reason": "Uses clear and simple language without unnecessary complexity."
+          },
+          "Clear Purpose": {
+            "name": "Clear Purpose",
+            "score": 1,
+            "reason": "The purpose to acknowledge strengths and suggest improvements is clear."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Recipient Adaptation",
+        "items": {
+          "Experience Level Consideration": {
+            "name": "Experience Level Consideration",
+            "score": 0,
+            "reason": "No explicit consideration of the recipient's experience level."
+          },
+          "Learning Style Adaptation": {
+            "name": "Learning Style Adaptation",
+            "score": 0,
+            "reason": "No adaptation to learning style or preferences is evident."
+          },
+          "Personalized Content": {
+            "name": "Personalized Content",
+            "score": 1,
+            "reason": "Mentions the recipient's role as HR and their strength in user perspective understanding."
+          },
+          "Cultural Sensitivity": {
+            "name": "Cultural Sensitivity",
+            "score": 0,
+            "reason": "No explicit cultural sensitivity or awareness is demonstrated."
+          },
+          "Receptivity Awareness": {
+            "name": "Receptivity Awareness",
+            "score": 0,
+            "reason": "No indication of tailoring feedback based on recipient's likely receptivity."
+          }
+        },
+        "total_score": 1
+      }
+    ],
+    "final_score": 18
+  },
+  "final_score": 18,
+  "feedback_text": "중간 점검 미팅를 통해 인사 담당자로서의 업무 이해도가 더욱 깊어진 것 같습니다. 특히 사용자 관점 이해은/는 분명한 강점으로 작용했지만, 기술 트렌드 학습 측면에서의 보완이 함께 이루어진다면 더 효과적인 성과로 이어질 것입니다."
+}

@@ -1,0 +1,196 @@
+{
+  "success": true,
+  "result": {
+    "feedback_scoring": [
+      {
+        "category": "Objective Focus",
+        "items": {
+          "Result-Centered Expression": {
+            "name": "Result-Centered Expression",
+            "score": 1,
+            "reason": "Mentions '팀 성과가 향상됐어요' indicating a result."
+          },
+          "Goal Connection": {
+            "name": "Goal Connection",
+            "score": 1,
+            "reason": "Connects feedback to '헬스케어 프로젝트' goals."
+          },
+          "Evidence-Based": {
+            "name": "Evidence-Based",
+            "score": 0,
+            "reason": "No numbers, data, or objective facts provided."
+          },
+          "Behavior-Focused": {
+            "name": "Behavior-Focused",
+            "score": 0,
+            "reason": "Does not specify improvable behaviors, only praises ability."
+          },
+          "Change-Inducing": {
+            "name": "Change-Inducing",
+            "score": 0,
+            "reason": "No specific actions or suggestions for change are given."
+          }
+        },
+        "total_score": 2
+      },
+      {
+        "category": "Positive Tone",
+        "items": {
+          "Constructive Expression": {
+            "name": "Constructive Expression",
+            "score": 1,
+            "reason": "Uses positive and constructive language praising the contribution."
+          },
+          "Respectful Language": {
+            "name": "Respectful Language",
+            "score": 1,
+            "reason": "Language is polite and respectful, e.g., '덕분에', '중요했음을 보여준 사례'."
+          },
+          "Balanced Feedback": {
+            "name": "Balanced Feedback",
+            "score": 0,
+            "reason": "Only positive feedback is given; no improvement points mentioned."
+          },
+          "Suggestive Approach": {
+            "name": "Suggestive Approach",
+            "score": 0,
+            "reason": "No suggestions or recommendations for improvement."
+          },
+          "Self-Esteem Consideration": {
+            "name": "Self-Esteem Consideration",
+            "score": 1,
+            "reason": "Feedback likely supports motivation by recognizing importance of role."
+          }
+        },
+        "total_score": 3
+      },
+      {
+        "category": "Future Orientation",
+        "items": {
+          "Improvement Focus": {
+            "name": "Improvement Focus",
+            "score": 0,
+            "reason": "Focuses on past achievement, no future improvement focus."
+          },
+          "Specific Action Items": {
+            "name": "Specific Action Items",
+            "score": 0,
+            "reason": "No specific actions suggested."
+          },
+          "Resource Provision": {
+            "name": "Resource Provision",
+            "score": 0,
+            "reason": "No resources or support suggested."
+          },
+          "Follow-up Plan": {
+            "name": "Follow-Up Plan",
+            "score": 0,
+            "reason": "No follow-up or timeline mentioned."
+          },
+          "Success Criteria": {
+            "name": "Success Criteria",
+            "score": 0,
+            "reason": "No criteria for success after feedback implementation."
+          }
+        },
+        "total_score": 0
+      },
+      {
+        "category": "Specificity",
+        "items": {
+          "Concrete Examples": {
+            "name": "Concrete Examples",
+            "score": 1,
+            "reason": "Mentions '헬스케어 프로젝트' and '기획서 정리 능력' as specific examples."
+          },
+          "Impact Explanation": {
+            "name": "Impact Explanation",
+            "score": 1,
+            "reason": "Explains impact as '팀 성과가 향상됐어요'."
+          },
+          "Contextual Information": {
+            "name": "Contextual Information",
+            "score": 0,
+            "reason": "Limited context about the project or environment is provided."
+          },
+          "Specific Expressions": {
+            "name": "Specific Expressions",
+            "score": 0,
+            "reason": "Expressions are somewhat general without detailed specifics."
+          },
+          "Measurable Information": {
+            "name": "Measurable Information",
+            "score": 0,
+            "reason": "No quantifiable or measurable information included."
+          }
+        },
+        "total_score": 2
+      },
+      {
+        "category": "Clarity",
+        "items": {
+          "Concise Structure": {
+            "name": "Concise Structure",
+            "score": 1,
+            "reason": "Feedback is brief and to the point."
+          },
+          "Technical Term Usage": {
+            "name": "Technical Term Usage",
+            "score": 1,
+            "reason": "Uses terms like '기획서 정리 능력' and '마케터의 역할' appropriately."
+          },
+          "Logical Flow": {
+            "name": "Logical Flow",
+            "score": 1,
+            "reason": "The feedback flows logically from ability to impact to role importance."
+          },
+          "Simple Language": {
+            "name": "Simple Language",
+            "score": 1,
+            "reason": "Language is straightforward and easy to understand."
+          },
+          "Clear Purpose": {
+            "name": "Clear Purpose",
+            "score": 1,
+            "reason": "Purpose to acknowledge contribution and impact is clear."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Recipient Adaptation",
+        "items": {
+          "Experience Level Consideration": {
+            "name": "Experience Level Consideration",
+            "score": 0,
+            "reason": "No indication of tailoring to experience level."
+          },
+          "Learning Style Adaptation": {
+            "name": "Learning Style Adaptation",
+            "score": 0,
+            "reason": "No adaptation to learning style or preferences."
+          },
+          "Personalized Content": {
+            "name": "Personalized Content",
+            "score": 0,
+            "reason": "Feedback is generic without personalized details."
+          },
+          "Cultural Sensitivity": {
+            "name": "Cultural Sensitivity",
+            "score": 0,
+            "reason": "No cultural sensitivity or awareness evident."
+          },
+          "Receptivity Awareness": {
+            "name": "Receptivity Awareness",
+            "score": 0,
+            "reason": "No consideration of recipient's receptivity."
+          }
+        },
+        "total_score": 0
+      }
+    ],
+    "final_score": 12
+  },
+  "final_score": 12,
+  "feedback_text": "최근 헬스케어 프로젝트에서 보여준 기획서 정리 능력 덕분에 팀 성과가 향상됐어요. 마케터의 역할이 중요했음을 보여준 사례였습니다."
+}

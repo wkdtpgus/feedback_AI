@@ -1,0 +1,196 @@
+{
+  "success": true,
+  "result": {
+    "feedback_scoring": [
+      {
+        "category": "Objective Focus",
+        "items": {
+          "Result-Centered Expression": {
+            "name": "Result-Centered Expression",
+            "score": 1,
+            "reason": "Mentions the designer's ability to organize the plan during the midterm meeting, which is a result-related aspect."
+          },
+          "Goal Connection": {
+            "name": "Goal Connection",
+            "score": 0,
+            "reason": "The feedback does not explicitly connect the comments to specific work or project goals."
+          },
+          "Evidence-Based": {
+            "name": "Evidence-Based",
+            "score": 0,
+            "reason": "No objective numbers, data, or facts are provided as evidence."
+          },
+          "Behavior-Focused": {
+            "name": "Behavior-Focused",
+            "score": 1,
+            "reason": "Points out the behavior of organizing the plan and suggests learning technology trends, which are behaviors."
+          },
+          "Change-Inducing": {
+            "name": "Change-Inducing",
+            "score": 1,
+            "reason": "Suggests the action of considering technology trend learning to improve."
+          }
+        },
+        "total_score": 3
+      },
+      {
+        "category": "Positive Tone",
+        "items": {
+          "Constructive Expression": {
+            "name": "Constructive Expression",
+            "score": 1,
+            "reason": "Uses constructive expressions like '훌륭했어요' and '다만 ... 고민해보면 좋겠습니다' which are positive and suggestive."
+          },
+          "Respectful Language": {
+            "name": "Respectful Language",
+            "score": 1,
+            "reason": "The language is polite and respectful, valuing the recipient's effort."
+          },
+          "Balanced Feedback": {
+            "name": "Balanced Feedback",
+            "score": 1,
+            "reason": "Includes both praise for organizing the plan and a suggestion for improvement."
+          },
+          "Suggestive Approach": {
+            "name": "Suggestive Approach",
+            "score": 1,
+            "reason": "Suggests considering technology trend learning rather than commanding."
+          },
+          "Self-Esteem Consideration": {
+            "name": "Self-Esteem Consideration",
+            "score": 1,
+            "reason": "Positive tone and gentle suggestion help maintain motivation and self-esteem."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Future Orientation",
+        "items": {
+          "Improvement Focus": {
+            "name": "Improvement Focus",
+            "score": 1,
+            "reason": "Focuses on improving technology trend learning."
+          },
+          "Specific Action Items": {
+            "name": "Specific Action Items",
+            "score": 1,
+            "reason": "Suggests the action of '고민해보면 좋겠습니다' (considering technology trend learning)."
+          },
+          "Resource Provision": {
+            "name": "Resource Provision",
+            "score": 0,
+            "reason": "No resources or references are provided."
+          },
+          "Follow-up Plan": {
+            "name": "Follow-Up Plan",
+            "score": 0,
+            "reason": "No follow-up plan or timeline is mentioned."
+          },
+          "Success Criteria": {
+            "name": "Success Criteria",
+            "score": 0,
+            "reason": "No criteria for success after improvement are given."
+          }
+        },
+        "total_score": 2
+      },
+      {
+        "category": "Specificity",
+        "items": {
+          "Concrete Examples": {
+            "name": "Concrete Examples",
+            "score": 1,
+            "reason": "Specifically mentions the plan organization ability shown during the midterm meeting."
+          },
+          "Impact Explanation": {
+            "name": "Impact Explanation",
+            "score": 0,
+            "reason": "Does not explain the impact of the plan organization on the project or goals."
+          },
+          "Contextual Information": {
+            "name": "Contextual Information",
+            "score": 1,
+            "reason": "Provides the context of the midterm meeting and the role as a designer."
+          },
+          "Specific Expressions": {
+            "name": "Specific Expressions",
+            "score": 0,
+            "reason": "Uses somewhat general terms like '기획서 정리 능력' without further detail."
+          },
+          "Measurable Information": {
+            "name": "Measurable Information",
+            "score": 0,
+            "reason": "No measurable or quantifiable information is included."
+          }
+        },
+        "total_score": 2
+      },
+      {
+        "category": "Clarity",
+        "items": {
+          "Concise Structure": {
+            "name": "Concise Structure",
+            "score": 1,
+            "reason": "The feedback is brief and to the point."
+          },
+          "Technical Term Usage": {
+            "name": "Technical Term Usage",
+            "score": 1,
+            "reason": "Uses appropriate terms like '기획서 정리 능력' and '기술 트렌드 학습' without unnecessary jargon."
+          },
+          "Logical Flow": {
+            "name": "Logical Flow",
+            "score": 1,
+            "reason": "Starts with positive feedback and then suggests improvement logically."
+          },
+          "Simple Language": {
+            "name": "Simple Language",
+            "score": 1,
+            "reason": "Uses simple and clear Korean expressions."
+          },
+          "Clear Purpose": {
+            "name": "Clear Purpose",
+            "score": 1,
+            "reason": "Clearly communicates praise and a suggestion for improvement."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Recipient Adaptation",
+        "items": {
+          "Experience Level Consideration": {
+            "name": "Experience Level Consideration",
+            "score": 0,
+            "reason": "No indication of adapting feedback based on experience level."
+          },
+          "Learning Style Adaptation": {
+            "name": "Learning Style Adaptation",
+            "score": 0,
+            "reason": "No adaptation to learning style or preferences is evident."
+          },
+          "Personalized Content": {
+            "name": "Personalized Content",
+            "score": 0,
+            "reason": "Feedback is general and not personalized beyond role mention."
+          },
+          "Cultural Sensitivity": {
+            "name": "Cultural Sensitivity",
+            "score": 1,
+            "reason": "Polite and respectful language aligns with Korean cultural norms."
+          },
+          "Receptivity Awareness": {
+            "name": "Receptivity Awareness",
+            "score": 0,
+            "reason": "No explicit consideration of how receptive the recipient might be."
+          }
+        },
+        "total_score": 1
+      }
+    ],
+    "final_score": 18
+  },
+  "final_score": 18,
+  "feedback_text": "이번 중간 점검 미팅 중에서 디자이너로서 보여준 기획서 정리 능력는 훌륭했어요. 다만 기술 트렌드 학습도 함께 고민해보면 좋겠습니다."
+}

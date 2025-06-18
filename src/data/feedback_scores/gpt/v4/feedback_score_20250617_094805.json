@@ -1,0 +1,196 @@
+{
+  "success": true,
+  "result": {
+    "feedback_scoring": [
+      {
+        "category": "Objective Focus",
+        "items": {
+          "Result-Centered Expression": {
+            "name": "Result-Centered Expression",
+            "score": 0,
+            "reason": "No specific results or their components are mentioned; the feedback is general about capabilities."
+          },
+          "Goal Connection": {
+            "name": "Goal Connection",
+            "score": 0,
+            "reason": "The feedback does not explicitly connect to specific work or project goals."
+          },
+          "Evidence-Based": {
+            "name": "Evidence-Based",
+            "score": 0,
+            "reason": "No objective numbers, data, or facts are provided as evidence."
+          },
+          "Behavior-Focused": {
+            "name": "Behavior-Focused",
+            "score": 1,
+            "reason": "The feedback points out the behavior of 'priority setting' as improvable."
+          },
+          "Change-Inducing": {
+            "name": "Change-Inducing",
+            "score": 1,
+            "reason": "It suggests consciously paying attention to priority setting to improve performance."
+          }
+        },
+        "total_score": 3
+      },
+      {
+        "category": "Positive Tone",
+        "items": {
+          "Constructive Expression": {
+            "name": "Constructive Expression",
+            "score": 1,
+            "reason": "The feedback uses positive language and constructive suggestions rather than criticism."
+          },
+          "Respectful Language": {
+            "name": "Respectful Language",
+            "score": 1,
+            "reason": "The language is polite and values the recipient's current strengths."
+          },
+          "Balanced Feedback": {
+            "name": "Balanced Feedback",
+            "score": 1,
+            "reason": "Both strengths and areas for improvement are mentioned."
+          },
+          "Suggestive Approach": {
+            "name": "Suggestive Approach",
+            "score": 1,
+            "reason": "Improvement is suggested through conscious effort rather than commands."
+          },
+          "Self-Esteem Consideration": {
+            "name": "Self-Esteem Consideration",
+            "score": 1,
+            "reason": "The feedback acknowledges the recipient's strengths and encourages improvement positively."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Future Orientation",
+        "items": {
+          "Improvement Focus": {
+            "name": "Improvement Focus",
+            "score": 1,
+            "reason": "The feedback emphasizes improving priority setting going forward."
+          },
+          "Specific Action Items": {
+            "name": "Specific Action Items",
+            "score": 1,
+            "reason": "It suggests consciously paying attention to priority setting."
+          },
+          "Resource Provision": {
+            "name": "Resource Provision",
+            "score": 0,
+            "reason": "No resources or references for improvement are provided."
+          },
+          "Follow-up Plan": {
+            "name": "Follow-Up Plan",
+            "score": 0,
+            "reason": "No follow-up plan or timeline is mentioned."
+          },
+          "Success Criteria": {
+            "name": "Success Criteria",
+            "score": 0,
+            "reason": "No clear criteria for success after improvement are given."
+          }
+        },
+        "total_score": 2
+      },
+      {
+        "category": "Specificity",
+        "items": {
+          "Concrete Examples": {
+            "name": "Concrete Examples",
+            "score": 0,
+            "reason": "No specific examples of work or situations are provided."
+          },
+          "Impact Explanation": {
+            "name": "Impact Explanation",
+            "score": 0,
+            "reason": "The impact of the behavior on work or results is not explained."
+          },
+          "Contextual Information": {
+            "name": "Contextual Information",
+            "score": 0,
+            "reason": "No context is given to understand the situation better."
+          },
+          "Specific Expressions": {
+            "name": "Specific Expressions",
+            "score": 1,
+            "reason": "The feedback specifically mentions 'priority setting' as an area to improve."
+          },
+          "Measurable Information": {
+            "name": "Measurable Information",
+            "score": 0,
+            "reason": "No measurable or quantifiable information is included."
+          }
+        },
+        "total_score": 1
+      },
+      {
+        "category": "Clarity",
+        "items": {
+          "Concise Structure": {
+            "name": "Concise Structure",
+            "score": 1,
+            "reason": "The feedback is brief and to the point."
+          },
+          "Technical Term Usage": {
+            "name": "Technical Term Usage",
+            "score": 1,
+            "reason": "Terms like 'priority setting' and 'problem-solving ability' are used appropriately without unnecessary jargon."
+          },
+          "Logical Flow": {
+            "name": "Logical Flow",
+            "score": 1,
+            "reason": "The feedback flows logically from strengths to areas for improvement and suggestions."
+          },
+          "Simple Language": {
+            "name": "Simple Language",
+            "score": 1,
+            "reason": "The language is clear and easy to understand."
+          },
+          "Clear Purpose": {
+            "name": "Clear Purpose",
+            "score": 1,
+            "reason": "The purpose to acknowledge strengths and suggest improvement is clearly communicated."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Recipient Adaptation",
+        "items": {
+          "Experience Level Consideration": {
+            "name": "Experience Level Consideration",
+            "score": 1,
+            "reason": "The feedback explicitly mentions the recipient is a 'newcomer' (신입)."
+          },
+          "Learning Style Adaptation": {
+            "name": "Learning Style Adaptation",
+            "score": 0,
+            "reason": "No evidence of adaptation to the recipient's learning style or preferences."
+          },
+          "Personalized Content": {
+            "name": "Personalized Content",
+            "score": 1,
+            "reason": "The feedback is personalized by addressing specific strengths and weaknesses of the recipient."
+          },
+          "Cultural Sensitivity": {
+            "name": "Cultural Sensitivity",
+            "score": 1,
+            "reason": "The feedback uses culturally appropriate respectful and encouraging language."
+          },
+          "Receptivity Awareness": {
+            "name": "Receptivity Awareness",
+            "score": 0,
+            "reason": "No explicit consideration of how receptive the recipient might be."
+          }
+        },
+        "total_score": 3
+      }
+    ],
+    "final_score": 19
+  },
+  "final_score": 19,
+  "feedback_text": "신입로서 현재 보여주는 역량은 기대 이상입니다. 특히 문제 해결력는 확실한 강점으로 자리 잡고 있어요. 다만 우선순위 설정는 아직 개선 여지가 있어 보여요. 해당 부분을 의식적으로 신경 쓰면 훨씬 더 좋은 퍼포먼스를 낼 수 있을 거예요."
+}

@@ -1,0 +1,196 @@
+{
+  "success": true,
+  "result": {
+    "feedback_scoring": [
+      {
+        "category": "Objective Focus",
+        "items": {
+          "Result-Centered Expression": {
+            "name": "Result-Centered Expression",
+            "score": 0,
+            "reason": "No specific results or their components are mentioned."
+          },
+          "Goal Connection": {
+            "name": "Goal Connection",
+            "score": 0,
+            "reason": "The feedback does not explicitly connect to specific work or project goals."
+          },
+          "Evidence-Based": {
+            "name": "Evidence-Based",
+            "score": 0,
+            "reason": "No objective numbers, data, or facts are provided."
+          },
+          "Behavior-Focused": {
+            "name": "Behavior-Focused",
+            "score": 1,
+            "reason": "The feedback points out the behavior of prioritization as improvable."
+          },
+          "Change-Inducing": {
+            "name": "Change-Inducing",
+            "score": 1,
+            "reason": "It suggests consciously paying attention to prioritization to improve performance."
+          }
+        },
+        "total_score": 3
+      },
+      {
+        "category": "Positive Tone",
+        "items": {
+          "Constructive Expression": {
+            "name": "Constructive Expression",
+            "score": 1,
+            "reason": "The feedback uses constructive language such as '개선 여지가 있어 보여요' and '의식적으로 신경 쓰면'."
+          },
+          "Respectful Language": {
+            "name": "Respectful Language",
+            "score": 1,
+            "reason": "The tone is polite and respectful, e.g., '기대 이상입니다', '확실한 강점'."
+          },
+          "Balanced Feedback": {
+            "name": "Balanced Feedback",
+            "score": 1,
+            "reason": "Both strengths and areas for improvement are mentioned."
+          },
+          "Suggestive Approach": {
+            "name": "Suggestive Approach",
+            "score": 1,
+            "reason": "Suggestions are given in a non-demanding way, e.g., '의식적으로 신경 쓰면'."
+          },
+          "Self-Esteem Consideration": {
+            "name": "Self-Esteem Consideration",
+            "score": 1,
+            "reason": "Positive reinforcement and encouragement support the recipient's motivation."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Future Orientation",
+        "items": {
+          "Improvement Focus": {
+            "name": "Improvement Focus",
+            "score": 1,
+            "reason": "The feedback emphasizes improving prioritization going forward."
+          },
+          "Specific Action Items": {
+            "name": "Specific Action Items",
+            "score": 1,
+            "reason": "It suggests consciously paying attention to prioritization."
+          },
+          "Resource Provision": {
+            "name": "Resource Provision",
+            "score": 0,
+            "reason": "No resources or tools for improvement are provided."
+          },
+          "Follow-up Plan": {
+            "name": "Follow-Up Plan",
+            "score": 0,
+            "reason": "No follow-up plan or timeline is mentioned."
+          },
+          "Success Criteria": {
+            "name": "Success Criteria",
+            "score": 0,
+            "reason": "No clear criteria for success after improvement are given."
+          }
+        },
+        "total_score": 2
+      },
+      {
+        "category": "Specificity",
+        "items": {
+          "Concrete Examples": {
+            "name": "Concrete Examples",
+            "score": 0,
+            "reason": "No specific examples of work are provided."
+          },
+          "Impact Explanation": {
+            "name": "Impact Explanation",
+            "score": 0,
+            "reason": "The impact of behaviors is not explicitly explained."
+          },
+          "Contextual Information": {
+            "name": "Contextual Information",
+            "score": 1,
+            "reason": "The feedback references the experience level ('1~3년차') providing some context."
+          },
+          "Specific Expressions": {
+            "name": "Specific Expressions",
+            "score": 1,
+            "reason": "Specific terms like '디테일에 대한 집중' and '우선순위 설정' are used."
+          },
+          "Measurable Information": {
+            "name": "Measurable Information",
+            "score": 0,
+            "reason": "No measurable or quantifiable information is included."
+          }
+        },
+        "total_score": 2
+      },
+      {
+        "category": "Clarity",
+        "items": {
+          "Concise Structure": {
+            "name": "Concise Structure",
+            "score": 1,
+            "reason": "The feedback is brief and to the point."
+          },
+          "Technical Term Usage": {
+            "name": "Technical Term Usage",
+            "score": 1,
+            "reason": "Terms like '우선순위 설정' are used appropriately without unnecessary jargon."
+          },
+          "Logical Flow": {
+            "name": "Logical Flow",
+            "score": 1,
+            "reason": "The feedback flows logically from strengths to areas for improvement."
+          },
+          "Simple Language": {
+            "name": "Simple Language",
+            "score": 1,
+            "reason": "Language is clear and easy to understand."
+          },
+          "Clear Purpose": {
+            "name": "Clear Purpose",
+            "score": 1,
+            "reason": "The purpose to encourage improvement and acknowledge strengths is clear."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Recipient Adaptation",
+        "items": {
+          "Experience Level Consideration": {
+            "name": "Experience Level Consideration",
+            "score": 1,
+            "reason": "The feedback explicitly mentions '1~3년차' indicating consideration of experience."
+          },
+          "Learning Style Adaptation": {
+            "name": "Learning Style Adaptation",
+            "score": 0,
+            "reason": "No adaptation to learning style or preferences is evident."
+          },
+          "Personalized Content": {
+            "name": "Personalized Content",
+            "score": 1,
+            "reason": "Feedback is tailored to the individual's strengths and weaknesses."
+          },
+          "Cultural Sensitivity": {
+            "name": "Cultural Sensitivity",
+            "score": 0,
+            "reason": "No explicit cultural sensitivity or awareness is demonstrated."
+          },
+          "Receptivity Awareness": {
+            "name": "Receptivity Awareness",
+            "score": 1,
+            "reason": "The tone and phrasing suggest awareness of how receptive the recipient might be."
+          }
+        },
+        "total_score": 3
+      }
+    ],
+    "final_score": 20
+  },
+  "final_score": 20,
+  "feedback_text": "1~3년차로서 현재 보여주는 역량은 기대 이상입니다. 특히 디테일에 대한 집중는 확실한 강점으로 자리 잡고 있어요. 다만 우선순위 설정는 아직 개선 여지가 있어 보여요. 해당 부분을 의식적으로 신경 쓰면 훨씬 더 좋은 퍼포먼스를 낼 수 있을 거예요."
+}

@@ -1,0 +1,196 @@
+{
+  "success": true,
+  "result": {
+    "feedback_scoring": [
+      {
+        "category": "Objective Focus",
+        "items": {
+          "Result-Centered Expression": {
+            "name": "Result-Centered Expression",
+            "score": 1,
+            "reason": "Mentions '코드 품질이 좋았고 문서화도 잘 되어 있었습니다' indicating focus on results."
+          },
+          "Goal Connection": {
+            "name": "Goal Connection",
+            "score": 1,
+            "reason": "References '중간 점검 미팅' and '기획자로서의 업무 이해도' linking feedback to project/work goals."
+          },
+          "Evidence-Based": {
+            "name": "Evidence-Based",
+            "score": 0,
+            "reason": "No objective numbers, data, or quantifiable facts are provided."
+          },
+          "Behavior-Focused": {
+            "name": "Behavior-Focused",
+            "score": 1,
+            "reason": "Points out behaviors such as '팀원들과의 소통을 더 자주 해주시면 좋겠습니다' and '우선순위 설정 측면에서의 보완'."
+          },
+          "Change-Inducing": {
+            "name": "Change-Inducing",
+            "score": 1,
+            "reason": "Suggests specific actions like more frequent communication and improving priority setting."
+          }
+        },
+        "total_score": 4
+      },
+      {
+        "category": "Positive Tone",
+        "items": {
+          "Constructive Expression": {
+            "name": "Constructive Expression",
+            "score": 1,
+            "reason": "Uses constructive phrases like '더 자주 해주시면 좋겠습니다' and '보완이 함께 이루어진다면 더 효과적인 성과로 이어질 것입니다'."
+          },
+          "Respectful Language": {
+            "name": "Respectful Language",
+            "score": 1,
+            "reason": "Polite and respectful language is used throughout without negative criticism."
+          },
+          "Balanced Feedback": {
+            "name": "Balanced Feedback",
+            "score": 1,
+            "reason": "Includes both positive comments ('코드 품질이 좋았고 문서화도 잘 되어 있었습니다') and areas for improvement."
+          },
+          "Suggestive Approach": {
+            "name": "Suggestive Approach",
+            "score": 1,
+            "reason": "Suggestions are phrased gently, e.g., '더 자주 해주시면 좋겠습니다', not commands."
+          },
+          "Self-Esteem Consideration": {
+            "name": "Self-Esteem Consideration",
+            "score": 1,
+            "reason": "Acknowledges strengths and encourages improvement, supporting motivation."
+          }
+        },
+        "total_score": 5
+      },
+      {
+        "category": "Future Orientation",
+        "items": {
+          "Improvement Focus": {
+            "name": "Improvement Focus",
+            "score": 1,
+            "reason": "Focuses on future improvements like more frequent communication and better priority setting."
+          },
+          "Specific Action Items": {
+            "name": "Specific Action Items",
+            "score": 1,
+            "reason": "Suggests specific actions such as '팀원들과의 소통을 더 자주' and '우선순위 설정 측면에서의 보완'."
+          },
+          "Resource Provision": {
+            "name": "Resource Provision",
+            "score": 0,
+            "reason": "No resources or references for improvement are provided."
+          },
+          "Follow-up Plan": {
+            "name": "Follow-Up Plan",
+            "score": 0,
+            "reason": "No follow-up plan or timeline is mentioned."
+          },
+          "Success Criteria": {
+            "name": "Success Criteria",
+            "score": 1,
+            "reason": "Mentions that improvements will lead to '더 효과적인 성과로 이어질 것입니다', implying success criteria."
+          }
+        },
+        "total_score": 3
+      },
+      {
+        "category": "Specificity",
+        "items": {
+          "Concrete Examples": {
+            "name": "Concrete Examples",
+            "score": 1,
+            "reason": "Mentions specific examples like '코드 품질', '문서화', and '중간 점검 미팅'."
+          },
+          "Impact Explanation": {
+            "name": "Impact Explanation",
+            "score": 1,
+            "reason": "Explains impact such as '기획자로서의 업무 이해도가 더욱 깊어진 것 같습니다' and '더 효과적인 성과로 이어질 것입니다'."
+          },
+          "Contextual Information": {
+            "name": "Contextual Information",
+            "score": 1,
+            "reason": "Provides context about the project and roles, e.g., '기획자로서의 업무 이해도' and '중간 점검 미팅'."
+          },
+          "Specific Expressions": {
+            "name": "Specific Expressions",
+            "score": 0,
+            "reason": "Some expressions are somewhat general, e.g., '소통을 더 자주', '보완이 함께 이루어진다면' without detailed specifics."
+          },
+          "Measurable Information": {
+            "name": "Measurable Information",
+            "score": 0,
+            "reason": "No measurable or quantifiable data included."
+          }
+        },
+        "total_score": 3
+      },
+      {
+        "category": "Clarity",
+        "items": {
+          "Concise Structure": {
+            "name": "Concise Structure",
+            "score": 1,
+            "reason": "Feedback is generally concise and to the point."
+          },
+          "Technical Term Usage": {
+            "name": "Technical Term Usage",
+            "score": 0,
+            "reason": "Technical terms like '우선순위 설정' are used but not explained; however, they are common terms in the context."
+          },
+          "Logical Flow": {
+            "name": "Logical Flow",
+            "score": 1,
+            "reason": "Feedback flows logically from positive points to suggestions for improvement."
+          },
+          "Simple Language": {
+            "name": "Simple Language",
+            "score": 1,
+            "reason": "Uses simple and clear language understandable to the recipient."
+          },
+          "Clear Purpose": {
+            "name": "Clear Purpose",
+            "score": 1,
+            "reason": "Purpose of feedback—to acknowledge strengths and suggest improvements—is clearly communicated."
+          }
+        },
+        "total_score": 4
+      },
+      {
+        "category": "Recipient Adaptation",
+        "items": {
+          "Experience Level Consideration": {
+            "name": "Experience Level Consideration",
+            "score": 0,
+            "reason": "No explicit indication of adapting feedback to recipient's experience level."
+          },
+          "Learning Style Adaptation": {
+            "name": "Learning Style Adaptation",
+            "score": 0,
+            "reason": "No adaptation to learning style or preferences is evident."
+          },
+          "Personalized Content": {
+            "name": "Personalized Content",
+            "score": 0,
+            "reason": "Feedback is somewhat general without personalized details specific to the individual."
+          },
+          "Cultural Sensitivity": {
+            "name": "Cultural Sensitivity",
+            "score": 1,
+            "reason": "Feedback is polite and culturally appropriate in Korean context."
+          },
+          "Receptivity Awareness": {
+            "name": "Receptivity Awareness",
+            "score": 0,
+            "reason": "No explicit consideration of how receptive the recipient might be."
+          }
+        },
+        "total_score": 1
+      }
+    ],
+    "final_score": 20
+  },
+  "final_score": 20,
+  "feedback_text": "코드 품질이 좋았고 문서화도 잘 되어 있었습니다. 다음 프로젝트에서는 팀원들과의 소통을 더 자주 해주시면 좋겠습니다.중간 점검 미팅를 통해 기획자로서의 업무 이해도가 더욱 깊어진 것 같습니다. 특히 커뮤니케이션 능력은/는 분명한 강점으로 작용했지만, 우선순위 설정 측면에서의 보완이 함께 이루어진다면 더 효과적인 성과로 이어질 것입니다."
+}
