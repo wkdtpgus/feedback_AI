@@ -15,15 +15,12 @@ from langchain_core.prompts import ChatPromptTemplate, SystemMessagePromptTempla
 from langchain_openai import ChatOpenAI
 
 from src.models.scoring_engine.gpt.structure import FeedbackScoreResult, CriterionScore, SubCriterionDetail
-from src.config.config import GPT_MODEL, GPT_TEMPERATURE # MAX_TOKENS is no longer used directly for model limits here
-from src.prompts.scoring.gpt.gpt_prompts_eng_v6 import SYSTEM_INSTRUCTION, SCORING_PROMPT_TEMPLATE, CATEGORY_MAPPING
+from src.config.config import GPT_MODEL, GPT_TEMPERATURE, MAX_TOKENS
+from src.prompts.scoring.gpt.gpt_prompts_eng_v6 import SYSTEM_INSTRUCTION, SCORING_PROMPT_TEMPLATE
 from src.utils.gpt_storage_utils import setup_gpt_save_directory, save_gpt_result
-from src.utils.feedback_scoring_schema import FeedbackEvaluation, CategoryScore as CategoryScorePydantic, SubcriterionScore as SubcriterionScorePydantic # Pydantic 모델
+from src.utils.feedback_scoring_schema import FeedbackEvaluation, FeedbackCategory, ItemScore # Pydantic 모델
 from langchain_core.output_parsers import PydanticOutputParser # Updated import
 from dataclasses import asdict
-
-# CATEGORY_MAPPING from prompts can still be used for defining categories if needed elsewhere,
-# but not for direct parsing key mapping in the scorer.
 
 class GPTFeedbackScorerV2:
     """
@@ -34,16 +31,9 @@ class GPTFeedbackScorerV2:
     2. 카테고리별 세부 항목(items) 평가 및 설명 제공
     3. 강점 및 개선점 분석
     """
+    # GPT 모델별 최대 토큰 제한
+    MODEL_TOKEN_LIMITS = MAX_TOKENS
     
-    MODEL_TOKEN_LIMITS: Dict[str, int] = {
-        "gpt-4o": 8192,  # Example: gpt-4o's context window is large, but consider output token limits.
-        "gpt-4.1-mini": 4096, # Default model in config.py
-        "gpt-4-turbo": 4096, # Example output limit for gpt-4 turbo
-        "gpt-3.5-turbo": 4096, # Example limit for gpt-3.5-turbo
-        # Add other models and their respective output token limits as needed
-    }
-    DEFAULT_MAX_TOKENS_FALLBACK = 2048
-
     def __init__(self, 
                  model_name: Optional[str] = None, 
                  temperature: Optional[float] = None,
@@ -66,7 +56,7 @@ class GPTFeedbackScorerV2:
         self.temperature = temperature if temperature is not None else GPT_TEMPERATURE
         self.system_instruction = system_instruction or SYSTEM_INSTRUCTION
         self.prompt_template_str = prompt_template or SCORING_PROMPT_TEMPLATE
-        self.max_tokens = max_tokens if max_tokens is not None else self.MODEL_TOKEN_LIMITS.get(self.model_name, self.DEFAULT_MAX_TOKENS_FALLBACK)
+        self.max_tokens = max_tokens if max_tokens is not None else MAX_TOKENS
         self.save_results = save_results
 
         if self.save_results:
@@ -163,48 +153,55 @@ class GPTFeedbackScorerV2:
     def _create_score_result(self, parsed_eval: FeedbackEvaluation, original_feedback: str) -> FeedbackScoreResult:
         """
         파싱된 FeedbackEvaluation Pydantic 객체에서 FeedbackScoreResult 데이터클래스 객체를 생성합니다.
+        총점은 LLM의 값을 신뢰하지 않고, 카테고리별 점수를 합산하여 재계산합니다.
         """
         try:
-            final_criterion_scores: Dict[str, CriterionScore] = {}
+            # Pydantic 모델의 카테고리 이름을 내부 필드 이름으로 변환하는 간단한 매핑
+            category_name_to_field = {
+                "Goal and Outcome Focus": "objective_focus",
+                "Tone and Manner": "positive_tone",
+                "Specificity and Concreteness": "specificity",
+                "Clarity and Structure": "clarity",
+                "Recipient Adaptation": "recipient_adaptation",
+                "Future Orientation and Actionability": "future_orientation",
+            }
 
-            for pydantic_cat_key, pydantic_cat_data in parsed_eval.categories.items():
-                # pydantic_cat_key는 'objective_focus' 등 snake_case
-                # pydantic_cat_data는 CategoryScorePydantic 객체
-                
-                sub_items_for_dataclass: Dict[str, SubCriterionDetail] = {}
-                if pydantic_cat_data.items:
-                    for pydantic_sub_key, pydantic_sub_data in pydantic_cat_data.items.items():
-                        # pydantic_sub_key는 'result_centered_expression' 등 snake_case
-                        # pydantic_sub_data는 SubcriterionScorePydantic 객체
-                        sub_items_for_dataclass[pydantic_sub_key] = SubCriterionDetail(
-                            score=pydantic_sub_data.score,
-                            reason=pydantic_sub_data.reason
-                        )
-                
-                final_criterion_scores[pydantic_cat_key] = CriterionScore(
-                    score=pydantic_cat_data.score,
-                    reason=pydantic_cat_data.reason,
-                    items=sub_items_for_dataclass if sub_items_for_dataclass else None
+            criterion_scores: Dict[str, CriterionScore] = {}
+
+            for pydantic_category in parsed_eval.categories:
+                sub_items_dict = {
+                    item.item: SubCriterionDetail(score=item.score, reason=item.reason)
+                    for item in pydantic_category.items
+                } if pydantic_category.items else {}
+
+                criterion = CriterionScore(
+                    score=pydantic_category.total_score,
+                    reason="",
+                    items=sub_items_dict
                 )
-            
-            # FeedbackScoreResult 필드명과 parsed_eval.categories의 키가 일치한다고 가정하고 직접 할당
+
+                field_name = category_name_to_field.get(pydantic_category.category)
+                if field_name:
+                    criterion_scores[field_name] = criterion
+                else:
+                    print(f"Warning: Unrecognized category name '{pydantic_category.category}' from LLM.")
+
+            # 총점 재계산
+            recalculated_total_score = sum(cs.score for cs in criterion_scores.values())
+
+            # 누락된 카테고리에 대비해 .get()으로 안전하게 값을 가져와 결과 객체 생성
             return FeedbackScoreResult(
-                objective_focus=final_criterion_scores.get('objective_focus', CriterionScore(score=0, reason="N/A", items=None)),
-                positive_tone=final_criterion_scores.get('tone_and_manner', # 프롬프트 v6는 tone_and_manner
-                                                       final_criterion_scores.get('positive_tone', CriterionScore(score=0, reason="N/A", items=None))),
-                future_orientation=final_criterion_scores.get('future_orientation_and_actionability', # 프롬프트 v6는 future_orientation_and_actionability
-                                                           final_criterion_scores.get('future_orientation', CriterionScore(score=0, reason="N/A", items=None))),
-                specificity=final_criterion_scores.get('specificity_content_context', # 프롬프트 v6는 specificity_content_context
-                                                     final_criterion_scores.get('specificity', CriterionScore(score=0, reason="N/A", items=None))),
-                clarity=final_criterion_scores.get('clarity_sentence_language_structure', # 프롬프트 v6는 clarity_sentence_language_structure
-                                                 final_criterion_scores.get('clarity', CriterionScore(score=0, reason="N/A", items=None))),
-                recipient_adaptation=final_criterion_scores.get('audience_appropriateness', # 프롬프트 v6는 audience_appropriateness
-                                                             final_criterion_scores.get('recipient_adaptation', CriterionScore(score=0, reason="N/A", items=None))),
-                total_score=parsed_eval.total_score,
+                objective_focus=criterion_scores.get("objective_focus", CriterionScore(score=0, reason="Missing", items={})),
+                positive_tone=criterion_scores.get("positive_tone", CriterionScore(score=0, reason="Missing", items={})),
+                future_orientation=criterion_scores.get("future_orientation", CriterionScore(score=0, reason="Missing", items={})),
+                specificity=criterion_scores.get("specificity", CriterionScore(score=0, reason="Missing", items={})),
+                clarity=criterion_scores.get("clarity", CriterionScore(score=0, reason="Missing", items={})),
+                recipient_adaptation=criterion_scores.get("recipient_adaptation", CriterionScore(score=0, reason="Missing", items={})),
+                total_score=recalculated_total_score,
                 original_feedback=original_feedback,
                 interpretation=parsed_eval.interpretation
             )
-            
+
         except Exception as ex:
             print(f"결과 객체 생성 중 오류 발생 (_create_score_result): {ex}")
             print(traceback.format_exc())

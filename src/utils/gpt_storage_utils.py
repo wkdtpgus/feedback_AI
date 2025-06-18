@@ -58,23 +58,27 @@ def save_gpt_result(save_dir, result, feedback_text, model_name):
                 # 카테고리 표시 이름 - 원래 이름 사용
                 category_display_name = category_key.replace('_', ' ').title()
                 
-                category_data = {
-                    "category": category_display_name,
-                    "items": {},
-                    "total_score": category_score.score
-                }
+                items_for_json = {}
+                calculated_category_total_score = 0
                 
-                # 서브크라이테리아 점수 추가
+                # 서브크라이테리아 점수 추가 및 카테고리 총점 계산
                 if hasattr(category_score, 'items') and category_score.items:
                     for sub_key, sub_data in category_score.items.items():
-                        # 서브크라이테리아 표시 이름 - 원래 이름 사용
+                        # 서브크라이테리아 표시 이름 - sub_key가 이미 "Title Case" 형태일 수 있으나, 일관성을 위해 변환
                         sub_display_name = sub_key.replace('_', ' ').title()
                         
-                        category_data["items"][sub_key] = {
+                        items_for_json[sub_key] = { # sub_key는 "Result-Centered Expression"과 같은 형태
                             "name": sub_display_name,
                             "score": sub_data.score,
                             "reason": sub_data.reason
                         }
+                        calculated_category_total_score += sub_data.score # 개별 항목 점수 합산
+                
+                category_data = {
+                    "category": category_display_name,
+                    "items": items_for_json,
+                    "total_score": calculated_category_total_score # 직접 계산된 카테고리 총점 사용
+                }
                 
                 feedback_scoring.append(category_data)
 
