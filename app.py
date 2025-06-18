@@ -107,15 +107,17 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
             
             # 모델 타입에 따라 다른 스코러 초기화 및 분석 실행
             if model_type == "Claude":
-                with st.spinner("Claude 모델로 분석 중입니다..."):
-                    scorer = ClaudeFeedbackScorer(model_name=model_name, max_tokens=3000)
-                    response = scorer.score_feedback(feedback_text)
-                    is_success = response and response.get("success", False)
+                scorer = ClaudeFeedbackScorer(model_name=model_name, max_tokens=3000)
+                response = scorer.score_feedback(feedback_text)
+                
+                # Claude 스코러는 딕셔너리를 반환
+                is_success = response and response.get("success", False)
             else:  # GPT 모델
-                with st.spinner("GPT 모델로 분석 중입니다..."):
-                    scorer = GPTFeedbackScorer(model_name=model_name, max_tokens=MAX_TOKENS, temperature=GPT_TEMPERATURE)
-                    response = scorer.score_feedback(feedback_text)
-                    is_success = response is not None
+                scorer = GPTFeedbackScorer(model_name=model_name, max_tokens=3000)
+                response = scorer.score_feedback(feedback_text)
+                
+                # GPT 스코러는 FeedbackScoreResult 객체를 반환
+                is_success = response is not None
 
             if is_success and (model_type == "Claude" or (model_type == "GPT" and hasattr(response, 'total_score') or (isinstance(response, dict) and 'total_score' in response))):
                 # 모델 타입에 따라 다른 방식으로 결과 처리
