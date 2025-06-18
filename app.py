@@ -1,6 +1,5 @@
 import streamlit as st
 import os
-import sys
 import time
 import json
 import pandas as pd
@@ -11,6 +10,22 @@ from typing import Dict, Any, Optional
 from src.config.config import CLAUDE_MODEL, GPT_MODEL, GPT_TEMPERATURE, MAX_TOKENS
 from src.models.scoring_engine.claude.claude_scorer import ClaudeFeedbackScorer
 from src.models.scoring_engine.gpt.gpt_scorer import GPTFeedbackScorer
+
+# 영어 카테고리명을 한글로 변환하는 사전
+CATEGORY_TRANSLATION = {
+    "Goal and Outcome Focus": "목표 및 결과 중심성",
+    "Goal and Outcome Orientation": "목표 및 결과 중심성",
+    "Goal and Result Orientation": "목표 및 결과 중심성",
+    "Tone and Attitude of Expression": "표현의 톤과 자세",
+    "Tone and Attitude": "표현의 톤과 자세",
+    "Specificity: Content and Context": "구체성: 내용 및 맥락",
+    "Clarity: Sentence/Language Structure": "명확성: 문장/언어 구조",
+    "Clarity and Structure": "명확성과 구조",
+    "Recipient Customization": "수용자 맞춤성",
+    "Contextual Consideration": "맥락과 상황 고려",
+    "Future Orientation and Feasibility": "미래 지향성 및 실행 가능성",
+    "Future Orientation": "미래 지향성",
+}
 
 # API KEY 정보로드
 load_dotenv()
@@ -67,6 +82,14 @@ feedback_text = st.text_area("피드백 텍스트를 입력하세요:", height=3
 
 # 분석 버튼
 if st.button("피드백 분석하기", type="primary", disabled=not feedback_text):
+    # 피드백 텍스트 검증
+    processed_feedback = feedback_text.strip()
+    if not processed_feedback:
+        st.error("피드백 텍스트가 제공되지 않았습니다. 평가할 피드백 내용을 입력해 주세요.")
+        st.stop()
+    elif len(processed_feedback) < 10:
+        st.error("피드백 텍스트가 너무 짧습니다. 최소 10자 이상 입력해 주세요.")
+        st.stop()
     # 총점 표시를 위한 컨테이너 미리 생성
     st.subheader("피드백 분석 점수")
     total_score_container = st.empty()
@@ -97,92 +120,48 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
             if is_success and (model_type == "Claude" or (model_type == "GPT" and hasattr(response, 'total_score') or (isinstance(response, dict) and 'total_score' in response))):
                 # 모델 타입에 따라 다른 방식으로 결과 처리
                 if model_type == "Claude":
-                    # Claude 스코러는 'scores' 키에 결과를 저장함
-                    result = response.get("scores", {})
-
-                    # scores가 비어있는 경우 response 자체를 결과로 사용 (호환성 개선)
-                    if not result and isinstance(response, dict):
-                        result = response
-
-                    # 디버깅용 로그
-                    print(f"Claude Response keys: {response.keys()}")
-                    print(f"Claude Response content: {response}")
+                    # Claude 스코러는 Pydantic 모델 객체를 반환함
+                    result = response
+                    
+                    # 결과가 없는 경우 처리
+                    if not result.feedback_scoring:
+                        is_success = False
 
                     # 현재 결과를 세션 상태에 저장
                     st.session_state.current_result = result
 
-                    if "feedback_scoring" in result:
-                        print(f"Categories: {len(result['feedback_scoring'])}")
-                    if "final_score" in result:
-                        print(f"Final score: {result['final_score']}")
-
-                    # 총점 미리 계산
-                    final_score = result.get("final_score", 0)
-                    if not final_score and "feedback_scoring" in result:
-                        # final_score가 없으면 각 카테고리의 total_score를 합산
-                        for category in result["feedback_scoring"]:
-                            if "total_score" in category:
-                                final_score += category["total_score"]
-
-                    # 파일 경로 표시
-                    if "file_path" in response:
-                        st.success(f"결과가 저장되었습니다: {response['file_path']}")
-
-                    # 카테고리별 점수를 간단한 텍스트로 표시
-                    has_feedback_scoring = "feedback_scoring" in result
-                else:  # GPT 모델
-                    # GPT 스코러는 FeedbackScoreResult 객체를 반환
-                    # 디버깅용 로그
-                    print(f"GPT Response type: {type(response)}")
+                    # 총점 계산
+                    final_score = result.final_score
                     
+                    # 파일 경로 표시
+                    if hasattr(response, 'file_path') and response.file_path:
+                        st.success(f"결과가 저장되었습니다: {response.file_path}")
+
+                    # 카테고리별 점수 표시 준비
+                    has_feedback_scoring = bool(result.feedback_scoring)
+                else:  # GPT 모델
                     # 현재 결과를 세션 상태에 저장
                     st.session_state.current_result = response
                     
                     # 총점 가져오기
                     final_score = response.total_score
                     
-                    # 파일 경로 표시 (GPT 스코러에서는 다른 방식으로 저장될 수 있음)
+                    # 파일 경로 표시
                     st.success(f"결과가 저장되었습니다")
                     
-                    # GPT 모델은 feedback_scoring 대신 카테고리 객체를 직접 사용
-                    has_feedback_scoring = False
-                    
-                    # GPT 결과를 Claude 형식으로 변환하여 호환성 유지
-                    result = {
-                        "final_score": response.total_score,
-                        "feedback_scoring": [
-                            {"category": "Goal and Outcome Focus", "total_score": response.objective_focus.score, "items": []},
-                            {"category": "Tone and Attitude of Expression", "total_score": response.positive_tone.score, "items": []},
-                            {"category": "Future Orientation and Feasibility", "total_score": response.future_orientation.score, "items": []},
-                            {"category": "Specificity: Content and Context", "total_score": response.specificity.score, "items": []},
-                            {"category": "Clarity: Sentence/Language Structure", "total_score": response.clarity.score, "items": []},
-                            {"category": "Recipient Customization", "total_score": response.recipient_adaptation.score, "items": []}
-                        ],
-                        "feedback_text": response.original_feedback
-                    }
-                    
-                    # 각 카테고리의 세부 항목 추가
-                    for i, category_key in enumerate(["objective_focus", "positive_tone", "future_orientation", "specificity", "clarity", "recipient_adaptation"]):
-                        subcriteria = response.get_subcriteria_scores(category_key)
-                        for sub_key, sub_data in subcriteria.items():
-                            result["feedback_scoring"][i]["items"].append({
-                                "item": sub_key,
-                                "score": sub_data.score,
-                                "reason": sub_data.reason
-                            })
+                    # GPT 결과 처리
+                    result = response
 
-                # 카테고리별 점수를 간단한 텍스트로 표시
-                if has_feedback_scoring:
-                    # 영어 카테고리명을 한글로 변환하는 사전
-                    category_translation = {
-                        "Goal and Outcome Focus": "목표 및 결과 중심성",
-                        "Goal and Outcome Orientation": "목표 및 결과 중심성",
-                        "Tone and Attitude of Expression": "표현의 톤과 자세",
-                        "Specificity: Content and Context": "구체성: 내용 및 맥락",
-                        "Clarity: Sentence/Language Structure": "명확성: 문장/언어 구조",
-                        "Recipient Customization": "수용자 맞춤성",
-                        "Future Orientation and Feasibility": "미래 지향성 및 실행 가능성",
-                    }
+                # 영어 카테고리명을 한글로 변환하는 사전
+                category_translation = {
+                    "Goal and Outcome Focus": "목표 및 결과 중심성",
+                    "Goal and Outcome Orientation": "목표 및 결과 중심성",
+                    "Tone and Attitude of Expression": "표현의 톤과 자세",
+                    "Specificity: Content and Context": "구체성: 내용 및 맥락",
+                    "Clarity: Sentence/Language Structure": "명확성: 문장/언어 구조",
+                    "Recipient Customization": "수용자 맞춤성",
+                    "Future Orientation and Feasibility": "미래 지향성 및 실행 가능성",
+                }
 
                 # 애니메이션 효과를 위한 점수 표시
                 if final_score > 0:
@@ -206,55 +185,25 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                 # 각 카테고리별 상세 분석 결과
                 st.subheader("상세 분석 결과")
 
-                # 디버깅용 정보 추가
-                if "feedback_scoring" not in result:
-                    st.warning(
-                        "피드백 점수 데이터가 없습니다. 결과 구조: "
-                        + str(list(result.keys()))
-                    )
-
-                if "feedback_scoring" in result:
+                # 모델 타입에 따라 다른 방식으로 상세 분석 결과 표시
+                if model_type == "Claude" and hasattr(result, 'feedback_scoring') and result.feedback_scoring:
                     # 카테고리 수 확인
-                    st.info(
-                        f"총 {len(result['feedback_scoring'])}개 카테고리 분석 결과"
-                    )
+                    st.info(f"총 {len(result.feedback_scoring)}개 카테고리 분석 결과")
 
-                    # 영어 카테고리명을 한글로 변환하는 사전
-                    category_translation = {
-                        "Goal and Outcome Focus": "목표 및 결과 중심성",
-                        "Goal and Outcome Orientation": "목표 및 결과 중심성",
-                        "Goal and Result Orientation": "목표 및 결과 중심성",
-                        "Tone and Attitude of Expression": "표현의 톤과 자세",
-                        "Tone and Attitude": "표현의 톤과 자세",
-                        "Specificity: Content and Context": "구체성: 내용 및 맥락",
-                        "Clarity: Sentence/Language Structure": "명확성: 문장/언어 구조",
-                        "Clarity and Structure": "명확성과 구조",
-                        "Recipient Customization": "수용자 맞춤성",
-                        "Contextual Consideration": "맥락과 상황 고려",
-                        "Future Orientation and Feasibility": "미래 지향성 및 실행 가능성",
-                        "Future Orientation": "미래 지향성",
-                    }
+                    # 전역 변수로 정의된 번역 사전 사용
 
-                    for category in result["feedback_scoring"]:
-                        # 카테고리 정보 확인
-                        if "category" not in category:
-                            st.warning(f"카테고리 정보가 없습니다: {category.keys()}")
-                            continue
+                    for category in result.feedback_scoring:
+                        # Claude 모델은 Pydantic 모델을 사용하므로 항상 category 속성이 있음
 
                         # 카테고리 이름 한글로 번역하여 표시
-                        category_name = category_translation.get(
-                            category["category"], category["category"]
+                        category_name = CATEGORY_TRANSLATION.get(
+                            category.category, category.category
                         )
 
                         with st.expander(
-                            f"{category_name} ({category['total_score']}/5)"
+                            f"{category_name} ({category.total_score}/5)"
                         ):
-                            # 항목 정보 확인
-                            if "items" not in category:
-                                st.warning(
-                                    f"카테고리 {category_name}의 항목 정보가 없습니다."
-                                )
-                                continue
+                            # Claude 모델은 Pydantic 모델을 사용하므로 항상 items 속성이 있음
 
                             # 항목별 점수를 표로 표시
                             items = []
@@ -295,22 +244,20 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                                 "Encouragement of self-direction": "자기 주도성 장려",
                             }
 
-                            for item in category["items"]:
-                                if "item" not in item:
+                            for item in category.items:
+                                if not hasattr(item, 'item'):
                                     st.warning("항목 이름 정보가 없습니다.")
                                     continue
 
                                 # 항목명 한글 번역
                                 item_name = item_translation.get(
-                                    item["item"], item["item"]
+                                    item.item, item.item
                                 )
                                 items.append(item_name)
-                                item_scores.append(
-                                    item.get("score", 0)
-                                )  # 점수가 없으면 0으로 처리
-                                reasons.append(
-                                    item.get("reason", "-")
-                                )  # 이유가 없으면 "-"로 표시
+                                # 점수가 없으면 0으로 처리
+                                item_scores.append(item.score if hasattr(item, 'score') else 0)
+                                # 이유가 없으면 "-"로 표시
+                                reasons.append(item.reason if hasattr(item, 'reason') else "-")
 
                             if items:  # 항목이 있을 경우에만 표 생성
                                 item_df = pd.DataFrame(
@@ -320,17 +267,84 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                                         "평가 이유": reasons,
                                     }
                                 )
+                                # 데이터프레임을 화면에 표시
                                 st.dataframe(item_df, use_container_width=True)
 
-                # 피드백 텍스트 추가 (저장된 결과에 없을 수 있음)
-                if "feedback_text" not in result:
-                    result["feedback_text"] = feedback_text
+                # GPT 모델 결과 표시
+                elif model_type == "GPT":
+                    # 카테고리 속성 정의
+                    category_attrs = [
+                        "objective_focus", "positive_tone", "future_orientation", 
+                        "specificity", "clarity", "recipient_adaptation"
+                    ]
+                    
+                    # 사용 가능한 카테고리 확인
+                    available_categories = [attr for attr in category_attrs if hasattr(result, attr) and getattr(result, attr) is not None]
+                    st.info(f"총 {len(available_categories)}개 카테고리 분석 결과")
+                    
+                    for category_attr in available_categories:
+                        # 각 카테고리 객체 가져오기 (예: result.objective_focus)
+                        category_obj = getattr(result, category_attr)
+                        
+                        # 카테고리 이름 한글로 번역
+                        category_name = category_attr.replace('_', ' ').title()
+                        translated_name = CATEGORY_TRANSLATION.get(category_name, category_name)
+                        
+                        # 카테고리 점수 가져오기
+                        category_score = category_obj.score if hasattr(category_obj, 'score') else 0
+                        
+                        with st.expander(f"{translated_name} ({category_score}/5)"):
+                            # 카테고리 이유 표시
+                            if hasattr(category_obj, 'reason') and category_obj.reason:
+                                st.write(f"평가 이유: {category_obj.reason}")
+                            
+                            # 카테고리의 세부 항목 가져오기
+                            if hasattr(category_obj, 'items') and category_obj.items:
+                                items = []
+                                item_scores = []
+                                reasons = []
+                                
+                                # 세부 항목 처리
+                                for item_key, item_data in category_obj.items.items():
+                                    # 항목명 추출
+                                    item_name = item_key.replace('_', ' ').title()
+                                    
+                                    # 점수와 이유 추출
+                                    if hasattr(item_data, 'score'):
+                                        item_score = item_data.score
+                                    elif isinstance(item_data, dict) and 'score' in item_data:
+                                        item_score = item_data['score']
+                                    else:
+                                        item_score = 0
+                                        
+                                    if hasattr(item_data, 'reason'):
+                                        item_reason = item_data.reason
+                                    elif isinstance(item_data, dict) and 'reason' in item_data:
+                                        item_reason = item_data['reason']
+                                    else:
+                                        item_reason = '-'
+                                    
+                                    items.append(item_name)
+                                    item_scores.append(item_score)
+                                    reasons.append(item_reason)
+                                
+                                if items:  # 항목이 있을 경우에만 표 생성
+                                    item_df = pd.DataFrame(
+                                        {
+                                            "평가 항목": items,
+                                            "점수": item_scores,
+                                            "평가 이유": reasons,
+                                        }
+                                    )
+                                    # 데이터프레임을 화면에 표시
+                                    st.dataframe(item_df, use_container_width=True)
+
+                # 피드백 텍스트는 항상 있음 (score_feedback 메서드에서 추가됨)
 
             else:
-                if model_type == "Claude":
-                    error_msg = response.get('error', '알 수 없는 오류')
-                else:  # GPT 모델
-                    error_msg = "분석 결과가 없습니다."
-                st.error(f"분석 중 오류가 발생했습니다: {error_msg}")
+                if model_type == "Claude" and response and response.error:
+                    st.error(f"피드백 분석 실패: {response.error}")
+                else:
+                    st.error("피드백 분석 실패: 알 수 없는 오류가 발생했습니다.")
         except Exception as e:
             st.error(f"오류 발생: {str(e)}")

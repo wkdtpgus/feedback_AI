@@ -1,26 +1,17 @@
-import os
-import json
 import logging
-import traceback
 from langchain_anthropic import ChatAnthropic
-from langchain_core.prompts import load_prompt
-from langchain_core.output_parsers import JsonOutputParser
+from langchain_core.messages import SystemMessage, HumanMessage
 from dotenv import load_dotenv
 
-# 임포트 경로 설정 후 임포트
-from src.config.config import (
-    CLAUDE_MODEL,
-    CLAUDE_TEMPERATURE,
-)
+# 설정 및 유틸리티 임포트
+from src.config.config import CLAUDE_MODEL, CLAUDE_TEMPERATURE
 from src.utils.claude_storage_utils import (
     setup_claude_save_directory,
     save_claude_result,
+    create_claude_error_response
 )
-from src.models.scoring_engine.claude.structure import (
-    ClaudeFeedbackResult,
-    ItemScore,
-    CategoryScore,
-)
+from src.models.scoring_engine.claude.structure import ClaudeFeedbackResult
+from src.prompts.scoring.claude.claude_prompts import SYSTEM_INSTRUCTION
 
 # 로깅 설정
 logging.basicConfig(
@@ -33,130 +24,79 @@ load_dotenv()
 
 
 class ClaudeFeedbackScorer:
-    """
-    Claude API를 사용하여 피드백 텍스트를 평가하는 클래스
-    LangChain의 JsonOutputParser를 활용하여 응답 파싱을 자동화합니다.
-    """
 
-    def __init__(self, model_name=CLAUDE_MODEL, max_tokens=3000):
-        """
-        초기화 함수
-        Args:
-            model_name (str): 사용할 Claude 모델 이름
-            max_tokens (int): 최대 토큰 수 (기본값: 3000)
-        """
-
+    def __init__(self, model_name=CLAUDE_MODEL, max_tokens=3000, save_results=True):
         # 모델 이름 저장
         self.model_name = model_name
+        self.save_results = save_results
 
         # Claude API 설정
         self.llm = ChatAnthropic(
-            model_name=model_name, max_tokens=3000, temperature=CLAUDE_TEMPERATURE
+            model_name=model_name, max_tokens=max_tokens, temperature=CLAUDE_TEMPERATURE
         )
         logger.info(
-            f"모델 초기화 완료: {model_name}, max_tokens=3000, temperature={CLAUDE_TEMPERATURE}"
+            f"모델 초기화 완료: {model_name}, max_tokens={max_tokens}, temperature={CLAUDE_TEMPERATURE}"
         )
 
-        # JSON 파서 설정
-        self.parser = JsonOutputParser()
+        # structured_output 사용하여 Pydantic 모델로 출력 형식 지정
+        self.structured_llm = self.llm.with_structured_output(ClaudeFeedbackResult)
+        logger.info("structured_output 초기화 완료")
 
-        # 저장 경로 설정 및 생성
-        self.save_dir = setup_claude_save_directory()
+        # 저장 경로 설정
+        if self.save_results:
+            self.save_dir = setup_claude_save_directory()
+            logger.info(f"결과 저장 디렉토리 설정: {self.save_dir}")
 
-    def score_feedback(self, feedback_text):
-        """
-        피드백 텍스트를 분석하여 점수를 계산
-        Args:
-            feedback_text (str): 평가할 피드백 텍스트
-        Returns:
-            dict: 피드백 점수 및 분석 결과
-        """
-
-        # 1. 템플릿 로드
-        try:
-            # 프롬프트 템플릿 로드
-            self.prompt_template = load_prompt(
-                "src/prompts/scoring/claude/claude_prompts.yaml"
-            )
-            logger.info("프롬프트 템플릿을 성공적으로 로드했습니다.")
-        except (FileNotFoundError, IOError) as e:
-            logger.error(f"프롬프트 템플릿 파일을 찾을 수 없거나 읽을 수 없습니다: {e}")
-            raise
-        except ValueError as e:
-            logger.error(f"프롬프트 템플릿 형식이 잘못되었습니다: {e}")
-            raise
-
-        # 빈 피드백 체크
-        if not feedback_text or not feedback_text.strip():
-            return {"success": False, "error": "피드백이 비어 있습니다."}
-
-        # 피드백 길이 체크
-        if len(feedback_text) < 10:
-            return {"success": False, "error": "피드백이 너무 짧습니다."}
+    def score_feedback(self, feedback_text: str) -> ClaudeFeedbackResult:
 
         try:
-            # 프롬프트 포맷팅 및 LLM 체인 구성
-            formatted_prompt = self.prompt_template.format(feedback=feedback_text)
+            # 피드백 전처리
+            # 리스트인 경우 문자열로 변환
+            if isinstance(feedback_text, list):
+                feedback_text = "\n".join(feedback_text)
 
-            # LLM 호출
-            response = self.llm.invoke(formatted_prompt)
-            content_text = response.content
-
-            # JSON 파서를 사용하여 파싱
-            json_result = self.parser.parse(content_text)
-
-            try:
-                # JSON 결과를 Pydantic 모델로 변환
-                feedback_scoring = []
-
-                for category_data in json_result.get("feedback_scoring", []):
-                    category_name = category_data.get("category", "")
-                    items = []
-
-                    for item_data in category_data.get("items", []):
-                        item = ItemScore(
-                            item=item_data.get("item", ""),
-                            score=item_data.get("score", 0),
-                            reason=item_data.get("reason", "")
-                        )
-                        items.append(item)
-
-                    category = CategoryScore(
-                        category=category_name,
-                        items=items,
-                        total_score=category_data.get("total_score", 0)
-                    )
-                    feedback_scoring.append(category)
-
-                # 최종 결과 모델 생성
-                result_model = ClaudeFeedbackResult(
-                    feedback_scoring=feedback_scoring,
-                    final_score=json_result.get("final_score", 0),
-                    feedback_text=feedback_text
+            # 공백 제거 및 길이 검사
+            processed_feedback = feedback_text.strip()
+            if not processed_feedback or len(processed_feedback) < 10:
+                raise ValueError(
+                    "피드백 텍스트가 비어있거나 너무 짧습니다 (최소 10자 이상)."
                 )
 
-                # 결과 저장
-                result = {
-                    "success": True,
-                    "scores": result_model.model_dump(),
-                    "error": None
-                }
+            # 프롬프트 메시지 생성 및 Claude API 호출
+            try:
+                # 피드백을 포함한 메시지 생성
+                formatted_messages = [
+                    SystemMessage(content=SYSTEM_INSTRUCTION),
+                    HumanMessage(content=f"{processed_feedback}"),
+                ]
 
-                return save_claude_result(self.save_dir, result_model.model_dump(), feedback_text, self.model_name)
+                # 간단한 로깅 (개발 또는 디버깅 모드에서만 활성화)
+                if logger.getEffectiveLevel() <= logging.DEBUG:
+                    logger.debug(
+                        f"Claude API에 전달되는 피드백 길이: {len(processed_feedback)} 문자"
+                    )
+                    for i, msg in enumerate(formatted_messages):
+                        logger.debug(f"Claude API 메시지 {i+1}: {msg.type}")
 
-            except Exception as parse_error:
-                logger.warning(f"Pydantic 변환 실패, 기존 방식으로 시도: {parse_error}")
+                # Claude API 호출
+                result_schema = self.structured_llm.invoke(formatted_messages)
+            except Exception as e:
+                logger.error(f"Claude API 호출 중 오류 발생: {e}")
+                raise
 
-                # 기존 방식으로 결과 저장
-                return save_claude_result(self.save_dir, json_result, feedback_text, self.model_name)
+            # 디버그용 로깅
+            logger.info(f"Claude API 구조화 결과: {result_schema}")
 
-        except json.JSONDecodeError as json_error:
-            error_msg = f"응답을 JSON으로 파싱할 수 없습니다: {str(json_error)}"
-            logger.error(error_msg)
-            logger.error(f"JSON 파싱 오류 상세 정보: {traceback.format_exc()}")
-            return ClaudeResponse(success=False, error=error_msg).model_dump()
+            # 구조화된 결과에 피드백 텍스트 추가
+            result_schema.feedback_text = processed_feedback
+            result = result_schema
+
+            # 결과 저장 (설정된 경우)
+            if self.save_results:
+                save_claude_result(result, self.save_dir, self.model_name)
+
+            return result
 
         except Exception as e:
-            error_msg = f"피드백 평가 중 예상치 못한 오류 발생: {str(e)}"
-            logger.error(error_msg)
-            return {"success": False, "error": error_msg}
+            logger.error(f"피드백 평가 오류: {e}")
+            return create_claude_error_response(processed_feedback, str(e))

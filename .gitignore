@@ -48,3 +48,9 @@ Thumbs.db
 
 # Project specific
 *.log
+
+# 개인 노트와 관련한 파일
+src/notes/
+src/data/feedback_scores/
+src/data/feedback_scores/gpt/
+src/data/feedback_scores/claude/
