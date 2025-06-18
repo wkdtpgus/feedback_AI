@@ -23,3 +23,4 @@ class FeedbackEvaluation(BaseModel):
     """피드백 평가 결과"""
     total_score: int = Field(description="총점 (0-30)")
     categories: Dict[str, CategoryScore] = Field(description="카테고리별 점수 및 설명")
+

@@ -8,7 +8,7 @@ import re
 import math
 import traceback
 from datetime import datetime
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Iterator
 
 from langchain_core.output_parsers import JsonOutputParser
 from langchain_core.prompts import ChatPromptTemplate
@@ -16,7 +16,7 @@ from langchain_openai import ChatOpenAI
 
 from src.models.scoring_engine.gpt.structure import FeedbackScoreResult, CriterionScore
 from src.config.config import GPT_MODEL, GPT_TEMPERATURE, MAX_TOKENS
-from src.prompts.scoring.gpt.gpt_prompts_eng_v4 import SYSTEM_INSTRUCTION, SCORING_PROMPT_TEMPLATE, CATEGORY_MAPPING
+from src.prompts.scoring.gpt.gpt_prompts_eng_v5 import SYSTEM_INSTRUCTION, SCORING_PROMPT_TEMPLATE, CATEGORY_MAPPING
 from src.utils.gpt_storage_utils import setup_gpt_save_directory, save_gpt_result
 from src.utils.feedback_scoring_schema import SubcriterionScore, CategoryScore, FeedbackEvaluation
 
@@ -95,7 +95,7 @@ class GPTFeedbackScorer:
             model=self.model_name,
             temperature=self.temperature,
             max_tokens=self.max_tokens,
-            api_key=self.api_key, #langchain apikey 없어서 오류발생?
+            api_key=self.api_key,
             model_kwargs={"response_format": {"type": "json_object"}}
         )
                 
@@ -212,6 +212,8 @@ class GPTFeedbackScorer:
                 "categories": {}
             }
     
+
+    
     def _create_error_result(self, original_feedback: str, error_message: str) -> FeedbackScoreResult:
         """
         오류 발생 시 기본 결과 객체 생성
@@ -235,6 +237,7 @@ class GPTFeedbackScorer:
             clarity=empty_score,
             recipient_adaptation=empty_score,
             total_score=0,
+            interpretation="N/A",
             original_feedback=original_feedback
         )
     
