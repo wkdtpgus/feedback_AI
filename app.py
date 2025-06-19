@@ -64,7 +64,7 @@ with st.sidebar:
         ["Claude", "GPT"],
         index=0,
     )
-    
+
     # 모델 타입에 따라 다른 모델 선택 옵션 제공
     if model_type == "Claude":
         model_name = st.selectbox(
@@ -91,7 +91,9 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
     # 피드백 텍스트 검증
     processed_feedback = feedback_text.strip()
     if not processed_feedback:
-        st.error("피드백 텍스트가 제공되지 않았습니다. 평가할 피드백 내용을 입력해 주세요.")
+        st.error(
+            "피드백 텍스트가 제공되지 않았습니다. 평가할 피드백 내용을 입력해 주세요."
+        )
         st.stop()
     elif len(processed_feedback) < 10:
         st.error("피드백 텍스트가 너무 짧습니다. 최소 10자 이상 입력해 주세요.")
@@ -110,27 +112,38 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
             # 스트리밍 응답을 표시할 컨테이너 생성
             response_container = st.empty()
             full_response = ""
-            
+
             # 모델 타입에 따라 다른 스코러 초기화 및 분석 실행
             if model_type == "Claude":
                 scorer = ClaudeFeedbackScorer(model_name=model_name, max_tokens=3000)
                 response = scorer.score_feedback(feedback_text)
-                
+
                 # Claude 스코러는 Pydantic 모델 객체를 반환
-                is_success = response and (hasattr(response, 'success') and response.success)
+                is_success = response and (
+                    hasattr(response, "success") and response.success
+                )
             else:  # GPT 모델
-                scorer = GPTFeedbackScorerV2(model_name=model_name, max_tokens=MAX_TOKENS)
+                scorer = GPTFeedbackScorerV2(
+                    model_name=model_name, max_tokens=MAX_TOKENS
+                )
                 response = scorer.score_feedback(feedback_text)
-                
+
                 # GPT 스코러는 FeedbackScoreResult 객체를 반환
                 is_success = response is not None
 
-            if is_success and (model_type == "Claude" or (model_type == "GPT" and hasattr(response, 'total_score') or (isinstance(response, dict) and 'total_score' in response))):
+            if is_success and (
+                model_type == "Claude"
+                or (
+                    model_type == "GPT"
+                    and hasattr(response, "total_score")
+                    or (isinstance(response, dict) and "total_score" in response)
+                )
+            ):
                 # 모델 타입에 따라 다른 방식으로 결과 처리
                 if model_type == "Claude":
                     # Claude 스코러는 Pydantic 모델 객체를 반환함
                     result = response
-                    
+
                     # 결과가 없는 경우 처리
                     if not result.feedback_scoring:
                         is_success = False
@@ -140,9 +153,9 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
 
                     # 총점 계산
                     final_score = result.final_score
-                    
+
                     # 파일 경로 표시
-                    if hasattr(response, 'file_path') and response.file_path:
+                    if hasattr(response, "file_path") and response.file_path:
                         st.success(f"결과가 저장되었습니다: {response.file_path}")
 
                     # 카테고리별 점수 표시 준비
@@ -150,13 +163,13 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                 else:  # GPT 모델
                     # 현재 결과를 세션 상태에 저장
                     st.session_state.current_result = response
-                    
+
                     # 총점 가져오기
                     final_score = response.total_score
-                    
+
                     # 파일 경로 표시
                     st.success(f"결과가 저장되었습니다")
-                    
+
                     # GPT 결과 처리
                     result = response
 
@@ -194,7 +207,11 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                 st.subheader("상세 분석 결과")
 
                 # 모델 타입에 따라 다른 방식으로 상세 분석 결과 표시
-                if model_type == "Claude" and hasattr(result, 'feedback_scoring') and result.feedback_scoring:
+                if (
+                    model_type == "Claude"
+                    and hasattr(result, "feedback_scoring")
+                    and result.feedback_scoring
+                ):
                     # 카테고리 수 확인
                     st.info(f"총 {len(result.feedback_scoring)}개 카테고리 분석 결과")
 
@@ -208,9 +225,7 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                             category.category, category.category
                         )
 
-                        with st.expander(
-                            f"{category_name} ({category.total_score}/5)"
-                        ):
+                        with st.expander(f"{category_name} ({category.total_score}/5)"):
                             # Claude 모델은 Pydantic 모델을 사용하므로 항상 items 속성이 있음
 
                             # 항목별 점수를 표로 표시
@@ -253,19 +268,21 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                             }
 
                             for item in category.items:
-                                if not hasattr(item, 'item'):
+                                if not hasattr(item, "item"):
                                     st.warning("항목 이름 정보가 없습니다.")
                                     continue
 
                                 # 항목명 한글 번역
-                                item_name = item_translation.get(
-                                    item.item, item.item
-                                )
+                                item_name = item_translation.get(item.item, item.item)
                                 items.append(item_name)
                                 # 점수가 없으면 0으로 처리
-                                item_scores.append(item.score if hasattr(item, 'score') else 0)
+                                item_scores.append(
+                                    item.score if hasattr(item, "score") else 0
+                                )
                                 # 이유가 없으면 "-"로 표시
-                                reasons.append(item.reason if hasattr(item, 'reason') else "-")
+                                reasons.append(
+                                    item.reason if hasattr(item, "reason") else "-"
+                                )
 
                             if items:  # 항목이 있을 경우에만 표 생성
                                 item_df = pd.DataFrame(
@@ -282,60 +299,78 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                 elif model_type == "GPT":
                     # 카테고리 속성 정의
                     category_attrs = [
-                        "objective_focus", "positive_tone", "future_orientation", 
-                        "specificity", "clarity", "recipient_adaptation"
+                        "objective_focus",
+                        "positive_tone",
+                        "future_orientation",
+                        "specificity",
+                        "clarity",
+                        "recipient_adaptation",
                     ]
-                    
+
                     # 사용 가능한 카테고리 확인
-                    available_categories = [attr for attr in category_attrs if hasattr(result, attr) and getattr(result, attr) is not None]
+                    available_categories = [
+                        attr
+                        for attr in category_attrs
+                        if hasattr(result, attr) and getattr(result, attr) is not None
+                    ]
                     st.info(f"총 {len(available_categories)}개 카테고리 분석 결과")
-                    
+
                     for category_attr in available_categories:
                         # 각 카테고리 객체 가져오기 (예: result.objective_focus)
                         category_obj = getattr(result, category_attr)
-                        
+
                         # 카테고리 이름 한글로 번역
-                        category_name = category_attr.replace('_', ' ').title()
-                        translated_name = CATEGORY_TRANSLATION.get(category_name, category_name)
-                        
+                        category_name = category_attr.replace("_", " ").title()
+                        translated_name = CATEGORY_TRANSLATION.get(
+                            category_name, category_name
+                        )
+
                         # 카테고리 점수 가져오기
-                        category_score = category_obj.score if hasattr(category_obj, 'score') else 0
-                        
+                        category_score = (
+                            category_obj.score if hasattr(category_obj, "score") else 0
+                        )
+
                         with st.expander(f"{translated_name} ({category_score}/5)"):
                             # 카테고리 이유 표시
-                            if hasattr(category_obj, 'reason') and category_obj.reason:
+                            if hasattr(category_obj, "reason") and category_obj.reason:
                                 st.write(f"평가 이유: {category_obj.reason}")
-                            
+
                             # 카테고리의 세부 항목 가져오기
-                            if hasattr(category_obj, 'items') and category_obj.items:
+                            if hasattr(category_obj, "items") and category_obj.items:
                                 items = []
                                 item_scores = []
                                 reasons = []
-                                
+
                                 # 세부 항목 처리
                                 for item_key, item_data in category_obj.items.items():
                                     # 항목명 추출
-                                    item_name = item_key.replace('_', ' ').title()
-                                    
+                                    item_name = item_key.replace("_", " ").title()
+
                                     # 점수와 이유 추출
-                                    if hasattr(item_data, 'score'):
+                                    if hasattr(item_data, "score"):
                                         item_score = item_data.score
-                                    elif isinstance(item_data, dict) and 'score' in item_data:
-                                        item_score = item_data['score']
+                                    elif (
+                                        isinstance(item_data, dict)
+                                        and "score" in item_data
+                                    ):
+                                        item_score = item_data["score"]
                                     else:
                                         item_score = 0
-                                        
-                                    if hasattr(item_data, 'reason'):
+
+                                    if hasattr(item_data, "reason"):
                                         item_reason = item_data.reason
-                                    elif isinstance(item_data, dict) and 'reason' in item_data:
-                                        item_reason = item_data['reason']
+                                    elif (
+                                        isinstance(item_data, dict)
+                                        and "reason" in item_data
+                                    ):
+                                        item_reason = item_data["reason"]
                                     else:
-                                        item_reason = '-'
-                                    
+                                        item_reason = "-"
+
                                     items.append(item_name)
                                     item_scores.append(item_score)
                                     reasons.append(item_reason)
-                                
+
                                 if items:  # 항목이 있을 경우에만 표 생성
                                     item_df = pd.DataFrame(
                                         {
