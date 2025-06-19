@@ -22,7 +22,7 @@ def setup_claude_save_directory():
     """
     # 상대 경로를 사용하여 저장 경로 설정
     save_dir = os.path.abspath(
-        os.path.join(os.path.dirname(__file__), "../../data/feedback_scores")
+        os.path.join(os.path.dirname(__file__), "../data/feedback_scores/claude")
     )
     
     # 디렉토리가 없으면 생성
@@ -49,22 +49,13 @@ def save_claude_result(result: ClaudeFeedbackResult, save_dir: str, model_name: 
 
         # 저장할 데이터 구성
         data = {
-            "timestamp": timestamp,
             "final_score": result.final_score if hasattr(result, 'final_score') else 0
         }
         
-        # 피드백 텍스트가 있는 경우 추가
-        if hasattr(result, 'feedback_text'):
-            data["feedback"] = result.feedback_text
-        
-        # 모델 정보가 제공된 경우 추가
-        if model_name:
-            data["model"] = model_name
-            
         # 카테고리 점수 추가
-        if hasattr(result, 'feedback_scoring'):
+        if hasattr(result, 'categories'):
             data["categories"] = []
-            for category in result.feedback_scoring:
+            for category in result.categories:
                 cat_data = {
                     "category": category.category,
                     "total_score": category.total_score,
@@ -77,6 +68,10 @@ def save_claude_result(result: ClaudeFeedbackResult, save_dir: str, model_name: 
                         "reason": item.reason
                     })
                 data["categories"].append(cat_data)
+                
+        # 피드백 텍스트가 있는 경우 추가
+        if hasattr(result, 'original_feedback'):
+            data["original_feedback"] = result.original_feedback
 
         # 파일명 생성
         filename = f"feedback_score_{timestamp}.json"
@@ -118,9 +113,9 @@ def create_claude_error_response(
 
     # 오류 메시지를 포함한 결과 객체 생성
     result = ClaudeFeedbackResult(
-        feedback_scoring=[],
+        categories=[],
         final_score=0,
-        feedback_text=feedback_text,
+        original_feedback=feedback_text,
         success=False,
         error=f"피드백 분석 오류: {error_message}",
     )

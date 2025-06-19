@@ -9,18 +9,14 @@ Claude API를 사용한 피드백 스코어링 테스트
 
 import argparse
 import os
-from dotenv import load_dotenv
-
-# 환경 변수 로드
-load_dotenv()
 
 # 임포트
-from src.config.config import CLAUDE_MODEL
+from src.config.config import CLAUDE_MODEL, MAX_TOKENS
 from src.models.scoring_engine.claude.claude_scorer import ClaudeFeedbackScorer
 
 
 def test_claude_feedback_scoring(
-    feedback_text=None, model_name=CLAUDE_MODEL, max_tokens=3000, file_path=None
+    feedback_text=None, model_name=CLAUDE_MODEL, max_tokens=MAX_TOKENS, file_path=None
 ):
     """
     Claude API를 사용한 피드백 스코어링 테스트 함수
@@ -54,8 +50,8 @@ def test_claude_feedback_scoring(
 
     # 결과 출력
     # Pydantic 모델에서는 속성 접근 방식 사용
-    # 성공 여부는 feedback_scoring이 비어있지 않은지로 판단
-    if hasattr(result, 'feedback_scoring') and result.feedback_scoring:
+    # 성공 여부는 categories가 비어있지 않은지로 판단
+    if hasattr(result, 'categories') and result.categories:
         print("\n===== 피드백 평가 결과 =====")
         # 저장 디렉토리 경로 출력
         save_dir = os.path.abspath(
@@ -87,7 +83,7 @@ def test_claude_feedback_scoring(
         # 오류 메시지 출력 - feedback_text를 표시하여 사용자가 오류 상황을 이해하도록 도움
         error_msg = "API 응답 처리 중 오류 발생"
         print(f"\n오류 발생: {error_msg}")
-        print(f"\n피드백 텍스트: {result.feedback_text if hasattr(result, 'feedback_text') else ''}")
+        print(f"\n피드백 텍스트: {result.original_feedback if hasattr(result, 'original_feedback') else ''}")
         return result
 
 

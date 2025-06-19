@@ -51,9 +51,9 @@ Thumbs.db
 
 # 개인 노트와 관련한 파일
 src/notes/
-src/data/feedback_scores/
-src/data/feedback_scores/gpt/
-src/data/feedback_scores/claude/
+# src/data/feedback_scores/
+# src/data/feedback_scores/gpt/
+# src/data/feedback_scores/claude/
 
 #gpt v1와 관련된 파일
 src/tests/test_feedback_scoring.py
