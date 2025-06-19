@@ -100,6 +100,17 @@ class GPTFeedbackScorer:
             parsed_evaluation: FeedbackEvaluation = self._evaluate_feedback(feedback)
             
             if self.save_results and parsed_evaluation:
+                # 점수 재계산: LLM의 계산 오류를 바로잡아 저장 파일에 정확한 값을 기록
+                recalculated_final_score = 0
+                for category in parsed_evaluation.categories:
+                    # 카테고리 내 아이템 점수 합산
+                    category_recalculated_score = sum(item.score for item in category.items) if category.items else 0
+                    category.total_score = category_recalculated_score  # 카테고리 점수 업데이트
+                    recalculated_final_score += category_recalculated_score
+                
+                parsed_evaluation.final_score = recalculated_final_score # 최종 점수 업데이트
+
+                # 재계산된 평가 결과를 파일에 저장
                 raw_evaluation_dict = parsed_evaluation.model_dump()
                 raw_evaluation_dict['original_feedback'] = feedback  # 원본 피드백 추가
                 raw_data_filename = f"feedback_evaluation_raw_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{self.model_name.replace('.', '_')}.json"
@@ -179,9 +190,12 @@ class GPTFeedbackScorer:
                     for item in pydantic_category.items
                 } if pydantic_category.items else {}
 
+                # 각 카테고리의 점수를 하위 항목 점수의 합으로 재계산
+                category_recalculated_score = sum(item.score for item in pydantic_category.items) if pydantic_category.items else 0
+
                 criterion = CriterionScore(
-                    score=pydantic_category.total_score,
-                    reason="",
+                    score=category_recalculated_score,  # 재계산된 카테고리 총점 사용
+                    reason="", # 카테고리 레벨의 reason은 LLM 출력에 없으므로 빈 문자열 유지
                     items=sub_items_dict
                 )
 
