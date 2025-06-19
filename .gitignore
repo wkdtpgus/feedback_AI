@@ -50,12 +50,7 @@ Thumbs.db
 *.log
 
 # 개인 노트와 관련한 파일
-src/notes/
-src/data/feedback_scores/
-src/data/feedback_scores/gpt/
-src/data/feedback_scores/claude/
+src/data/feedback_scores/claude/*.json
+src/data/feedback_scores/gpt/*.json
 
-#gpt v1와 관련된 파일
-# src/tests/test_feedback_scoring.py
-# src/models/scoring_engine/gpt/gpt_scorer.py
-# src/prompts/scoring/gpt/gpt_prompts_eng_v5.py
+
