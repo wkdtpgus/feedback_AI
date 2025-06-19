@@ -1,5 +1,5 @@
 """
-GPT 모델을 사용한 피드백 스코어링 엔진
+GPT 모델을 사용한 피드백 스코어링 엔진 (V2 - 완전 동적 스키마 주입)
 이 모듈은 GPT 모델을 사용하여 피드백 품질을 평가하는 스코어링 엔진을 제공합니다.
 """
 import os
@@ -7,36 +7,27 @@ import json
 import re
 import math
 import traceback
+import logging
 from datetime import datetime
 from typing import Dict, Any, List, Optional, Iterator
 
 from langchain_core.output_parsers import JsonOutputParser
-from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate, SystemMessagePromptTemplate, HumanMessagePromptTemplate, PromptTemplate
 from langchain_openai import ChatOpenAI
 
-from src.models.scoring_engine.gpt.structure import FeedbackScoreResult, CriterionScore
+from src.models.scoring_engine.gpt.structure import FeedbackScoreResult, CriterionScore, SubCriterionDetail
 from src.config.config import GPT_MODEL, GPT_TEMPERATURE, MAX_TOKENS
-from src.prompts.scoring.gpt.gpt_prompts_eng_v5 import SYSTEM_INSTRUCTION, SCORING_PROMPT_TEMPLATE, CATEGORY_MAPPING
+from src.prompts.scoring.gpt.gpt_prompts_eng import SYSTEM_INSTRUCTION, SCORING_PROMPT_TEMPLATE
 from src.utils.gpt_storage_utils import setup_gpt_save_directory, save_gpt_result
-from src.utils.feedback_scoring_schema import SubcriterionScore, CategoryScore, FeedbackEvaluation
+from src.utils.feedback_scoring_schema import FeedbackEvaluation, FeedbackCategory, ItemScore # Pydantic 모델
+from langchain_core.output_parsers import PydanticOutputParser # Updated import
+from dataclasses import asdict
 
-# 카테고리 매핑에서 필요한 상수 추출
-CATEGORY_KEYS = list(CATEGORY_MAPPING["category_display_names"].keys())
-CATEGORY_DISPLAY_NAMES = CATEGORY_MAPPING["category_display_names"]
-
-# 영어 카테고리 이름과 키 매핑 정보
-ENGLISH_TO_KEY_MAPPING = {k: v for k, v in CATEGORY_MAPPING.items() if k not in ["category_display_names", "subcriteria"]}
-
-# 서브크라이테리아 정보 추출
-SUBCRITERIA_KEYS = {}
-SUBCRITERIA_DISPLAY_NAMES = {}
-
-for category_key, subcriteria_dict in CATEGORY_MAPPING["subcriteria"].items():
-    SUBCRITERIA_KEYS[category_key] = list(subcriteria_dict.keys())
-    for sub_key, sub_name in subcriteria_dict.items():
-        full_key = f"{category_key}.{sub_key}"
-        SUBCRITERIA_DISPLAY_NAMES[full_key] = sub_name
-
+# 로깅 설정
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
+logger = logging.getLogger("gpt_scorer")
 
 class GPTFeedbackScorer:
     """
@@ -48,394 +39,174 @@ class GPTFeedbackScorer:
     3. 강점 및 개선점 분석
     """
     
-    # GPT 모델별 최대 토큰 제한
-    MODEL_TOKEN_LIMITS = MAX_TOKENS
-
     def __init__(self, 
-                 model_name = None, 
-                 temperature = None,
-                 system_instruction = None,
-                 prompt_template = None,
-                 max_tokens = None,
-                 save_results = True):
+                 model_name: Optional[str] = None, 
+                 temperature: Optional[float] = None,
+                 system_instruction: Optional[str] = None,
+                 prompt_template: Optional[str] = None,
+                 max_tokens: Optional[int] = None,
+                 save_results: bool = True):
         """
         FeedbackScorer 초기화
         
         Args:
             model_name: 사용할 모델 이름(기본값: config에서 정의된 GPT_MODEL)
             temperature: 응답 다양성 조정 파라미터 (기본값: config.GPT_TEMPERATURE)
-            system_instruction: 시스템 인스트럭션 (기본값: None)
-            prompt_template: 프롬프트 템플릿 (기본값: None)
+            system_instruction: 시스템 인스트럭션 (기본값: v6 프롬프트 사용)
+            prompt_template: 프롬프트 템플릿 (기본값: v6 프롬프트 사용)
             max_tokens: 최대 토큰 수 (기본값: 모델별 기본 제한 사용)
             save_results: 결과를 파일로 저장할지 여부 (기본값: True)
         """
-        # 모델 설정
-        self.model_name = model_name if model_name is not None else GPT_MODEL
+        self.model_name = model_name or GPT_MODEL
         self.temperature = temperature if temperature is not None else GPT_TEMPERATURE
-        self.system_instruction = system_instruction if system_instruction is not None else SYSTEM_INSTRUCTION
-        self.prompt_template = prompt_template if prompt_template is not None else SCORING_PROMPT_TEMPLATE
+        self.system_instruction = system_instruction or SYSTEM_INSTRUCTION
+        self.prompt_template_str = prompt_template or SCORING_PROMPT_TEMPLATE
+        self.max_tokens = max_tokens if max_tokens is not None else MAX_TOKENS
         self.save_results = save_results
-        
-        # API 키는 LangChain이 자동으로 환경 변수에서 가져오므로 별도 설정 불필요
-        self.api_key = None
-            
-        # 모델에 맞는 최대 토큰 설정
-        self.max_tokens = max_tokens
-        if self.max_tokens is None:
-            self.max_tokens = MAX_TOKENS
-        else:
-            # 사용자 지정 토큰이 모델 제한을 초과하는 경우 조정
-            model_limit = MAX_TOKENS
-            if self.max_tokens > model_limit:
-                print(f"경고: 지정한 max_tokens({self.max_tokens})가 {self.model_name}의 제한({model_limit})을 초과하여 {model_limit}으로 조정됩니다.")
-                self.max_tokens = model_limit
-                
-        # LangChain LLM 초기화
-        self.llm = ChatOpenAI(
-            model=self.model_name,
-            temperature=self.temperature,
-            max_tokens=self.max_tokens,
-            api_key=self.api_key,
-            model_kwargs={"response_format": {"type": "json_object"}}
-        )
-                
-        # 결과 저장 디렉토리 설정
+
         if self.save_results:
             self.save_dir = setup_gpt_save_directory()
-    
-    def _map_category_name_to_key(self, category_name: str) -> str:
-        """
-        영어 카테고리 이름을 내부 키로 매핑
-        
-        Args:
-            category_name: 카테고리 이름 (영어 또는 한국어)
-            
-        Returns:
-            str: 매핑된 내부 키 (매핑 실패 시 None)
-        """
-        # 영어 카테고리 이름과 키 매핑 시도
-        for eng_name, key in ENGLISH_TO_KEY_MAPPING.items():
-            if eng_name.lower() == category_name.lower() or \
-               eng_name.lower() in category_name.lower() or \
-               category_name.lower() in eng_name.lower():
-                return key
-        
-        # 한국어 카테고리 이름과 키 매핑 시도
-        for key, display_name in CATEGORY_DISPLAY_NAMES.items():
-            if display_name.lower() == category_name.lower() or \
-               display_name.lower() in category_name.lower() or \
-               category_name.lower() in display_name.lower():
-                return key
-        
-        return None
-    
 
-    def score_feedback(self, feedback: str) -> FeedbackScoreResult:
+        # PydanticOutputParser 초기화 (FeedbackEvaluation 모델 사용)
+        self.parser = PydanticOutputParser(pydantic_object=FeedbackEvaluation)
+
+        self.llm = ChatOpenAI(
+            model_name=self.model_name, 
+            temperature=self.temperature,
+            max_tokens=self.max_tokens,
+            model_kwargs={'response_format': {"type": "json_object"}} # Ensure JSON output
+        )
+        
+        self.prompt = ChatPromptTemplate(
+            messages=[
+                SystemMessagePromptTemplate.from_template(self.system_instruction),
+                HumanMessagePromptTemplate.from_template(self.prompt_template_str)
+            ],
+            input_variables=["feedback"],
+            partial_variables={"format_instructions": self.parser.get_format_instructions()}
+        )
+        self.chain = self.prompt | self.llm | self.parser
+
+    def score_feedback(self, feedback: str) -> Optional[FeedbackScoreResult]:
         """
         피드백 텍스트를 평가하고 점수와 분석 결과 반환
-        
         Args:
             feedback: 평가할 피드백 텍스트
-            
+        
         Returns:
-            FeedbackScoreResult: 평가 결과 객체
+            FeedbackScoreResult 객체 또는 오류 발생 시 None
         """
         try:
-            # 피드백 평가 수행
-            result_json = self._evaluate_feedback(feedback)
+            parsed_evaluation: FeedbackEvaluation = self._evaluate_feedback(feedback)
             
-            # 결과 객체 생성
-            result = self._create_score_result(result_json, feedback)
-            
-            # 결과 저장 (설정된 경우)
-            if self.save_results:
-                save_gpt_result(self.save_dir, result, feedback, self.model_name)
-                
-            return result
-            
+            if self.save_results and parsed_evaluation:
+                raw_evaluation_dict = parsed_evaluation.model_dump()
+                raw_evaluation_dict['original_feedback'] = feedback  # 원본 피드백 추가
+                raw_data_filename = f"feedback_evaluation_raw_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{self.model_name.replace('.', '_')}.json"
+                raw_data_filepath = os.path.join(self.save_dir, raw_data_filename)
+                try:
+                    with open(raw_data_filepath, "w", encoding="utf-8") as f:
+                        json.dump(raw_evaluation_dict, f, ensure_ascii=False, indent=2)
+                    logger.info(f"Raw evaluation data saved to: {raw_data_filepath}")
+                except Exception as save_err:
+                    logger.error(f"Error saving raw evaluation data: {save_err}")
+
+            return self._create_score_result(parsed_evaluation, feedback)
+        
         except Exception as e:
-            print(f"피드백 평가 중 오류 발생: {e}")
-            print(traceback.format_exc())
+            logger.error(f"피드백 스코어링 중 오류 발생: {e}")
+            logger.error(traceback.format_exc())
+            if self.save_results:
+                error_info = {
+                    "feedback": feedback,
+                    "error": str(e),
+                    "traceback": traceback.format_exc(),
+                    "timestamp": datetime.now().isoformat()
+                }
+                save_gpt_result(error_info, self.save_dir, "feedback_evaluation_error")
             return self._create_error_result(feedback, str(e))
-    
 
-    def _evaluate_feedback(self, feedback: str) -> Dict[str, Any]:
+    def _evaluate_feedback(self, feedback: str) -> FeedbackEvaluation:
         """
-        LangChain과 OpenAI를 사용하여 피드백 평가 수행
-        
-        Args:
-            feedback: 평가할 피드백 텍스트
-
-        Returns:
-            Dict[str, Any]: 평가 결과 JSON
+        LangChain과 OpenAI를 사용하여 피드백 평가 수행 (Pydantic 모델 FeedbackEvaluation 사용)
         """
         try:
-            # JSON 출력 파서 설정 - 공유 모델 클래스 사용
-            parser = JsonOutputParser(pydantic_object=FeedbackEvaluation)
-            
-            # 프롬프트 템플릿 설정
-            prompt = ChatPromptTemplate.from_messages([
-                ("system", self.system_instruction),
-                ("user", self.prompt_template.replace('{feedback}', feedback)),
-                ("system", "\n\n{format_instructions}")
-            ])
-            
-            # 파서 포맷 지침 추가
-            prompt_with_parser = prompt.partial(format_instructions=parser.get_format_instructions())
-            
-            # 프롬프트 렌더링
-            messages = prompt_with_parser.invoke({})
-            
-            # self.llm을 사용하여 응답 생성
-            response = self.llm.invoke(messages)
-            
-            # 디버깅을 위해 원본 응답 출력
-            print(f"\n\nGPT 원본 응답: {response.content[:500]}...\n\n")
-            
-            # 파서를 통해 결과 구조화
-            result_json = parser.invoke(response.content)
-            print(f"LangChain 응답: {str(result_json)[:200]}...")  # 디버깅용 출력 (응답 앞부분만)
-            
-            # 이전 버전 호환성: category_scores가 있는 경우 categories로 변환
-            if hasattr(result_json, 'category_scores') and not hasattr(result_json, 'categories'):
-                result_json.categories = result_json.category_scores
-            
-            # 딕셔너리로 변환하여 반환
-            return result_json.dict() if hasattr(result_json, 'dict') else result_json
-            
-        except Exception as ex:
-            print(f"피드백 평가 중 오류 발생: {ex}")
-            print(traceback.format_exc())
-            # 빈 결과 반환 (기본 구조만 포함)
-            return {
-                "total_score": 0,
-                "categories": {}
-            }
-    
+            # self.chain.invoke는 PydanticOutputParser에 의해 FeedbackEvaluation 객체를 반환합니다.
+            response_pydantic: FeedbackEvaluation = self.chain.invoke({"feedback": feedback})
+            return response_pydantic
+        except Exception as e:
+            logger.error(f"LLM 평가 중 오류: {e}")
+            logger.error(traceback.format_exc()) # 상세 오류 로깅 추가
+            raise # 예외를 다시 발생시켜 score_feedback에서 처리
 
-    
     def _create_error_result(self, original_feedback: str, error_message: str) -> FeedbackScoreResult:
-        """
-        오류 발생 시 기본 결과 객체 생성
-        
-        Args:
-            original_feedback: 원본 피드백 텍스트
-            error_message: 오류 메시지
-            
-        Returns:
-            FeedbackScoreResult: 오류 정보가 포함된 결과 객체
-        """
-        # 빈 기준 점수 생성
-        empty_score = CriterionScore(score=0, reason=f"오류: {error_message}", items={})
-        
-        # 결과 객체 생성
+        """오류 발생 시 기본 FeedbackScoreResult 객체를 생성합니다."""
+        default_criterion = CriterionScore(score=0, reason=f"Error: {error_message}", items={})
+        # structure.py에 interpretation 필드가 추가되었으므로 여기도 반영
         return FeedbackScoreResult(
-            objective_focus=empty_score,
-            positive_tone=empty_score,
-            future_orientation=empty_score,
-            specificity=empty_score,
-            clarity=empty_score,
-            recipient_adaptation=empty_score,
+            objective_focus=default_criterion,
+            positive_tone=default_criterion,
+            future_orientation=default_criterion,
+            specificity=default_criterion,
+            clarity=default_criterion,
+            recipient_adaptation=default_criterion,
             total_score=0,
-            interpretation="N/A",
-            original_feedback=original_feedback
+            original_feedback=original_feedback,
+            interpretation=f"An error occurred during scoring: {error_message}"
         )
-    
-    def _create_score_result(self, result_json: Dict[str, Any], original_feedback: str) -> FeedbackScoreResult:
+
+    def _create_score_result(self, parsed_eval: FeedbackEvaluation, original_feedback: str) -> FeedbackScoreResult:
         """
-        API 응답 JSON에서 FeedbackScoreResult 객체 생성
-        
-        Args:
-            result_json: API 응답 JSON
-            original_feedback: 원본 피드백 텍스트
-            
-        Returns:
-            FeedbackScoreResult: 평가 결과 객체
+        파싱된 FeedbackEvaluation Pydantic 객체에서 FeedbackScoreResult 데이터클래스 객체를 생성합니다.
+        총점은 LLM의 값을 신뢰하지 않고, 카테고리별 점수를 합산하여 재계산합니다.
         """
         try:
-            # 카테고리 정보 추출
-            categories = result_json.get("categories", {})
-            
-            # 기본 카테고리 점수 초기화
-            category_scores = {
-                "objective_focus": CriterionScore(score=0, reason="", items={}),
-                "positive_tone": CriterionScore(score=0, reason="", items={}),
-                "future_orientation": CriterionScore(score=0, reason="", items={}),
-                "specificity": CriterionScore(score=0, reason="", items={}),
-                "clarity": CriterionScore(score=0, reason="", items={}),
-                "recipient_adaptation": CriterionScore(score=0, reason="", items={})
+            # Pydantic 모델의 카테고리 이름을 내부 필드 이름으로 변환하는 간단한 매핑
+            category_name_to_field = {
+                "Goal and Outcome Focus": "objective_focus",
+                "Tone and Manner": "positive_tone",
+                "Specificity and Concreteness": "specificity",
+                "Clarity and Structure": "clarity",
+                "Recipient Adaptation": "recipient_adaptation",
+                "Future Orientation and Actionability": "future_orientation",
             }
-            
-            # 총점 가져오기 (없으면 0)
-            total_score = result_json.get("total_score", 0)
-            
-            # 카테고리 매핑 (API 응답의 카테고리 이름을 내부 키로 변환)
-            category_name_to_key = {
-                "Objective Focus": "objective_focus",
-                "Positive Tone": "positive_tone",
-                "Tone and Attitude": "positive_tone",  # 추가: 'Tone and Attitude'도 'positive_tone'으로 매핑
-                "Future Orientation": "future_orientation",
-                "Specificity": "specificity",
-                "Clarity": "clarity",
-                "Recipient Adaptation": "recipient_adaptation"
-            }
-            
-            # categories가 딕셔너리인 경우 (LangChain JsonOutputParser 형식)
-            if isinstance(categories, dict):
-                for category_name, category_data in categories.items():
-                    # 카테고리 이름을 내부 키로 변환
-                    category_key = category_name_to_key.get(category_name)
-                    if not category_key:
-                        # 직접 매핑이 안 되면 유사한 이름 찾기
-                        for key, name in category_name_to_key.items():
-                            if key.lower() in category_name.lower() or category_name.lower() in key.lower():
-                                category_key = name
-                                break
-                    
-                    # 카테고리 키가 유효한지 확인
-                    if not category_key or category_key not in category_scores:
-                        print(f"알 수 없는 카테고리: {category_name}")
-                        continue
-                    
-                    # 점수와 설명 추출
-                    score = category_data.get("score", 0)
-                    explanation = category_data.get("reason", "") or category_data.get("explanation", "")
-                    
-                    # 점수 범위 제한 (0-5)
-                    score = max(0, min(5, score))
-                    
-                    # subcriteria 처리 - 세부 항목 점수 추출
-                    subcriteria_scores_for_category = {}
-                    subcriteria = category_data.get("items", {}) or category_data.get("subcriteria", {})
-                    
-                    # subcriteria가 딕셔너리인 경우
-                    if isinstance(subcriteria, dict):
-                        sub_explanations = []
-                        for sub_key, sub_data in subcriteria.items():
-                            sub_score = sub_data.get("score", 0)
-                            sub_explanation = sub_data.get("reason", "") or sub_data.get("explanation", "")
-                            
-                            # 점수 범위 제한 (0-1)
-                            sub_score = max(0, min(1, sub_score))
-                            
-                            # 서브크라이테리아 점수 저장
-                            subcriteria_scores_for_category[sub_key] = SubcriterionScore(
-                                score=sub_score,
-                                reason=sub_explanation
-                            )
-                            
-                            if sub_explanation:
-                                sub_explanations.append(sub_explanation)
-                        
-                        # 서브크라이테리아 설명을 모아서 카테고리 설명으로 사용
-                        if sub_explanations and not explanation:
-                            explanation = " ".join(sub_explanations)
-                    
-                    # 카테고리 점수 저장
-                    category_scores[category_key] = CategoryScore(
-                        score=score,
-                        reason=explanation,
-                        items=subcriteria_scores_for_category
-                    )
-                    
-            # categories가 리스트인 경우 (이전 형식 호환성)
-            elif isinstance(categories, list):
-                for category_data in categories:
-                    # 카테고리 이름과 점수 추출
-                    category_name = category_data.get("name", "")
-                    score = category_data.get("score", 0)
-                    
-                    # 점수 범위 제한 (0-5)
-                    score = max(0, min(5, score))
-                    
-                    # 카테고리 키 찾기
-                    category_key = self._map_category_name_to_key(category_name)
-                    
-                    if not category_key:
-                        # 이전 방식으로 시도 (직접 비교)
-                        for key, name in CATEGORY_DISPLAY_NAMES.items():
-                            if name.lower() == category_name.lower() or name.lower() in category_name.lower() or category_name.lower() in name.lower():
-                                category_key = key
-                                break
-                    
-                    if not category_key or category_key not in category_scores:
-                        continue
-                    
-                    # 카테고리 설명 추출
-                    explanation = category_data.get("reason", "")
-                    if not isinstance(explanation, str):
-                        explanation = ""
-                    
-                    # 세부 항목 점수 추출
-                    subcriteria_scores_for_category = {}
-                    if "items" in category_data:
-                        subcriteria = category_data.get("items", [])
-                        
-                        if subcriteria:
-                            # subcriteria가 리스트인지 확인
-                            sub_explanations = []
-                            if isinstance(subcriteria, list):
-                                for sub_data in subcriteria:
-                                    sub_name = sub_data.get("name", "")
-                                    sub_explanation = sub_data.get("reason", "")
-                                    sub_score = sub_data.get("score", 0)
-                                    
-                                    # 점수 범위 제한 (0-1)
-                                    sub_score = max(0, min(1, sub_score))
-                                    
-                                    # 서브크라이테리아 키 찾기
-                                    sub_key = None
-                                    if category_key in SUBCRITERIA_KEYS:
-                                        for sk in SUBCRITERIA_KEYS[category_key]:
-                                            full_key = f"{category_key}.{sk}"
-                                            if full_key in SUBCRITERIA_DISPLAY_NAMES:
-                                                name = SUBCRITERIA_DISPLAY_NAMES[full_key]
-                                                if name.lower() == sub_name.lower() or name.lower() in sub_name.lower() or sub_name.lower() in name.lower():
-                                                    sub_key = sk
-                                                    break
-                                    
-                                    if not sub_key:
-                                        continue
-                                    
-                                    # 서브크라이테리아 점수 저장
-                                    subcriteria_scores_for_category[sub_key] = SubcriterionScore(
-                                        score=sub_score,
-                                        reason=sub_explanation
-                                    )
-                                    
-                                    if sub_explanation:
-                                        sub_explanations.append(sub_explanation)
-                            
-                            if sub_explanations:
-                                explanation = " ".join(sub_explanations)
-                    
-                    # 카테고리 점수 저장
-                    category_scores[category_key] = CategoryScore(
-                        score=score,
-                        reason=explanation,
-                        items=subcriteria_scores_for_category
-                    )
-                    
-                # 총점 계산 (카테고리 점수의 합)
-                if total_score == 0:
-                    total_score = sum(cat.score for cat in category_scores.values() if cat.score is not None)
-            
-            # 총점 범위 제한 (0-30)
-            total_score = max(0, min(30, total_score))
-            
-            # 결과 객체 생성
+
+            criterion_scores: Dict[str, CriterionScore] = {}
+
+            for pydantic_category in parsed_eval.categories:
+                sub_items_dict = {
+                    item.item: SubCriterionDetail(score=item.score, reason=item.reason)
+                    for item in pydantic_category.items
+                } if pydantic_category.items else {}
+
+                criterion = CriterionScore(
+                    score=pydantic_category.total_score,
+                    reason="",
+                    items=sub_items_dict
+                )
+
+                field_name = category_name_to_field.get(pydantic_category.category)
+                if field_name:
+                    criterion_scores[field_name] = criterion
+                else:
+                    logger.warning(f"Unrecognized category name '{pydantic_category.category}' from LLM.")
+
+            # 총점 재계산
+            recalculated_total_score = sum(cs.score for cs in criterion_scores.values())
+
+            # 누락된 카테고리에 대비해 .get()으로 안전하게 값을 가져와 결과 객체 생성
             return FeedbackScoreResult(
-                objective_focus=category_scores["objective_focus"],
-                positive_tone=category_scores["positive_tone"],
-                future_orientation=category_scores["future_orientation"],
-                specificity=category_scores["specificity"],
-                clarity=category_scores["clarity"],
-                recipient_adaptation=category_scores["recipient_adaptation"],
-                total_score=total_score,
+                objective_focus=criterion_scores.get("objective_focus", CriterionScore(score=0, reason="Missing", items={})),
+                positive_tone=criterion_scores.get("positive_tone", CriterionScore(score=0, reason="Missing", items={})),
+                future_orientation=criterion_scores.get("future_orientation", CriterionScore(score=0, reason="Missing", items={})),
+                specificity=criterion_scores.get("specificity", CriterionScore(score=0, reason="Missing", items={})),
+                clarity=criterion_scores.get("clarity", CriterionScore(score=0, reason="Missing", items={})),
+                recipient_adaptation=criterion_scores.get("recipient_adaptation", CriterionScore(score=0, reason="Missing", items={})),
+                total_score=recalculated_total_score,
                 original_feedback=original_feedback
             )
-            
+
         except Exception as ex:
-            print(f"결과 객체 생성 중 오류 발생: {ex}")
-            print(traceback.format_exc())
+            logger.error(f"결과 객체 생성 중 오류 발생 (_create_score_result): {ex}")
+            logger.error(traceback.format_exc())
             return self._create_error_result(original_feedback, str(ex))

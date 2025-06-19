@@ -56,6 +56,6 @@ src/data/feedback_scores/gpt/
 src/data/feedback_scores/claude/
 
 #gpt v1와 관련된 파일
-src/tests/test_feedback_scoring.py
-src/models/scoring_engine/gpt/gpt_scorer.py
-src/prompts/scoring/gpt/gpt_prompts_eng_v5.py
+# src/tests/test_feedback_scoring.py
+# src/models/scoring_engine/gpt/gpt_scorer.py
+# src/prompts/scoring/gpt/gpt_prompts_eng_v5.py
