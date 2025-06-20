@@ -97,41 +97,26 @@ class GPTFeedbackScorer:
             GPTFeedbackResult 객체 또는 오류 발생 시 None
         """
         try:
-            # 1. LangChain을 사용하여 피드백 평가
-            parsed_evaluation = self._evaluate_feedback(feedback)
+            # 1. LangChain을 사용하여 피드백 평가 (LLM 호출)
+            parsed_evaluation: FeedbackEvaluation = self.chain.invoke({"feedback": feedback})
             
             # 2. 최종 결과 객체 생성
             result = self._create_score_result(parsed_evaluation, feedback)
 
-            # 3. 결과 저장 (설정된 경우)
+            # 3. 결과 저장
             if self.save_results:
                 save_gpt_result(result, self.save_dir)
-
+            
             return result
-        
         except Exception as e:
             logger.error(f"피드백 스코어링 중 오류 발생: {e}")
-            logger.error(traceback.format_exc())
+            logger.error(traceback.format_exc()) # 상세 오류 로깅
             
-            # 4. 에러 결과 생성 및 저장
+            # 오류 결과 생성 및 저장
             error_result = self._create_error_result(feedback, str(e))
             if self.save_results:
                 save_gpt_result(error_result, self.save_dir)
-
             return error_result
-
-    def _evaluate_feedback(self, feedback: str) -> FeedbackEvaluation:
-        """
-        LangChain과 OpenAI를 사용하여 피드백 평가 수행 (Pydantic 모델 FeedbackEvaluation 사용)
-        """
-        try:
-            # self.chain.invoke는 PydanticOutputParser에 의해 FeedbackEvaluation 객체를 반환합니다.
-            response_pydantic: FeedbackEvaluation = self.chain.invoke({"feedback": feedback})
-            return response_pydantic
-        except Exception as e:
-            logger.error(f"LLM 평가 중 오류: {e}")
-            logger.error(traceback.format_exc()) # 상세 오류 로깅 추가
-            raise # 예외를 다시 발생시켜 score_feedback에서 처리
 
     def _create_error_result(self, original_feedback: str, error_message: str) -> GPTFeedbackResult:
         """오류 발생 시 기본 FeedbackScoreResult 객체를 생성합니다."""
