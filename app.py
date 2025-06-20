@@ -332,8 +332,9 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                             category_name, category_name
                         )
 
-                        # 카테고리 점수 가져오기
+                        # 카테고리 점수 가져오기 (통합 구조에서는 total_score 사용)
                         category_score = (
+                            category_obj.total_score if hasattr(category_obj, "total_score") else
                             category_obj.score if hasattr(category_obj, "score") else 0
                         )
 
@@ -349,48 +350,72 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                                 reasons = []
 
                                 # 세부 항목 처리
-                                for item_key, item_data in category_obj.items.items():
-                                    # 항목명 추출 및 번역 (ITEM_TRANSLATION 사전 사용)
-                                    # GPT 결과에서는 이미 항목명이 "Concrete Examples"와 같은 형식으로 제공됨
-                                    if (
-                                        isinstance(item_data, dict)
-                                        and "item" in item_data
-                                    ):
-                                        # 결과에 item 필드가 있는 경우 해당 값 사용
-                                        item_name = item_data["item"]
-                                    else:
-                                        # 기존 방식으로 item_key를 변환
-                                        item_name = item_key.replace("_", " ").title()
+                                # 통합 구조에서는 items가 리스트일 수 있음
+                                if isinstance(category_obj.items, list):
+                                    # 리스트 형태의 items 처리 (통합 구조)
+                                    for item in category_obj.items:
+                                        # 항목명 추출
+                                        if hasattr(item, 'item'):
+                                            item_name = item.item
+                                        else:
+                                            continue
+                                            
+                                        # 번역 사전에서 항목명 찾기
+                                        translated_item_name = ITEM_TRANSLATION.get(
+                                            item_name, item_name
+                                        )
+                                        
+                                        # 점수와 이유 추출
+                                        item_score = item.score if hasattr(item, 'score') else 0
+                                        item_reason = item.reason if hasattr(item, 'reason') else '-'
+                                        
+                                        items.append(translated_item_name)
+                                        item_scores.append(item_score)
+                                        reasons.append(item_reason)
+                                else:
+                                    # 기존 딕셔너리 형태의 items 처리
+                                    for item_key, item_data in category_obj.items.items():
+                                        # 항목명 추출 및 번역 (ITEM_TRANSLATION 사전 사용)
+                                        # GPT 결과에서는 이미 항목명이 "Concrete Examples"와 같은 형식으로 제공됨
+                                        if (
+                                            isinstance(item_data, dict)
+                                            and "item" in item_data
+                                        ):
+                                            # 결과에 item 필드가 있는 경우 해당 값 사용
+                                            item_name = item_data["item"]
+                                        else:
+                                            # 기존 방식으로 item_key를 변환
+                                            item_name = item_key.replace("_", " ").title()
 
-                                    # 번역 사전에서 항목명 찾기
-                                    translated_item_name = ITEM_TRANSLATION.get(
-                                        item_name, item_name
-                                    )
+                                        # 번역 사전에서 항목명 찾기
+                                        translated_item_name = ITEM_TRANSLATION.get(
+                                            item_name, item_name
+                                        )
 
-                                    # 점수와 이유 추출
-                                    if hasattr(item_data, "score"):
-                                        item_score = item_data.score
-                                    elif (
-                                        isinstance(item_data, dict)
-                                        and "score" in item_data
-                                    ):
-                                        item_score = item_data["score"]
-                                    else:
-                                        item_score = 0
+                                        # 점수와 이유 추출
+                                        if hasattr(item_data, "score"):
+                                            item_score = item_data.score
+                                        elif (
+                                            isinstance(item_data, dict)
+                                            and "score" in item_data
+                                        ):
+                                            item_score = item_data["score"]
+                                        else:
+                                            item_score = 0
 
-                                    if hasattr(item_data, "reason"):
-                                        item_reason = item_data.reason
-                                    elif (
-                                        isinstance(item_data, dict)
-                                        and "reason" in item_data
-                                    ):
-                                        item_reason = item_data["reason"]
-                                    else:
-                                        item_reason = "-"
-
-                                    items.append(translated_item_name)
-                                    item_scores.append(item_score)
-                                    reasons.append(item_reason)
+                                        if hasattr(item_data, "reason"):
+                                            item_reason = item_data.reason
+                                        elif (
+                                            isinstance(item_data, dict)
+                                            and "reason" in item_data
+                                        ):
+                                            item_reason = item_data["reason"]
+                                        else:
+                                            item_reason = "-"
+                                            
+                                        items.append(translated_item_name)
+                                        item_scores.append(item_score)
+                                        reasons.append(item_reason)
 
                                 if items:  # 항목이 있을 경우에만 표 생성
                                     item_df = pd.DataFrame(
