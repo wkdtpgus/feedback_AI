@@ -1,26 +1,30 @@
 """
-피드백 스코어링 시스템 V2 테스트
-이 모듈은 피드백 스코어링 시스템 V2의 기능을 테스트합니다.
+피드백 스코어링 시스템 테스트
+이 모듈은 피드백 스코어링 시스템의 기능을 테스트합니다.
 
 실행 방법:
-    프로젝트 루트 디렉토리에서: python -m tests.test_feedback_scoring_v2
+    프로젝트 루트 디렉토리에서: python -m tests.test_gpt_feedback_scoring
 """
-from dotenv import load_dotenv
 
-# 환경 변수 로드
-load_dotenv()
+import logging
+
+# 로깅 설정
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
+logger = logging.getLogger("test_gpt_feedback_scoring")
 
 # V2 스코어링 엔진 임포트
-from src.models.scoring_engine.gpt.gpt_scorer_v2 import GPTFeedbackScorerV2
+from src.models.scoring_engine.gpt.gpt_scorer import GPTFeedbackScorer
 
-def test_feedback_scoring_v2(example_index=None):
+def test_feedback_scoring(example_index=None):
     """피드백 스코어링 기능 테스트
     
     Args:
         example_index (int, optional): 테스트할 특정 예시의 인덱스. None이면 모든 예시 테스트.
     """
     # 스코어링 엔진 초기화
-    scorer = GPTFeedbackScorerV2()
+    scorer = GPTFeedbackScorer()
     
     # 테스트할 피드백 예시
     feedback_examples = [
@@ -60,24 +64,23 @@ def test_feedback_scoring_v2(example_index=None):
     
     # 각 피드백 예시에 대해 평가 수행
     for i, feedback in examples_to_test:
-        print(f"\n[디버깅] 예시 {i} 평가 시작...", flush=True)
+        logger.info(f"\n[디버깅] 예시 {i} 평가 시작...")
         
         try:
             # 피드백 평가 수행
             result = scorer.score_feedback(feedback)
             
             # 결과 출력
-            print(f"  [결과] 총점: {result.total_score}", flush=True)
-            print(f"  [결과] 해석: {result.interpretation}", flush=True)
+            logger.info(f"  [결과] 총점: {result.total_score}")
             # 상세 점수 출력 (JSON 형식)
             # print(f"  [결과] 상세 점수: {json.dumps(result.scores, indent=2, ensure_ascii=False)}", flush=True)
                 
         except Exception as e:
-            print(f"오류 발생: {e}", flush=True)
+            logger.error(f"오류 발생: {e}")
 
 # 테스트 실행
 if __name__ == "__main__":
     # 특정 예시(예: 0번 인덱스)만 테스트하려면 아래와 같이 호출
-    # test_feedback_scoring_v2(example_index=0)
+    # test_feedback_scoring(example_index=0)
     # 모든 예시를 테스트하려면 아래 주석을 해제하세요.
-    test_feedback_scoring_v2()
+    test_feedback_scoring()

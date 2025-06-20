@@ -48,6 +48,33 @@ feat: MBTI 기반 피드백 변환 기능 추가
 - 최대 줄 길이: 88자
 - 불필요한 import 제거
 
+## 📁 버전관리 및 디렉토리 구조 가이드
+
+### 🔹 프롬프트 버전 관리
+
+- 기본 경로: `src/prompts/gpt/`
+- 현재 사용 중인 프롬프트만 이 경로에 위치
+- 이전 버전은 `src/prompts/gpt/old/` 폴더로 이동
+- 사용 중인 프롬프트에는 버전명을 붙이지 않음
+- 예시:
+  - 사용 중: `gpt_feedback_prompt.json`
+  - 이전 버전: `old/gpt_feedback_prompt_v1.json`, `old/gpt_feedback_prompt_testA.json`
+
+### 🔹 모델 코드 버전 관리
+
+- 기본 경로: `src/models/scoring_engine/`
+- 현재 사용 중인 스코어러는 `gpt_scorer.py`, `claude_scorer.py` 등 명확한 이름 사용
+- 더 이상 사용하지 않는 모델 스코어러는 `old/` 폴더에 이동하고 버전명을 붙임
+- 예시:
+  - 사용 중: `gpt_scorer.py`
+  - 이전 버전: `old/gpt_scorer_v1.py`
+
+### 🔹 기타 원칙
+
+- **모르는 사람도 쉽게 이해할 수 있도록** 디렉토리 명, 파일명에 의미를 담습니다
+- **중복된 파일**은 만들지 않고, 필요 시 명확한 버전명을 붙여 추적 가능하도록 관리합니다
+
+
 ---
 
 이 문서는 `CONTRIBUTING.md`로 프로젝트 루트에 위치해야 하며, GitHub에 자동 인식됩니다.

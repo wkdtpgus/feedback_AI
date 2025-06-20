@@ -24,4 +24,3 @@ class FeedbackEvaluation(BaseModel):
     """
     final_score: int = Field(description="총점 (0-30)", alias="final_score")
     categories: List[FeedbackCategory] = Field(description="카테고리별 점수 및 설명 목록")
-    interpretation: str = Field(description="종합 평가 의견")

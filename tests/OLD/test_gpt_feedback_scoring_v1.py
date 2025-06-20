@@ -3,7 +3,7 @@
 이 모듈은 피드백 스코어링 시스템의 기능을 테스트합니다.
 
 실행 방법:
-    프로젝트 루트 디렉토리에서: python -m tests.test_feedback_scoring
+    프로젝트 루트 디렉토리에서: python -m tests.test_feedback_scoring_v1
 """
 import json
 from dotenv import load_dotenv
@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # 스코어링 엔진 임포트 - 직접 임포트 방식으로 변경
-from src.models.scoring_engine.gpt.gpt_scorer import GPTFeedbackScorer
+from src.models.scoring_engine.gpt.OLD.gpt_scorer_v1 import GPTFeedbackScorer
 
 def test_feedback_scoring(example_index=None):
     """피드백 스코어링 기능 테스트
