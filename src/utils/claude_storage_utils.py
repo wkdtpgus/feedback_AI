@@ -5,7 +5,7 @@ from typing import Dict, Optional
 from datetime import datetime
 
 # 내부 모듈 가져오기
-from src.models.scoring_engine.claude.structure import ClaudeFeedbackResult
+from src.utils.structure import ClaudeFeedbackResult
 
 # 로깅 설정
 logging.basicConfig(

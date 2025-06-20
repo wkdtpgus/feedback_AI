@@ -16,6 +16,7 @@ from langchain_core.prompts import ChatPromptTemplate, SystemMessagePromptTempla
 from langchain_openai import ChatOpenAI
 
 from src.models.scoring_engine.gpt.structure import FeedbackScoreResult, CriterionScore, SubCriterionDetail
+from src.utils.structure import GPTFeedbackResult, convert_gpt_to_unified
 from src.config.config import GPT_MODEL, GPT_TEMPERATURE, MAX_TOKENS
 from src.prompts.scoring.gpt.gpt_prompts_eng import SYSTEM_INSTRUCTION, SCORING_PROMPT_TEMPLATE
 from src.utils.gpt_storage_utils import setup_gpt_save_directory, save_gpt_result
@@ -87,7 +88,7 @@ class GPTFeedbackScorer:
         )
         self.chain = self.prompt | self.llm | self.parser
 
-    def score_feedback(self, feedback: str) -> Optional[FeedbackScoreResult]:
+    def score_feedback(self, feedback: str) -> Optional[GPTFeedbackResult]:
         """
         피드백 텍스트를 평가하고 점수와 분석 결과 반환
         Args:
@@ -122,7 +123,9 @@ class GPTFeedbackScorer:
                 except Exception as save_err:
                     logger.error(f"Error saving raw evaluation data: {save_err}")
 
-            return self._create_score_result(parsed_evaluation, feedback)
+            result = self._create_score_result(parsed_evaluation, feedback)
+            # 기존 FeedbackScoreResult를 통합 구조의 GPTFeedbackResult로 변환
+            return convert_gpt_to_unified(result)
         
         except Exception as e:
             logger.error(f"피드백 스코어링 중 오류 발생: {e}")
@@ -135,7 +138,9 @@ class GPTFeedbackScorer:
                     "timestamp": datetime.now().isoformat()
                 }
                 save_gpt_result(error_info, self.save_dir, "feedback_evaluation_error")
-            return self._create_error_result(feedback, str(e))
+            error_result = self._create_error_result(feedback, str(e))
+            # 에러 결과도 통합 구조로 변환
+            return convert_gpt_to_unified(error_result)
 
     def _evaluate_feedback(self, feedback: str) -> FeedbackEvaluation:
         """

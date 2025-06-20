@@ -9,7 +9,7 @@ from src.utils.claude_storage_utils import (
     save_claude_result,
     create_claude_error_response
 )
-from src.models.scoring_engine.claude.structure import ClaudeFeedbackResult
+from src.utils.structure import ClaudeFeedbackResult
 from src.prompts.scoring.claude.claude_prompts import SYSTEM_INSTRUCTION
 
 # 로깅 설정

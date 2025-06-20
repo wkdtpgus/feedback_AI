@@ -34,15 +34,15 @@ def setup_gpt_save_directory():
     
     return save_dir
 
-def save_gpt_result(save_dir, result, feedback_text, model_name):
+def save_gpt_result(result, save_dir, model_name=None, feedback_text=None):
     """
     GPT 평가 결과를 JSON 파일로 저장합니다.
 
     Args:
+        result: 평가 결과 객체 또는 에러 정보 딕셔너리
         save_dir (str): 저장 디렉토리 경로
-        result (FeedbackScoreResult): 평가 결과 객체
-        feedback_text (str): 원본 피드백 텍스트
-        model_name (str): 사용된 모델 이름
+        model_name (str, optional): 사용된 모델 이름
+        feedback_text (str, optional): 원본 피드백 텍스트
 
     Returns:
         dict: 저장 결과 정보
@@ -50,57 +50,71 @@ def save_gpt_result(save_dir, result, feedback_text, model_name):
     try:
         # 타임스탬프 생성
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-
-        # 새로운 JSON 구조 생성
-        feedback_scoring = []
         
-        # 카테고리별 점수 및 설명 추가 - 객체 속성 동적 확인
-        # result 객체의 속성 중 CategoryScore 형태인 것만 처리
-        for attr_name, attr_value in result.__dict__.items():
-            # CategoryScore 형태의 속성만 처리 (점수와 설명이 있는 속성)
-            if hasattr(attr_value, 'score') and hasattr(attr_value, 'reason'):
-                category_key = attr_name
-                category_score = attr_value
-                
-                # 카테고리 표시 이름 - 원래 이름 사용
-                category_display_name = category_key.replace('_', ' ').title()
-                
-                items_for_json = {}
-                # calculated_category_total_score = 0 # No longer needed, gpt_scorer_v2 provides correct score
-                
-                # 서브크라이테리아 점수 추가
-                if hasattr(category_score, 'items') and category_score.items:
-                    for sub_key, sub_data in category_score.items.items():
-                        # 서브크라이테리아 표시 이름 - sub_key가 이미 "Title Case" 형태일 수 있으나, 일관성을 위해 변환
-                        sub_display_name = sub_key.replace('_', ' ').title()
-                        
-                        items_for_json[sub_key] = { # sub_key는 "Result-Centered Expression"과 같은 형태
-                            "name": sub_display_name,
-                            "score": sub_data.score,
-                            "reason": sub_data.reason
-                        }
-                
-                category_data = {
-                    "category": category_display_name,
-                    "items": items_for_json,
-                    "total_score": category_score.score # Use the pre-calculated score from FeedbackScoreResult
-                }
-                
-                feedback_scoring.append(category_data)
-
-        # 최종 데이터 구조 생성
-        data = {
-            "success": True,
-            "result": {
-                "feedback_scoring": feedback_scoring,
-                "final_score": result.total_score
-            },
-            "final_score": result.total_score,
-            "feedback_text": feedback_text
-        }
-
-        # 파일명 생성 - 기존 GPT 접두어 제거
-        filename = f"feedback_score_{timestamp}.json"
+        # 에러 정보인 경우 (딕셔너리 형태)
+        if isinstance(result, dict) and 'error' in result:
+            # 에러 정보를 저장할 데이터 구조 생성
+            data = {
+                "success": False,
+                "error": result.get('error', 'Unknown error'),
+                "timestamp": result.get('timestamp', datetime.now().isoformat()),
+                "feedback_text": result.get('feedback', feedback_text)
+            }
+            
+            # 파일명에 error 표시 추가
+            filename = f"feedback_score_error_{timestamp}.json"
+        
+        # 정상 결과인 경우 (FeedbackScoreResult 객체)
+        else:
+            # 새로운 JSON 구조 생성
+            feedback_scoring = []
+            
+            # 카테고리별 점수 및 설명 추가 - 객체 속성 동적 확인
+            # result 객체의 속성 중 CategoryScore 형태인 것만 처리
+            for attr_name, attr_value in result.__dict__.items():
+                # CategoryScore 형태의 속성만 처리 (점수와 설명이 있는 속성)
+                if hasattr(attr_value, 'score') and hasattr(attr_value, 'reason'):
+                    category_key = attr_name
+                    category_score = attr_value
+                    
+                    # 카테고리 표시 이름 - 원래 이름 사용
+                    category_display_name = category_key.replace('_', ' ').title()
+                    
+                    items_for_json = {}
+                    
+                    # 서브크라이테리아 점수 추가
+                    if hasattr(category_score, 'items') and category_score.items:
+                        for sub_key, sub_data in category_score.items.items():
+                            # 서브크라이테리아 표시 이름 - sub_key가 이미 "Title Case" 형태일 수 있으나, 일관성을 위해 변환
+                            sub_display_name = sub_key.replace('_', ' ').title()
+                            
+                            items_for_json[sub_key] = { # sub_key는 "Result-Centered Expression"과 같은 형태
+                                "name": sub_display_name,
+                                "score": sub_data.score,
+                                "reason": sub_data.reason
+                            }
+                    
+                    category_data = {
+                        "category": category_display_name,
+                        "items": items_for_json,
+                        "total_score": category_score.score # Use the pre-calculated score from FeedbackScoreResult
+                    }
+                    
+                    feedback_scoring.append(category_data)
+            
+            # 최종 데이터 구조 생성
+            data = {
+                "success": True,
+                "result": {
+                    "feedback_scoring": feedback_scoring,
+                    "final_score": result.total_score if hasattr(result, 'total_score') else 0
+                },
+                "final_score": result.total_score if hasattr(result, 'total_score') else 0,
+                "feedback_text": feedback_text
+            }
+            
+            # 일반 파일명 사용
+            filename = f"feedback_score_{timestamp}.json"
         file_path = os.path.join(save_dir, filename)
 
         # JSON 파일로 저장
