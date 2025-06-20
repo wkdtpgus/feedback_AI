@@ -23,22 +23,22 @@ class CategoryScore(BaseModel):
 
 class ClaudeFeedbackResult(BaseModel):
     """Claude 피드백 스코어링 결과"""
-    feedback_scoring: List[CategoryScore] = Field(description="카테고리별 점수")
+    categories: List[CategoryScore] = Field(description="카테고리별 점수")
     final_score: int = Field(description="최종 점수")
-    feedback_text: Optional[str] = Field(default="", description="원본 피드백 텍스트")
+    original_feedback: Optional[str] = Field(default="", description="원본 피드백 텍스트")
     success: bool = Field(default=True, description="분석 성공 여부")
     error: Optional[str] = Field(default=None, description="오류 메시지")
     
     def get_category_by_name(self, category_name: str) -> Optional[CategoryScore]:
         """카테고리 이름으로 카테고리 점수 객체 찾기"""
-        for category in self.feedback_scoring:
+        for category in self.categories:
             if category.category == category_name:
                 return category
         return None
     
     def get_category_scores(self) -> Dict[str, int]:
         """모든 카테고리별 점수를 딕셔너리로 반환"""
-        return {category.category: category.total_score for category in self.feedback_scoring}
+        return {category.category: category.total_score for category in self.categories}
     
     def get_item_scores(self, category_name: str) -> Dict[str, int]:
         """특정 카테고리의 항목별 점수를 딕셔너리로 반환"""
@@ -59,7 +59,7 @@ class ClaudeFeedbackResult(BaseModel):
         summary = f"총점: {self.final_score}/30\n\n"
         summary += "카테고리별 점수:\n"
         
-        for category in self.feedback_scoring:
+        for category in self.categories:
             summary += f"- {category.category}: {category.total_score}/5\n"
         
         return summary

@@ -1,10 +1,9 @@
 import logging
 from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import SystemMessage, HumanMessage
-from dotenv import load_dotenv
 
 # 설정 및 유틸리티 임포트
-from src.config.config import CLAUDE_MODEL, CLAUDE_TEMPERATURE
+from src.config.config import CLAUDE_MODEL, CLAUDE_TEMPERATURE, MAX_TOKENS
 from src.utils.claude_storage_utils import (
     setup_claude_save_directory,
     save_claude_result,
@@ -19,23 +18,20 @@ logging.basicConfig(
 )
 logger = logging.getLogger("claude_scorer")
 
-# .env 파일 로드
-load_dotenv()
-
 
 class ClaudeFeedbackScorer:
 
-    def __init__(self, model_name=CLAUDE_MODEL, max_tokens=3000, save_results=True):
+    def __init__(self, model_name=CLAUDE_MODEL, max_tokens=MAX_TOKENS, save_results=True):
         # 모델 이름 저장
         self.model_name = model_name
         self.save_results = save_results
 
         # Claude API 설정
         self.llm = ChatAnthropic(
-            model_name=model_name, max_tokens=max_tokens, temperature=CLAUDE_TEMPERATURE
+            model_name=model_name, max_tokens=MAX_TOKENS, temperature=CLAUDE_TEMPERATURE
         )
         logger.info(
-            f"모델 초기화 완료: {model_name}, max_tokens={max_tokens}, temperature={CLAUDE_TEMPERATURE}"
+            f"모델 초기화 완료: {model_name}, max_tokens={MAX_TOKENS}, temperature={CLAUDE_TEMPERATURE}"
         )
 
         # structured_output 사용하여 Pydantic 모델로 출력 형식 지정
@@ -88,7 +84,7 @@ class ClaudeFeedbackScorer:
             logger.info(f"Claude API 구조화 결과: {result_schema}")
 
             # 구조화된 결과에 피드백 텍스트 추가
-            result_schema.feedback_text = processed_feedback
+            result_schema.original_feedback = processed_feedback
             result = result_schema
 
             # 결과 저장 (설정된 경우)
