@@ -5,6 +5,13 @@ import os
 import json
 import traceback
 from datetime import datetime
+import logging
+
+# 로깅 설정
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
+logger = logging.getLogger("gpt_storage_utils")
 
 # 유틸리티 함수
 
@@ -23,7 +30,7 @@ def setup_gpt_save_directory():
     
     # 디렉토리가 없으면 생성
     os.makedirs(save_dir, exist_ok=True)
-    print(f"GPT 결과 저장 경로: {save_dir}")
+    logger.info(f"GPT 결과 저장 경로: {save_dir}")
     
     return save_dir
 
@@ -59,9 +66,9 @@ def save_gpt_result(save_dir, result, feedback_text, model_name):
                 category_display_name = category_key.replace('_', ' ').title()
                 
                 items_for_json = {}
-                calculated_category_total_score = 0
+                # calculated_category_total_score = 0 # No longer needed, gpt_scorer_v2 provides correct score
                 
-                # 서브크라이테리아 점수 추가 및 카테고리 총점 계산
+                # 서브크라이테리아 점수 추가
                 if hasattr(category_score, 'items') and category_score.items:
                     for sub_key, sub_data in category_score.items.items():
                         # 서브크라이테리아 표시 이름 - sub_key가 이미 "Title Case" 형태일 수 있으나, 일관성을 위해 변환
@@ -72,12 +79,11 @@ def save_gpt_result(save_dir, result, feedback_text, model_name):
                             "score": sub_data.score,
                             "reason": sub_data.reason
                         }
-                        calculated_category_total_score += sub_data.score # 개별 항목 점수 합산
                 
                 category_data = {
                     "category": category_display_name,
                     "items": items_for_json,
-                    "total_score": calculated_category_total_score # 직접 계산된 카테고리 총점 사용
+                    "total_score": category_score.score # Use the pre-calculated score from FeedbackScoreResult
                 }
                 
                 feedback_scoring.append(category_data)
@@ -101,11 +107,11 @@ def save_gpt_result(save_dir, result, feedback_text, model_name):
         with open(file_path, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
 
-        print(f"결과가 저장되었습니다: {file_path}")
+        logger.info(f"결과가 저장되었습니다: {file_path}")
         # 성공 결과 반환
         return {"success": True, "file_path": file_path, "result": data["result"]}
 
     except Exception as e:
-        print(f"결과 저장 중 오류 발생: {str(e)}")
-        print(traceback.format_exc())
+        logger.error(f"결과 저장 중 오류 발생: {str(e)}")
+        logger.error(traceback.format_exc())
         return {"success": False, "error": str(e)}

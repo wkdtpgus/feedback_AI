@@ -9,7 +9,7 @@ from typing import Dict, Any, Optional
 # 임포트 경로 설정 후 임포트
 from src.config.config import CLAUDE_MODEL, GPT_MODEL, GPT_TEMPERATURE, MAX_TOKENS
 from src.models.scoring_engine.claude.claude_scorer import ClaudeFeedbackScorer
-from src.models.scoring_engine.gpt.gpt_scorer_v2 import GPTFeedbackScorerV2
+from src.models.scoring_engine.gpt.gpt_scorer import GPTFeedbackScorer
 
 # 영어 카테고리명을 한글로 변환하는 통합 사전
 CATEGORY_TRANSLATION = {
@@ -177,11 +177,8 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                     hasattr(response, "success") and response.success
                 )
             else:  # GPT 모델
-                scorer = GPTFeedbackScorerV2(
-                    model_name=model_name, max_tokens=MAX_TOKENS
-                )
+                scorer = GPTFeedbackScorer(model_name=model_name, max_tokens=MAX_TOKENS)
                 response = scorer.score_feedback(feedback_text)
-
                 # GPT 스코러는 FeedbackScoreResult 객체를 반환
                 is_success = response is not None
 
@@ -282,7 +279,6 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                                 if not hasattr(item, "item"):
                                     st.warning("항목 이름 정보가 없습니다.")
                                     continue
-
                                 # 전역 항목 번역 사전 사용
                                 item_name = ITEM_TRANSLATION.get(item.item, item.item)
                                 items.append(item_name)

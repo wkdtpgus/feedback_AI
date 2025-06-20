@@ -13,10 +13,11 @@ logging.basicConfig(
 )
 logger = logging.getLogger("claude_storage_utils")
 
+
 def setup_claude_save_directory():
     """
     Claude 결과 저장을 위한 디렉토리를 설정하고 생성합니다.
-    
+
     Returns:
         str: 생성된 저장 디렉토리 경로
     """
@@ -24,22 +25,25 @@ def setup_claude_save_directory():
     save_dir = os.path.abspath(
         os.path.join(os.path.dirname(__file__), "../data/feedback_scores/claude")
     )
-    
+
     # 디렉토리가 없으면 생성
     os.makedirs(save_dir, exist_ok=True)
     logger.info(f"Claude 결과 저장 경로: {save_dir}")
-    
+
     return save_dir
 
-def save_claude_result(result: ClaudeFeedbackResult, save_dir: str, model_name: Optional[str] = None) -> Dict:
+
+def save_claude_result(
+    result: ClaudeFeedbackResult, save_dir: str, model_name: Optional[str] = None
+) -> Dict:
     """
     Claude 평가 결과를 JSON 파일로 저장.
-    
+
     Args:
         result: 평가 결과 (ClaudeFeedbackResult Pydantic 모델)
         save_dir: 저장 디렉토리 경로
         model_name: 사용된 모델 이름
-        
+
     Returns:
         저장 결과 정보
     """
@@ -59,14 +63,12 @@ def save_claude_result(result: ClaudeFeedbackResult, save_dir: str, model_name: 
                 cat_data = {
                     "category": category.category,
                     "total_score": category.total_score,
-                    "items": []
+                    "items": [],
                 }
                 for item in category.items:
-                    cat_data["items"].append({
-                        "item": item.item,
-                        "score": item.score,
-                        "reason": item.reason
-                    })
+                    cat_data["items"].append(
+                        {"item": item.item, "score": item.score, "reason": item.reason}
+                    )
                 data["categories"].append(cat_data)
                 
         # 피드백 텍스트가 있는 경우 추가
@@ -85,16 +87,13 @@ def save_claude_result(result: ClaudeFeedbackResult, save_dir: str, model_name: 
         return {
             "success": True,
             "file_path": file_path,
-            "final_score": result.final_score if hasattr(result, 'final_score') else 0
+            "final_score": result.final_score if hasattr(result, "final_score") else 0,
         }
 
     except Exception as e:
         error_msg = f"결과 저장 중 오류 발생: {str(e)}"
         logger.error(error_msg)
-        return {
-            "success": False,
-            "error": error_msg
-        }
+        return {"success": False, "error": error_msg}
 
 
 def create_claude_error_response(

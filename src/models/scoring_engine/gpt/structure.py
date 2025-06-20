@@ -34,7 +34,6 @@ class FeedbackScoreResult:
 
     # 원본 피드백
     original_feedback: str
-    interpretation: Optional[str] = None # 종합 평가 의견
 
     #메서드
     def get_category_scores(self) -> Dict[str, int]:

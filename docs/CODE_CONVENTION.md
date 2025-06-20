@@ -91,28 +91,6 @@ Orblit_AI/
 
 ```python
 # src/config/config.py
-
-# Claude 모델 설정
-CLAUDE_MODEL = "claude-sonnet-4-20250514"
-CLAUDE_TEMPERATURE = 0.0
-
-# GPT 모델 설정
-GPT_MODEL = "gpt-4.1-mini"
-GPT_TEMPERATURE = 0.0
-
-# 모델별 토큰 제한
-CLAUDE_TOKEN_LIMITS = {
-    "claude-sonnet-4-20250514": 8192,
-    "claude-3-haiku-20240307": 4000,
-    # 추가 Claude 모델
-}
-
-GPT_TOKEN_LIMITS = {
-    "gpt-4.1-mini": 4096,
-    "gpt-4o": 8192,
-    # 추가 GPT 모델
-}
-
 # 최대 토큰 제한
 MAX_TOKENS = 3000
 ```
@@ -121,7 +99,7 @@ MAX_TOKENS = 3000
 
 ```python
 # 설정 가져오기
-from src.config.config import CLAUDE_MODEL, CLAUDE_TEMPERATURE, CLAUDE_TOKEN_LIMITS
+from src.config.config import MAX_TOKENS
 
 # 클래스에서 사용
 class ClaudeFeedbackScorer:
