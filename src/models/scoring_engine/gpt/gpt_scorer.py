@@ -19,7 +19,7 @@ from src.models.scoring_engine.gpt.structure import FeedbackScoreResult, Criteri
 from src.utils.structure import GPTFeedbackResult, convert_gpt_to_unified
 from src.config.config import GPT_MODEL, GPT_TEMPERATURE, MAX_TOKENS
 from src.prompts.scoring.gpt.gpt_prompts_eng import SYSTEM_INSTRUCTION, SCORING_PROMPT_TEMPLATE
-from src.utils.gpt_storage_utils import setup_gpt_save_directory, save_gpt_result
+from src.utils.storage_utils import setup_gpt_save_directory, save_gpt_result
 from src.utils.feedback_scoring_schema import FeedbackEvaluation, FeedbackCategory, ItemScore # Pydantic 모델
 from langchain_core.output_parsers import PydanticOutputParser # Updated import
 from dataclasses import asdict
