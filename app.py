@@ -124,11 +124,7 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                 )
             else:  # GPT 모델
                 scorer = GPTFeedbackScorer(model_name=model_name, max_tokens=MAX_TOKENS)
-                scorer = GPTFeedbackScorerV2(
-                    model_name=model_name, max_tokens=MAX_TOKENS
-                )
                 response = scorer.score_feedback(feedback_text)
-
                 # GPT 스코러는 FeedbackScoreResult 객체를 반환
                 is_success = response is not None
 
