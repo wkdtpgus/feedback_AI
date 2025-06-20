@@ -15,8 +15,7 @@ from langchain_core.output_parsers import JsonOutputParser
 from langchain_core.prompts import ChatPromptTemplate, SystemMessagePromptTemplate, HumanMessagePromptTemplate, PromptTemplate
 from langchain_openai import ChatOpenAI
 
-from src.models.scoring_engine.gpt.structure import FeedbackScoreResult, CriterionScore, SubCriterionDetail
-from src.utils.structure import GPTFeedbackResult, convert_gpt_to_unified
+from src.utils.structure import GPTFeedbackResult, BaseFeedbackResult, BaseItemScore, BaseCategoryScore, convert_gpt_to_unified
 from src.config.config import GPT_MODEL, GPT_TEMPERATURE, MAX_TOKENS
 from src.prompts.scoring.gpt.gpt_prompts_eng import SYSTEM_INSTRUCTION, SCORING_PROMPT_TEMPLATE
 from src.utils.storage_utils import setup_gpt_save_directory, save_gpt_result
@@ -95,7 +94,7 @@ class GPTFeedbackScorer:
             feedback: 평가할 피드백 텍스트
         
         Returns:
-            FeedbackScoreResult 객체 또는 오류 발생 시 None
+            GPTFeedbackResult 객체 또는 오류 발생 시 None
         """
         try:
             parsed_evaluation: FeedbackEvaluation = self._evaluate_feedback(feedback)
@@ -124,7 +123,7 @@ class GPTFeedbackScorer:
                     logger.error(f"Error saving raw evaluation data: {save_err}")
 
             result = self._create_score_result(parsed_evaluation, feedback)
-            # 기존 FeedbackScoreResult를 통합 구조의 GPTFeedbackResult로 변환
+            # 내부 결과 객체를 통합 구조의 GPTFeedbackResult로 변환
             return convert_gpt_to_unified(result)
         
         except Exception as e:
@@ -155,25 +154,37 @@ class GPTFeedbackScorer:
             logger.error(traceback.format_exc()) # 상세 오류 로깅 추가
             raise # 예외를 다시 발생시켜 score_feedback에서 처리
 
-    def _create_error_result(self, original_feedback: str, error_message: str) -> FeedbackScoreResult:
-        """오류 발생 시 기본 FeedbackScoreResult 객체를 생성합니다."""
-        default_criterion = CriterionScore(score=0, reason=f"Error: {error_message}", items={})
-        # structure.py에 interpretation 필드가 추가되었으므로 여기도 반영
-        return FeedbackScoreResult(
-            objective_focus=default_criterion,
-            positive_tone=default_criterion,
-            future_orientation=default_criterion,
-            specificity=default_criterion,
-            clarity=default_criterion,
-            recipient_adaptation=default_criterion,
+    def _create_error_result(self, original_feedback: str, error_message: str) -> BaseFeedbackResult:
+        """오류 발생 시 기본 BaseFeedbackResult 객체를 생성합니다."""
+        # 오류 정보를 담은 BaseItemScore 객체 생성
+        error_item = BaseItemScore(
+            item="Error", 
+            score=0, 
+            reason=f"Error: {error_message}"
+        )
+        
+        # 기본 카테고리 생성
+        default_category = BaseCategoryScore(
+            category="Error", 
+            total_score=0, 
+            items=[error_item]
+        )
+        
+        # 통합 구조의 GPTFeedbackResult 객체 생성
+        return GPTFeedbackResult(
+            objective_focus=default_category,
+            positive_tone=default_category,
+            future_orientation=default_category,
+            specificity=default_category,
+            clarity=default_category,
+            recipient_adaptation=default_category,
             total_score=0,
-            original_feedback=original_feedback,
-            interpretation=f"An error occurred during scoring: {error_message}"
+            original_feedback=original_feedback
         )
 
-    def _create_score_result(self, parsed_eval: FeedbackEvaluation, original_feedback: str) -> FeedbackScoreResult:
+    def _create_score_result(self, parsed_eval: FeedbackEvaluation, original_feedback: str) -> BaseFeedbackResult:
         """
-        파싱된 FeedbackEvaluation Pydantic 객체에서 FeedbackScoreResult 데이터클래스 객체를 생성합니다.
+        파싱된 FeedbackEvaluation Pydantic 객체에서 통합 구조의 GPTFeedbackResult 객체를 생성합니다.
         총점은 LLM의 값을 신뢰하지 않고, 카테고리별 점수를 합산하여 재계산합니다.
         """
         try:
@@ -187,40 +198,47 @@ class GPTFeedbackScorer:
                 "Future Orientation and Actionability": "future_orientation",
             }
 
-            criterion_scores: Dict[str, CriterionScore] = {}
+            category_scores = {}
 
             for pydantic_category in parsed_eval.categories:
-                sub_items_dict = {
-                    item.item: SubCriterionDetail(score=item.score, reason=item.reason)
-                    for item in pydantic_category.items
-                } if pydantic_category.items else {}
-
                 # 각 카테고리의 점수를 하위 항목 점수의 합으로 재계산
                 category_recalculated_score = sum(item.score for item in pydantic_category.items) if pydantic_category.items else 0
-
-                criterion = CriterionScore(
-                    score=category_recalculated_score,  # 재계산된 카테고리 총점 사용
-                    reason="", # 카테고리 레벨의 reason은 LLM 출력에 없으므로 빈 문자열 유지
-                    items=sub_items_dict
+                
+                # ItemScore 객체를 BaseItemScore 객체로 변환
+                base_items = [
+                    BaseItemScore(
+                        item=item.item,
+                        score=item.score,
+                        reason=item.reason
+                    ) for item in pydantic_category.items
+                ] if pydantic_category.items else []
+                
+                # 통합 구조의 BaseCategoryScore 객체 생성
+                category = BaseCategoryScore(
+                    category=pydantic_category.category,
+                    total_score=category_recalculated_score,
+                    items=base_items
                 )
 
                 field_name = category_name_to_field.get(pydantic_category.category)
                 if field_name:
-                    criterion_scores[field_name] = criterion
+                    category_scores[field_name] = category
                 else:
                     logger.warning(f"Unrecognized category name '{pydantic_category.category}' from LLM.")
 
             # 총점 재계산
-            recalculated_total_score = sum(cs.score for cs in criterion_scores.values())
+            recalculated_total_score = sum(cs.total_score for cs in category_scores.values())
 
             # 누락된 카테고리에 대비해 .get()으로 안전하게 값을 가져와 결과 객체 생성
-            return FeedbackScoreResult(
-                objective_focus=criterion_scores.get("objective_focus", CriterionScore(score=0, reason="Missing", items={})),
-                positive_tone=criterion_scores.get("positive_tone", CriterionScore(score=0, reason="Missing", items={})),
-                future_orientation=criterion_scores.get("future_orientation", CriterionScore(score=0, reason="Missing", items={})),
-                specificity=criterion_scores.get("specificity", CriterionScore(score=0, reason="Missing", items={})),
-                clarity=criterion_scores.get("clarity", CriterionScore(score=0, reason="Missing", items={})),
-                recipient_adaptation=criterion_scores.get("recipient_adaptation", CriterionScore(score=0, reason="Missing", items={})),
+            empty_category = BaseCategoryScore(category="Missing", total_score=0, items=[])
+            
+            return GPTFeedbackResult(
+                objective_focus=category_scores.get("objective_focus", empty_category),
+                positive_tone=category_scores.get("positive_tone", empty_category),
+                future_orientation=category_scores.get("future_orientation", empty_category),
+                specificity=category_scores.get("specificity", empty_category),
+                clarity=category_scores.get("clarity", empty_category),
+                recipient_adaptation=category_scores.get("recipient_adaptation", empty_category),
                 total_score=recalculated_total_score,
                 original_feedback=original_feedback
             )
