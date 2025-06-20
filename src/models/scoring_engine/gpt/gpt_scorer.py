@@ -94,58 +94,6 @@ class GPTFeedbackScorer:
             feedback: 평가할 피드백 텍스트
         
         Returns:
-            FeedbackScoreResult 객체 또는 오류 발생 시 None
-        """
-        try:
-            parsed_evaluation: FeedbackEvaluation = self._evaluate_feedback(feedback)
-            
-            if self.save_results and parsed_evaluation:
-                # 점수 재계산: LLM의 계산 오류를 바로잡아 저장 파일에 정확한 값을 기록
-                recalculated_final_score = 0
-                for category in parsed_evaluation.categories:
-                    # 카테고리 내 아이템 점수 합산
-                    category_recalculated_score = sum(item.score for item in category.items) if category.items else 0
-                    category.total_score = category_recalculated_score  # 카테고리 점수 업데이트
-                    recalculated_final_score += category_recalculated_score
-                
-                parsed_evaluation.final_score = recalculated_final_score # 최종 점수 업데이트
-
-                # 재계산된 평가 결과를 파일에 저장
-                raw_evaluation_dict = parsed_evaluation.model_dump()
-                raw_evaluation_dict['original_feedback'] = feedback  # 원본 피드백 추가
-                raw_data_filename = f"feedback_evaluation_raw_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{self.model_name.replace('.', '_')}.json"
-                raw_data_filepath = os.path.join(self.save_dir, raw_data_filename)
-                try:
-                    with open(raw_data_filepath, "w", encoding="utf-8") as f:
-                        json.dump(raw_evaluation_dict, f, ensure_ascii=False, indent=2)
-                    logger.info(f"Raw evaluation data saved to: {raw_data_filepath}")
-                except Exception as save_err:
-                    logger.error(f"Error saving raw evaluation data: {save_err}")
-
-            result = self._create_score_result(parsed_evaluation, feedback)
-            return result
-        
-        except Exception as e:
-            logger.error(f"피드백 스코어링 중 오류 발생: {e}")
-            logger.error(traceback.format_exc())
-            if self.save_results:
-                error_info = {
-                    "feedback": feedback,
-                    "error": str(e),
-                    "traceback": traceback.format_exc(),
-                    "timestamp": datetime.now().isoformat()
-                }
-                save_gpt_result(error_info, self.save_dir, "feedback_evaluation_error")
-            error_result = self._create_error_result(feedback, str(e))
-            return error_result
-
-    def score_feedback(self, feedback: str) -> Optional[GPTFeedbackResult]:
-        """
-        피드백 텍스트를 평가하고 점수와 분석 결과 반환
-        Args:
-            feedback: 평가할 피드백 텍스트
-        
-        Returns:
             GPTFeedbackResult 객체 또는 오류 발생 시 None
         """
         try:
