@@ -10,6 +10,12 @@
 from typing import Dict, List, Optional, Union, Any
 from pydantic import BaseModel, Field
 from abc import ABC
+import re
+import json
+import logging
+
+# 로거 설정
+logger = logging.getLogger("structure")
 
 
 # --- 기본 데이터 모델 (공통) ---
@@ -33,10 +39,10 @@ class BaseCategoryScore(BaseModel):
 
 
 class FeedbackEvaluation(BaseModel):
-    """LLM의 JSON 출력을 파싱하기 위한 Pydantic 중간 모델"""
+    """LLM의 JSON 출력을 파싱하기 위한 Pydantic 중간 모델 (GPT 구조와 호환)"""
 
-    categories: List[BaseCategoryScore] = Field(description="카테고리별 점수")
     final_score: int = Field(description="LLM이 계산한 최종 점수")
+    categories: List[BaseCategoryScore] = Field(description="카테고리별 점수")
 
 
 # --- 최종 결과 데이터 모델 ---
@@ -233,25 +239,36 @@ def convert_gemini_to_unified(gemini_result: Dict[str, Any]) -> GeminiFeedbackRe
         "Future Orientation and Actionability": "future_orientation_and_actionability",
     }
 
-    # 피드백 평가 결과 파싱
-    feedback_scoring = gemini_result.get("feedback_scoring", {})
-    categories_data = feedback_scoring.get("categories", [])
+    # 피드백 평가 결과 파싱 - 실제 Gemini 응답 구조에 맞게 수정
+    feedback_scoring_data = gemini_result.get("feedback_scoring", [])
 
     # 카테고리별 BaseCategoryScore 객체 생성
     category_scores = {}
 
-    for category_data in categories_data:
+    # 모든 필수 카테고리에 대해 기본값 초기화
+    for category_name, internal_name in category_mapping.items():
+        category_scores[internal_name] = BaseCategoryScore(
+            category=category_name,
+            items=[],
+            total_score=0,
+        )
+
+    # 실제 응답 데이터로 업데이트
+    for category_data in feedback_scoring_data:
         category_name = category_data.get("category")
         internal_name = category_mapping.get(category_name)
 
         if not internal_name:
             continue
 
-        # 항목별 점수 생성
+        # items는 딕셔너리 형태 (Gemini 실제 응답 구조)
+        items_dict = category_data.get("items", {})
         items = []
-        for item_data in category_data.get("items", []):
+        
+        # 딕셔너리의 각 키-값 쌍을 BaseItemScore로 변환
+        for item_key, item_data in items_dict.items():
             item = BaseItemScore(
-                item=item_data.get("item", ""),
+                item=item_data.get("name", item_key),
                 score=item_data.get("score", 0),
                 reason=item_data.get("reason", ""),
             )
@@ -307,3 +324,6 @@ def convert_claude_to_unified(claude_result: Any) -> ClaudeFeedbackResult:
         success=claude_result.success,
         error=claude_result.error,
     )
+
+
+

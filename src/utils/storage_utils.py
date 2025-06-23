@@ -61,7 +61,8 @@ def save_result(
     result: Union[BaseFeedbackResult, Dict], 
     model_type: str,
     save_dir: Optional[str] = None, 
-    model_name: Optional[str] = None
+    model_name: Optional[str] = None,
+    feedback_text: Optional[str] = None
 ) -> Dict:
     """
     피드백 평가 결과를 JSON 파일로 저장합니다.
@@ -90,7 +91,7 @@ def save_result(
     elif model_type == "gpt":
         return save_gpt_result(result, save_dir, model_name)
     else:  # gemini
-        return save_gemini_result(result, save_dir, model_name)
+        return save_gemini_result(result, save_dir, model_name, feedback_text)
 
 
 # --- Claude 관련 함수 ---
@@ -240,19 +241,10 @@ def save_gpt_result(result: Any, save_dir: str, model_name: Optional[str] = None
 
 
 # --- Gemini 관련 함수 ---
-def setup_gemini_save_directory():
-    """
-    Gemini 결과 저장을 위한 디렉토리를 설정하고 생성합니다.
-
-    Returns:
-        str: 생성된 저장 디렉토리 경로
-    """
-    return setup_save_directory("gemini")
-
 
 def save_gemini_result(result: Any, save_dir: str, model_name: Optional[str] = None, feedback_text: Optional[str] = None) -> Dict:
     """
-    Gemini 평가 결과를 JSON 파일로 저장합니다.
+    Gemini 평가 결과를 Claude 형식으로 JSON 파일에 저장합니다.
     """
     try:
         # 에러 정보인 경우 (딕셔너리 형태)
@@ -265,77 +257,52 @@ def save_gemini_result(result: Any, save_dir: str, model_name: Optional[str] = N
                 "feedback_text": result.get('feedback', feedback_text)
             }
 
-        # 파일명 및 경로 생성
+        # 타임스태프 생성
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        filename = f"feedback_score_{timestamp}.json"
-        file_path = os.path.join(save_dir, filename)
+
+        data = {
+            "final_score": result.final_score if hasattr(result, 'final_score') else 0,
+            "categories": [],
+            "original_feedback": feedback_text or ""
+        }
         
-        # 원하는 형식의 결과 데이터 생성
-        if hasattr(result, 'dict') and callable(getattr(result, 'dict')):
-            # Pydantic 모델인 경우, 원하는 형식으로 변환
-            pydantic_data = result.dict()
-            
-            # 카테고리 데이터 추출 및 변환
-            categories = []
-            for category_name, category_obj in {
-                "goal_and_outcome_focus": "Objective Focus",
-                "tone_and_manner": "Positive Tone",
-                "future_orientation_and_actionability": "Future Orientation",
-                "specificity_and_concreteness": "Specificity",
-                "clarity_and_structure": "Clarity",
-                "recipient_adaptation": "Recipient Adaptation"
-            }.items():
-                if hasattr(result, category_name):
-                    category_data = getattr(result, category_name)
-                    items_dict = {}
-                    
-                    # 항목별 데이터 추출 및 변환
+        if hasattr(result, 'categories'):
+            for category_data in result.categories:
+                items = []
+                if hasattr(category_data, 'items'):
                     for item in category_data.items:
-                        pascal_name = "".join([part.capitalize() for part in item.item.split()])
-                        items_dict[pascal_name] = {
-                            "name": pascal_name,
+                        items.append({
+                            "item": item.item,
                             "score": item.score,
                             "reason": item.reason
-                        }
-                    
-                    # 카테고리 객체 생성
-                    category_obj = {
-                        "category": category_obj,
-                        "items": items_dict,
-                        "total_score": category_data.total_score
-                    }
-                    
-                    categories.append(category_obj)
-            
-            # 최종 결과 객체 생성
-            data = {
-                "success": True,
-                "result": {
-                    "feedback_scoring": categories,
-                    "final_score": result.total_score
-                },
-                "final_score": result.total_score,
-                "feedback_text": result.original_feedback
-            }
-            
-        elif isinstance(result, dict) and "success" in result and "result" in result:
-            # 이미 원하는 형식인 경우
-            data = result
-        else:
-            # 기타 경우 (기본 형식 사용)
-            data = {
-                "success": True,
-                "result": result if isinstance(result, dict) else {"data": str(result)},
-                "final_score": 0,
-                "feedback_text": feedback_text or ""
-            }
+                        })
+                
+                # 카테고리 객체 생성
+                category = {
+                    "category": category_data.category,
+                    "total_score": category_data.total_score if hasattr(category_data, 'total_score') else 0,
+                    "items": items
+                }
+                data["categories"].append(category)
 
-        with open(file_path, "w", encoding="utf-8") as f: #JSON파일로 저장
+        # 파일명 생성
+        filename = f"feedback_score_{timestamp}.json"
+        file_path = os.path.join(save_dir, filename)
+
+        # JSON 파일로 저장
+        with open(file_path, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
 
         logger.info(f"결과가 저장되었습니다: {file_path}")
-        return {"success": True, "file_path": file_path, "result": data}
+        return {
+            "success": True,
+            "file_path": file_path,
+            "final_score": data["final_score"]
+        }
 
     except Exception as e:
         logger.error(f"결과 저장 중 오류 발생: {str(e)}")
         return {"success": False, "error": str(e)}
+
+
+

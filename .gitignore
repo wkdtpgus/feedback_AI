@@ -60,6 +60,7 @@ src/notes/
 
 src/data/feedback_scores/gpt/*.json
 src/data/feedback_scores/claude/*.json
+src/data/feedback_scores/gemini/*.json
 !src/data/feedback_scores/gpt/.gitkeep
 !src/data/feedback_scores/claude/.gitkeep
-
+!src/data/feedback_scores/gemini/.gitkeep

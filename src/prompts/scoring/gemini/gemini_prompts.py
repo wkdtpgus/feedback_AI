@@ -1,5 +1,5 @@
 """
-Gemini 모델용 피드백 스코어링 프롬프트 - 완전 동적 스키마 주입용
+Gemini 모델용 피드백 스코어링 프롬프트 - LangChain 구조화된 출력용
 """
 
 # 시스템 인스트럭션(AI의 역할과 기본 지침을 정의)
@@ -40,7 +40,7 @@ Focus on goals and results rather than personal characteristics
 ### "Tone and Manner"
 Maintain a respectful and constructive tone
     "Respectful Language": Does the feedback include words or sentences that express blame or strong emotion toward the organization?
-    "Encouragement/Recognition": Does the feedback explicitly acknowledge or encourage the organization’s efforts or positive aspects?
+    "Encouragement/Recognition": Does the feedback explicitly acknowledge or encourage the organization's efforts or positive aspects?
     "Cooperative Tone": Is the feedback delivered with a collaborative tone, aiming for improvement together rather than giving commands?
     "Easy to Accept Feedback": 	Is the tone and wording non-defensive, making it easier for the organization to accept the feedback without feeling rejected or blamed?
     "Subjective Improvement Induction": Does the feedback encourage the organization to reflect or come up with their own improvement plan?
@@ -51,7 +51,7 @@ Provide concrete examples and context
     "Improvement Point Specification": Does the feedback clearly specify what and how to improve?
     "Use of Numbers/Standards": Does it include objective indicators, such as numbers, standards, or defined scope?
     "Business Stage Classification": Does the feedback clearly distinguish between stages such as draft, in-progress, or final deliverables?
-    "Avoiding Vague Statements": 	Does it avoid ambiguous or abstract expressions like “rough,” “kind of,” “something,” or “feeling”?
+    "Avoiding Vague Statements": 	Does it avoid ambiguous or abstract expressions like "rough," "kind of," "something," or "feeling"?
 
 ### "Clarity and Structure"
 Use clear and unambiguous language
@@ -71,11 +71,31 @@ Tailor the feedback to the recipient
 
 ### "Future Orientation and Actionability"
 Focus on future improvement and actionable steps
-    "Expression of Expectation": Does the feedback explicitly express positive expectations for the organization’s future performance or outcomes?
+    "Expression of Expectation": Does the feedback explicitly express positive expectations for the organization's future performance or outcomes?
     "Presentation of Improvement Ideas": Does the feedback provide specific and realistic suggestions or alternative ideas for improvement?
-    "Possibility of Execution": Are the goals or suggestions in the feedback realistically achievable, considering the organization’s current situation and capabilities?
-    "Long-term Growth Perspective": Does the feedback consider the organization’s long-term capacity building or career development?
+    "Possibility of Execution": Are the goals or suggestions in the feedback realistically achievable, considering the organization's current situation and capabilities?
+    "Long-term Growth Perspective": Does the feedback consider the organization's long-term capacity building or career development?
     "Self-directed Induction": Does the feedback encourage the organization to identify or decide on its own problem-solving approach?
 
-{format_instructions}
+**Remember**: Provide a structured JSON response with all 6 categories and their 5 sub-criteria each.
+"""
+
+def generate_langchain_prompt(feedback: str, system_instruction: str = None) -> str:
+    """
+    LangChain용 프롬프트 생성 함수
+    
+    Args:
+        feedback: 평가할 피드백 텍스트
+        system_instruction: 시스템 지시사항 (선택사항)
+        
+    Returns:
+        생성된 프롬프트 문자열
+    """
+    if system_instruction is None:
+        system_instruction = SYSTEM_INSTRUCTION
+    
+    return f"""
+{system_instruction}
+
+{SCORING_PROMPT_TEMPLATE.format(feedback=feedback)}
 """
