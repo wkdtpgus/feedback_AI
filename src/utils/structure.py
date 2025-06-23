@@ -14,8 +14,10 @@ from abc import ABC
 
 # --- 기본 데이터 모델 (공통) ---
 
+
 class BaseItemScore(BaseModel):
     """(공통) 세부 항목 점수 모델"""
+
     item: str = Field(description="항목 이름")
     score: int = Field(description="0 또는 1 점수")
     # 이유 설명 부분 제거 필요
@@ -24,26 +26,32 @@ class BaseItemScore(BaseModel):
 
 class BaseCategoryScore(BaseModel):
     """(공통) 카테고리 점수 모델"""
+
     category: str = Field(description="카테고리 이름")
     items: List[BaseItemScore] = Field(description="항목별 점수 리스트")
     total_score: int = Field(description="카테고리 총점")
 
+
 class FeedbackEvaluation(BaseModel):
     """LLM의 JSON 출력을 파싱하기 위한 Pydantic 중간 모델"""
+
     categories: List[BaseCategoryScore] = Field(description="카테고리별 점수")
     final_score: int = Field(description="LLM이 계산한 최종 점수")
 
 
 # --- 최종 결과 데이터 모델 ---
 
+
 class BaseFeedbackResult(BaseModel, ABC):
     """피드백 결과의 공통 기반 모델 (추상 클래스)"""
+
     total_score: int = Field(description="총점 (0-30)")
     original_feedback: str = Field(description="원본 피드백 텍스트")
 
 
 class GPTFeedbackResult(BaseFeedbackResult):
     """GPT 모델의 피드백 스코어링 결과 (명시적 속성 기반 구조)"""
+
     objective_focus: BaseCategoryScore
     positive_tone: BaseCategoryScore
     future_orientation: BaseCategoryScore
@@ -59,14 +67,14 @@ class GPTFeedbackResult(BaseFeedbackResult):
             "future_orientation": self.future_orientation.total_score,
             "specificity": self.specificity.total_score,
             "clarity": self.clarity.total_score,
-            "recipient_adaptation": self.recipient_adaptation.total_score
+            "recipient_adaptation": self.recipient_adaptation.total_score,
         }
-    
+
     def get_score_summary(self) -> str:
         """점수 요약 문자열 반환"""
         summary = f"총점: {self.total_score}/30\n\n"
         summary += "카테고리별 점수:\n"
-        
+
         # 카테고리 이름과 점수 매핑
         category_names = {
             "objective_focus": "목표 및 결과 중심성",
@@ -74,16 +82,16 @@ class GPTFeedbackResult(BaseFeedbackResult):
             "future_orientation": "미래 지향성 및 실행 가능성",
             "specificity": "구체성: 내용, 맥락 측면",
             "clarity": "명확성: 문장/언어 표현 구조",
-            "recipient_adaptation": "수용자 맞춤성"
+            "recipient_adaptation": "수용자 맞춤성",
         }
-        
+
         category_scores = self.get_category_scores()
         for key, name in category_names.items():
             category_score = category_scores[key]
             summary += f"- {name}: {category_score}/5\n"
-        
+
         return summary
-    
+
     def get_category_explanations(self) -> Dict[str, str]:
         """모든 카테고리별 설명을 딕셔너리로 반환"""
         return {
@@ -92,109 +100,210 @@ class GPTFeedbackResult(BaseFeedbackResult):
             "future_orientation": self.future_orientation.category,
             "specificity": self.specificity.category,
             "clarity": self.clarity.category,
-            "recipient_adaptation": self.recipient_adaptation.category
+            "recipient_adaptation": self.recipient_adaptation.category,
         }
 
 
 class ClaudeFeedbackResult(BaseFeedbackResult):
     """Claude 모델의 피드백 스코어링 결과 (리스트 기반 구조)"""
+
     categories: List[BaseCategoryScore] = Field(description="카테고리별 점수")
     success: bool = Field(default=True, description="분석 성공 여부")
     error: Optional[str] = Field(default=None, description="오류 메시지")
-    final_score: Optional[int] = Field(default=None, description="최종 점수 (total_score와 동일, 호환성 유지용)")
-    
+    final_score: Optional[int] = Field(
+        default=None, description="최종 점수 (total_score와 동일, 호환성 유지용)"
+    )
+
     def __init__(self, **data):
         super().__init__(**data)
         # total_score와 final_score 동기화
-        if self.final_score is None and hasattr(self, 'total_score'):
+        if self.final_score is None and hasattr(self, "total_score"):
             self.final_score = self.total_score
-        elif self.total_score is None and hasattr(self, 'final_score') and self.final_score is not None:
+        elif (
+            self.total_score is None
+            and hasattr(self, "final_score")
+            and self.final_score is not None
+        ):
             self.total_score = self.final_score
-    
 
 
+class GeminiFeedbackResult(BaseFeedbackResult):
+    """Gemini 모델의 피드백 스코링 결과 (명시적 속성 기반 구조)"""
 
-# --- 호환성 변환 함수 ---
+    goal_and_outcome_focus: BaseCategoryScore
+    tone_and_manner: BaseCategoryScore
+    specificity_and_concreteness: BaseCategoryScore
+    clarity_and_structure: BaseCategoryScore
+    recipient_adaptation: BaseCategoryScore
+    future_orientation_and_actionability: BaseCategoryScore
 
-def convert_gpt_to_unified(gpt_result: Any) -> GPTFeedbackResult:
-    """기존 GPT 결과 객체를 통합 구조의 GPTFeedbackResult로 변환"""
-    # 기존 GPT 결과가 dataclass 기반이므로 필요한 변환 수행
-    # 각 카테고리별로 BaseCategoryScore 객체 생성
-    
-    def create_category_score(criterion, name):
-        # 기존 items를 BaseItemScore 리스트로 변환
-        items_list = []
-        
-        # criterion.items가 있는지 확인
-        if hasattr(criterion, 'items') and criterion.items is not None:
-            # 딕셔너리인 경우 (기존 구조)
-            if isinstance(criterion.items, dict):
-                for item_name, item_data in criterion.items.items():
-                    items_list.append(BaseItemScore(
-                        item=item_name,
-                        score=item_data.score,
-                        reason=item_data.reason
-                    ))
-            # 리스트인 경우 (새 구조)
-            elif isinstance(criterion.items, list):
-                for item in criterion.items:
-                    # 각 항목이 BaseItemScore 또는 유사한 구조인지 확인
-                    if hasattr(item, 'item') and hasattr(item, 'score') and hasattr(item, 'reason'):
-                        items_list.append(BaseItemScore(
-                            item=item.item,
-                            score=item.score,
-                            reason=item.reason
-                        ))
-        
-        # 점수 계산 방식 확인
-        category_score = criterion.score if hasattr(criterion, 'score') else \
-                         criterion.total_score if hasattr(criterion, 'total_score') else 0
-        
-        return BaseCategoryScore(
-            category=name,
-            total_score=category_score,
-            items=items_list
+    def get_total_score(self) -> int:
+        """총점수 반환"""
+        return self.total_score
+
+    def get_categories(self) -> List[str]:
+        """모든 카테고리 이름 목록 반환"""
+        return [
+            "goal_and_outcome_focus",
+            "tone_and_manner",
+            "specificity_and_concreteness",
+            "clarity_and_structure",
+            "recipient_adaptation",
+            "future_orientation_and_actionability",
+        ]
+
+    def get_category_score(self, category: str) -> int:
+        """특정 카테고리의 점수 반환"""
+        category_mapping = {
+            "goal_and_outcome_focus": self.goal_and_outcome_focus.total_score,
+            "tone_and_manner": self.tone_and_manner.total_score,
+            "specificity_and_concreteness": self.specificity_and_concreteness.total_score,
+            "clarity_and_structure": self.clarity_and_structure.total_score,
+            "recipient_adaptation": self.recipient_adaptation.total_score,
+            "future_orientation_and_actionability": self.future_orientation_and_actionability.total_score,
+        }
+        return category_mapping.get(category, 0)
+
+    def get_category_summary(self, category: str) -> str:
+        """특정 카테고리의 요약 설명 반환"""
+        category_mapping = {
+            "goal_and_outcome_focus": self.goal_and_outcome_focus.category,
+            "tone_and_manner": self.tone_and_manner.category,
+            "specificity_and_concreteness": self.specificity_and_concreteness.category,
+            "clarity_and_structure": self.clarity_and_structure.category,
+            "recipient_adaptation": self.recipient_adaptation.category,
+            "future_orientation_and_actionability": self.future_orientation_and_actionability.category,
+        }
+        return category_mapping.get(category, "")
+
+    def get_category_scores(self) -> Dict[str, int]:
+        """모든 카테고리별 점수를 딕셔너리로 반환"""
+        return {
+            "goal_and_outcome_focus": self.goal_and_outcome_focus.total_score,
+            "tone_and_manner": self.tone_and_manner.total_score,
+            "specificity_and_concreteness": self.specificity_and_concreteness.total_score,
+            "clarity_and_structure": self.clarity_and_structure.total_score,
+            "recipient_adaptation": self.recipient_adaptation.total_score,
+            "future_orientation_and_actionability": self.future_orientation_and_actionability.total_score,
+        }
+
+    def get_score_summary(self) -> str:
+        """점수 요약 문자열 반환"""
+        summary = f"총점: {self.total_score}/30\n\n"
+        summary += "카테고리별 점수:\n"
+
+        # 카테고리 이름과 점수 매핑
+        category_names = {
+            "goal_and_outcome_focus": "목표 및 결과 중심성",
+            "tone_and_manner": "표현의 톤과 자세",
+            "specificity_and_concreteness": "구체성: 내용, 맥락 측면",
+            "clarity_and_structure": "명확성: 문장/언어 표현 구조",
+            "recipient_adaptation": "수용자 맞춤성",
+            "future_orientation_and_actionability": "미래 지향성 및 실행 가능성",
+        }
+
+        category_scores = self.get_category_scores()
+        for key, name in category_names.items():
+            category_score = category_scores[key]
+            summary += f"- {name}: {category_score}/5\n"
+
+        return summary
+
+    def get_category_explanations(self) -> Dict[str, str]:
+        """모든 카테고리별 설명을 딕셔너리로 반환"""
+        return {
+            "goal_and_outcome_focus": self.goal_and_outcome_focus.category,
+            "tone_and_manner": self.tone_and_manner.category,
+            "specificity_and_concreteness": self.specificity_and_concreteness.category,
+            "clarity_and_structure": self.clarity_and_structure.category,
+            "recipient_adaptation": self.recipient_adaptation.category,
+            "future_orientation_and_actionability": self.future_orientation_and_actionability.category,
+        }
+
+
+def convert_gemini_to_unified(gemini_result: Dict[str, Any]) -> GeminiFeedbackResult:
+    """Gemini 모델의 결과를 통합 구조의 GeminiFeedbackResult로 변환"""
+    # 카테고리 이름 매핑 (Gemini 프롬프트의 카테고리명 -> 내부 변수명)
+    category_mapping = {
+        "Goal and Outcome Focus": "goal_and_outcome_focus",
+        "Tone and Manner": "tone_and_manner",
+        "Specificity and Concreteness": "specificity_and_concreteness",
+        "Clarity and Structure": "clarity_and_structure",
+        "Recipient Adaptation": "recipient_adaptation",
+        "Future Orientation and Actionability": "future_orientation_and_actionability",
+    }
+
+    # 피드백 평가 결과 파싱
+    feedback_scoring = gemini_result.get("feedback_scoring", {})
+    categories_data = feedback_scoring.get("categories", [])
+
+    # 카테고리별 BaseCategoryScore 객체 생성
+    category_scores = {}
+
+    for category_data in categories_data:
+        category_name = category_data.get("category")
+        internal_name = category_mapping.get(category_name)
+
+        if not internal_name:
+            continue
+
+        # 항목별 점수 생성
+        items = []
+        for item_data in category_data.get("items", []):
+            item = BaseItemScore(
+                item=item_data.get("item", ""),
+                score=item_data.get("score", 0),
+                reason=item_data.get("reason", ""),
+            )
+            items.append(item)
+
+        # 카테고리 점수 생성
+        category_score = BaseCategoryScore(
+            category=category_name,
+            items=items,
+            total_score=category_data.get("total_score", 0),
         )
-    
-    # 통합 구조의 GPTFeedbackResult 객체 생성
-    return GPTFeedbackResult(
-        objective_focus=create_category_score(gpt_result.objective_focus, "목표 및 결과 중심성"),
-        positive_tone=create_category_score(gpt_result.positive_tone, "표현의 톤과 자세"),
-        future_orientation=create_category_score(gpt_result.future_orientation, "미래 지향성 및 실행 가능성"),
-        specificity=create_category_score(gpt_result.specificity, "구체성: 내용, 맥락 측면"),
-        clarity=create_category_score(gpt_result.clarity, "명확성: 문장/언어 표현 구조"),
-        recipient_adaptation=create_category_score(gpt_result.recipient_adaptation, "수용자 맞춤성"),
-        total_score=gpt_result.total_score,
-        original_feedback=gpt_result.original_feedback
+
+        category_scores[internal_name] = category_score
+
+    # 최종 결과 객체 생성
+    result = GeminiFeedbackResult(
+        total_score=gemini_result.get("total_score", 0),
+        original_feedback=gemini_result.get("original_feedback", ""),
+        **category_scores,
     )
+
+    return result
 
 
 def convert_claude_to_unified(claude_result: Any) -> ClaudeFeedbackResult:
     """기존 Claude 결과 객체를 통합 구조의 ClaudeFeedbackResult로 변환"""
     # 각 카테고리를 BaseCategoryScore로 변환
     categories = []
-    
+
     for category in claude_result.categories:
         # 각 항목을 BaseItemScore로 변환
         items = []
         for item in category.items:
-            items.append(BaseItemScore(
-                item=item.item,
-                score=item.score,
-                reason=item.reason or ""
-            ))
-        
-        categories.append(BaseCategoryScore(
-            category=category.category,
-            total_score=category.total_score,
-            items=items
-        ))
-    
+            items.append(
+                BaseItemScore(
+                    item=item.item, score=item.score, reason=item.reason or ""
+                )
+            )
+
+        categories.append(
+            BaseCategoryScore(
+                category=category.category,
+                total_score=category.total_score,
+                items=items,
+            )
+        )
+
     # 통합 구조의 ClaudeFeedbackResult 객체 생성
     return ClaudeFeedbackResult(
         categories=categories,
         total_score=claude_result.final_score,
         original_feedback=claude_result.original_feedback or "",
         success=claude_result.success,
-        error=claude_result.error
+        error=claude_result.error,
     )

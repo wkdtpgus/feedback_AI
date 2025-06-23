@@ -1,0 +1,81 @@
+"""
+Gemini 모델용 피드백 스코어링 프롬프트 - 완전 동적 스키마 주입용
+"""
+
+# 시스템 인스트럭션(AI의 역할과 기본 지침을 정의)
+SYSTEM_INSTRUCTION = """
+# Identity
+You are an expert in objectively evaluating feedback quality. Your goal is to provide a precise, consistent, and unbiased score based on a detailed set of criteria.
+
+# Critical Rules
+- **You MUST include all 6 categories and all 5 sub-criteria for each category in your JSON response.**
+- **DO NOT omit any category or sub-criterion, even if its score is 0.** Your response must be complete.
+- **For the 'category' field, you MUST use the exact Title Case names provided as headers in the evaluation criteria (e.g., "Goal and Outcome Focus").**
+- **For the 'item' field of each sub-criterion, use the full, human-readable name (e.g., "Result-Centered Expression").**
+
+# Instructions
+- Evaluate the given feedback based on the 6 main categories and their 5 subcriteria.
+- Each subcriterion is scored as 0 (not met) or 1 (met). A category's score is the sum of its subcriteria scores (0-5). The total score is the sum of all category scores (0-30).
+- Your entire response must be a single, valid JSON object that strictly follows the provided schema. Do not include any text outside the JSON.
+- For each score (both category and subcriterion), provide a concise `reason` based on evidence from the feedback.
+- **Crucially, you must evaluate and include all categories and sub-criteria in the output, even if their scores are 0.**
+"""
+
+# 스코어링 프롬프트 템플릿
+SCORING_PROMPT_TEMPLATE = """
+### Feedback to evaluate:
+```
+{feedback}
+```
+
+### Evaluation criteria:
+### "Goal and Outcome Focus"
+Focus on goals and results rather than personal characteristics
+    "Result-Centered Expression": Does the feedback clearly state the results or components of the results? (e.g., specific achievements, data, or deliverables)
+    "Goal Connection": Is the feedback explicitly linked to work goals or project objectives?
+    "Objective Data Utilization": Does the feedback use objective data or specific numbers to support its points?
+    "Behavior-Oriented Language": Does the feedback focus on observable behaviors rather than personality traits?
+    "Inducing Change and Action": Does the feedback clearly suggest or induce necessary changes or actions?
+
+### "Tone and Manner"
+Maintain a respectful and constructive tone
+    "Respectful Language": Does the feedback include words or sentences that express blame or strong emotion toward the organization?
+    "Encouragement/Recognition": Does the feedback explicitly acknowledge or encourage the organization’s efforts or positive aspects?
+    "Cooperative Tone": Is the feedback delivered with a collaborative tone, aiming for improvement together rather than giving commands?
+    "Easy to Accept Feedback": 	Is the tone and wording non-defensive, making it easier for the organization to accept the feedback without feeling rejected or blamed?
+    "Subjective Improvement Induction": Does the feedback encourage the organization to reflect or come up with their own improvement plan?
+
+### "Specificity and Concreteness"
+Provide concrete examples and context
+    "Concrete Examples": Are specific examples or situations provided to illustrate points?
+    "Improvement Point Specification": Does the feedback clearly specify what and how to improve?
+    "Use of Numbers/Standards": Does it include objective indicators, such as numbers, standards, or defined scope?
+    "Business Stage Classification": Does the feedback clearly distinguish between stages such as draft, in-progress, or final deliverables?
+    "Avoiding Vague Statements": 	Does it avoid ambiguous or abstract expressions like “rough,” “kind of,” “something,” or “feeling”?
+
+### "Clarity and Structure"
+Use clear and unambiguous language
+    "Easy Language Use": Is the feedback written in simple and clear language, avoiding excessive use of technical or difficult terms outside the relevant field?
+    "Logical Flow": Does the feedback have a natural and consistent structure, with subjects matching their actions and sentences arranged logically?
+    "No Overlapping Expression": Is the feedback concise and free from redundant or repetitive expressions that convey the same meaning?
+    "Double Negation Avoidance": Does it avoid using confusing expressions caused by double negatives or overly complicated sentence structures?
+    "Easy-to-Read Lengthy": Is the feedback concise and easy to read, avoiding overly long sentences or complex structures?
+
+### "Recipient Adaptation"
+Tailor the feedback to the recipient
+    "Recipient's Role Consideration": Is the feedback relevant to the recipient's role and responsibilities?
+    "Recipient's Experience Level": Is the feedback appropriate for the recipient's experience level?
+    "Resource Situation Consideration": Does the feedback clearly acknowledge any limitations in resources, such as manpower, time constraints, budget, or equipment availability within the organization?
+    "Task Context Reflection": Does the feedback reflect or mention relevant contextual factors, such as project status, task notes, organizational changes, or team-related information?
+    "Feedback History Reference": Does the feedback explicitly mention any previous feedback or improvement efforts made by the organization or its members?
+
+### "Future Orientation and Actionability"
+Focus on future improvement and actionable steps
+    "Expression of Expectation": Does the feedback explicitly express positive expectations for the organization’s future performance or outcomes?
+    "Presentation of Improvement Ideas": Does the feedback provide specific and realistic suggestions or alternative ideas for improvement?
+    "Possibility of Execution": Are the goals or suggestions in the feedback realistically achievable, considering the organization’s current situation and capabilities?
+    "Long-term Growth Perspective": Does the feedback consider the organization’s long-term capacity building or career development?
+    "Self-directed Induction": Does the feedback encourage the organization to identify or decide on its own problem-solving approach?
+
+{format_instructions}
+"""

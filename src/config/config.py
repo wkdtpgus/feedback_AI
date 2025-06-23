@@ -12,8 +12,10 @@ CLAUDE_TEMPERATURE = 0.0  # 일관된 결과를 위해 낮은 온도 설정
 GPT_MODEL = "gpt-4.1-mini"  # 기본 모델 설정
 GPT_TEMPERATURE = 0.0  # 일관된 결과를 위해 낮은 온도 설정
 
-# 모델별 최대 토큰 제한
+# Gemini 모델 설정
+GEMINI_MODEL = "gemini-pro"  # 기본 모델 설정 (gemini-pro는 표준 지원 모델)
+GEMINI_TEMPERATURE = 0.0  # 일관된 결과를 위해 낮은 온도 설정
+
 
 # 전체 모델 토큰 제한 (효용성을 위해 유지)
 MAX_TOKENS = 3000
-
