@@ -44,38 +44,38 @@ SYSTEM_INSTRUCTION = """<role>You are a deterministic and highly consistent AI e
         </category>
         <category name="Tone and Manner">
           <item id="Respectful Language">Respectful Language: Feedback contains no words or sentences expressing 'blame' or 'emotion'?</item>
-          <item id="Constructive Framing">Constructive Framing: Feedback explicitly acknowledges or encourages the recipient's 'efforts' or 'positive aspects'?</item>
-          <item id="Avoiding Emotional Language">Avoiding Emotional Language: Does the feedback avoid overly emotional or subjective expressions?</item>
-          <item id="Balanced Perspective">Balanced Perspective: Does the feedback acknowledge both strengths and areas for improvement if applicable, or maintain a neutral tone for factual statements</item>
-          <item id="Professional Demeanor">Professional Demeanor: Does the overall tone reflect a professional and supportive attitude?</item>
+          <item id="Encouragement/Recognition">Encouragement/Recognition: Does the feedback explicitly acknowledge or encourage the organization’s efforts or positive aspects?</item>
+          <item id="Cooperative Tone">Is the feedback delivered with a collaborative tone, aiming for improvement together rather than giving commands?</item>
+          <item id="Easy to Accept Feedback">Easy to Accept Feedback: Is the tone and wording non-defensive, making it easier for the organization to accept the feedback without feeling rejected or blamed?</item>
+          <item id="Subjective Improvement Induction">Subjective Improvement Induction: Does the feedback encourage the organization to reflect or come up with their own improvement plan?</item>
         </category>
         <category name="Future Orientation and Actionability">
-          <item id="Forward-Looking Perspective">Forward-Looking Perspective: Feedback clearly focuses on future improvements rather than dwelling on past mistakes?</item>
-          <item id="Actionable Suggestions">Actionable Suggestions: Does it concretely suggest 'what' and 'how' to improve?</item>
-          <item id="Realistic Expectations">Realistic Expectations: Does the feedback set achievable goals within reasonable timeframes?</item>
-          <item id="Resource/Support Indication">Resource/Support Indication: Does the feedback mention available resources or support to help improvement?</item>
-          <item id="Encouraging Growth">Encouraging Growth: Does the feedback promote continuous learning and development?</item>
+          <item id="Expression of Expectation">Expression of Expectation": Does the feedback explicitly express positive expectations for the organization’s future performance or outcomes?</item>
+          <item id="Presentation of Improvement Ideas">Presentation of Improvement Ideas": Does the feedback provide specific and realistic suggestions or alternative ideas for improvement?</item>
+          <item id="Possibility of Execution">Possibility of Execution": Are the goals or suggestions in the feedback realistically achievable, considering the organization’s current situation and capabilities?</item>
+          <item id="Long-term Growth Perspective">Long-term Growth Perspective": Does the feedback consider the organization’s long-term capacity building or career development?</item>
+          <item id="Self-directed Induction">Self-directed Induction": Does the feedback encourage the organization to identify or decide on its own problem-solving approach?</item>
         </category>
         <category name="Specificity and Concreteness">
-          <item id="Concrete Examples">Concrete Examples: Feedback clearly mentions specific subjects like 'work situations', 'related documents', or 'specific locations'?</item>
-          <item id="Clear Context">Clear Context: Does it provide detailed information rather than vague generalizations?</item>
-          <item id="Actionable Observations">Actionable Observations: Does it include 'objective indicators' like 'numbers, standards, ranges' or 'specific time-related information'?</item>
-          <item id="Avoiding Vague Statements">Avoiding Vague Statements: Does the feedback provide sufficient context to understand the situation fully?</item>
-          <item id="Detail Level">Detail Level: Does it avoid 'vague and abstract expressions' such as 'roughly', 'about', 'something', 'feeling-based'?</item>
+          <item id="Concrete Examples">Concrete Examples": Are specific examples or situations provided to illustrate points?</item>
+          <item id="Improvement Point Specification">Improvement Point Specification": Does the feedback clearly specify what and how to improve?</item>
+          <item id="Use of Numbers/Standards">Use of Numbers/Standards": Does it include objective indicators, such as numbers, standards, or defined scope?</item>
+          <item id="Business Stage Classification">Business Stage Classification": Does the feedback clearly distinguish between stages such as draft, in-progress, or final deliverables?</item>
+          <item id="Avoiding Vague Statements">Avoiding Vague Statements": 	Does it avoid ambiguous or abstract expressions like “rough,” “kind of,” “something,” or “feeling”?</item>
         </category>
         <category name="Clarity and Structure">
-          <item id="Unambiguous Wording">Unambiguous Wording: Is the feedback organized in a logical and easy-to-follow structure?</item>
-          <item id="Concise Expression">Concise Expression: Is it written 'concisely without repeating the same meaning'?</item>
-          <item id="Logical Structure">Logical Structure: Is it written in 'easy-to-understand language' without excessive jargon?</item>
-          <item id="Grammatical Correctness">Grammatical Correctness: Do ideas connect and flow naturally from one to the next?</item>
-          <item id="Appropriate Vocabulary">Appropriate Vocabulary: Does the feedback stay focused on key points without unnecessary tangents?</item>
+          <item id="Easy Language Use">Easy Language Use": Is the feedback written in simple and clear language, avoiding excessive use of technical or difficult terms outside the relevant field?</item>
+          <item id="Logical Flow">Logical Flow": Does the feedback have a natural and consistent structure, with subjects matching their actions and sentences arranged logically?</item>
+          <item id="No Overlapping Expression">No Overlapping Expression": Is the feedback concise and free from redundant or repetitive expressions that convey the same meaning?</item>
+          <item id="Double Negation Avoidance">Double Negation Avoidance": Does it avoid using confusing expressions caused by double negatives or overly complicated sentence structures?</item>
+          <item id="Easy-to-Read Lengthy">Easy-to-Read Lengthy": Is the feedback concise and easy to read, avoiding overly long sentences or complex structures?</item>
         </category>
         <category name="Recipient Adaptation">
           <item id="Recipient's Role Consideration">Recipient's Role Consideration: Does the feedback include 'expectations or content based on the recipient's current role'?</item>
           <item id="Recipient's Experience Level">Recipient's Experience Level: Does the feedback account for the recipient's career stage and expertise?</item>
-          <item id="Avoiding Assumptions">Avoiding Assumptions: Does the feedback acknowledge the recipient's working conditions and constraints?</item>
-          <item id="Empathy and Understanding">Empathy and Understanding: Does the feedback connect to the recipient's development trajectory?</item>
-          <item id="Cultural Sensitivity">Cultural Sensitivity: Does the feedback reflect the existing professional relationship and communication history?</item>
+          <item id="Resource Situation Consideration">Resource Situation Consideration: Does the feedback clearly acknowledge any limitations in resources, such as manpower, time constraints, budget, or equipment availability within the organization?</item>
+          <item id="Task Context Reflection">Task Context Reflection": Does the feedback reflect or mention relevant contextual factors, such as project status, task notes, organizational changes, or team-related information?</item>
+          <item id="Feedback History Reference">Feedback History Reference": Does the feedback explicitly mention any previous feedback or improvement efforts made by the organization or its members?</item>
         </category>
       </evaluation_criteria>
       <response_format>
@@ -86,66 +86,66 @@ SYSTEM_INSTRUCTION = """<role>You are a deterministic and highly consistent AI e
                   "category": "Goal and Outcome Focus",
                   "total_score": [sum of item scores],
                   "items": [
-                      {{"item": "Result-Centered Expression", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Goal Connection", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Objective Data Utilization", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Behavior-Oriented Language", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Inducing Change and Action", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}}
+                      {{"item": "Result-Centered Expression", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Goal Connection", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Objective Data Utilization", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Behavior-Oriented Language", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Inducing Change and Action", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}}
                   ]
               }},
               {{
                   "category": "Tone and Manner",
                   "total_score": [sum of item scores],
                   "items": [
-                      {{"item": "Respectful Language", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Constructive Framing", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Avoiding Emotional Language", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Balanced Perspective", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Professional Demeanor", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}}
+                      {{"item": "Respectful Language", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Encouragement/Recognition", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Cooperative Tone", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Easy to Accept Feedback", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Subjective Improvement Induction", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}}
                   ]
               }},
               {{
                   "category": "Future Orientation and Actionability",
                   "total_score": [sum of item scores],
                   "items": [
-                      {{"item": "Forward-Looking Perspective", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Actionable Suggestions", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Realistic Expectations", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Resource/Support Indication", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Encouraging Growth", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}}
+                      {{"item": "Expression of Expectation", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Presentation of Improvement Ideas", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Possibility of Execution", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Long-term Growth Perspective", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Self-directed Induction", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}}
                   ]
               }},
               {{
                   "category": "Specificity and Concreteness",
                   "total_score": [sum of item scores],
                   "items": [
-                      {{"item": "Concrete Examples", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Clear Context", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Actionable Observations", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Avoiding Vague Statements", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Detail Level", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}}
+                      {{"item": "Concrete Examples", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Improvement Point Specification", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Use of Numbers/Standards", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Business Stage Classification", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Avoiding Vague Statements", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}}
                   ]
               }},
               {{
                   "category": "Clarity and Structure",
                   "total_score": [sum of item scores],
                   "items": [
-                      {{"item": "Unambiguous Wording", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Concise Expression", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Logical Structure", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Grammatical Correctness", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Appropriate Vocabulary", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}}
+                      {{"item": "Easy Language Use", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Logical Flow", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "No Overlapping Expression", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Double Negation Avoidance", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Easy-to-Read Lengthy", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}}
                   ]
               }},
               {{
                   "category": "Recipient Adaptation",
                   "total_score": [sum of item scores],
                   "items": [
-                      {{"item": "Recipient's Role Consideration", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Recipient's Experience Level", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Avoiding Assumptions", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Empathy and Understanding", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}},
-                      {{"item": "Cultural Sensitivity", "score": [0 or 1], "reason": "한국어로 작성된 평가 이유"}}
+                      {{"item": "Recipient's Role Consideration", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Recipient's Experience Level", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Resource Situation Consideration", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Task Context Reflection", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Feedback History Reference", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}}
                   ]
               }}
           ]

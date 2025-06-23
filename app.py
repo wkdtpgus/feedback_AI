@@ -10,80 +10,7 @@ from typing import Dict, Any, Optional
 from src.config.config import CLAUDE_MODEL, GPT_MODEL, GPT_TEMPERATURE, MAX_TOKENS
 from src.models.scoring_engine.claude.claude_scorer import ClaudeFeedbackScorer
 from src.models.scoring_engine.gpt.gpt_scorer import GPTFeedbackScorer
-
-# 영어 카테고리명을 한글로 변환하는 통합 사전
-CATEGORY_TRANSLATION = {
-    # GPT 카테고리
-    "objective_focus": "목표 및 결과 중심성",
-    "Objective Focus": "목표 및 결과 중심성",
-    "positive_tone": "긍정적 어조",
-    "Positive Tone": "긍정적 어조",
-    "future_orientation": "미래 지향성",
-    "Future Orientation": "미래 지향성",
-    "specificity": "구체성",
-    "Specificity": "구체성",
-    "clarity": "명확성",
-    "Clarity": "명확성",
-    "recipient_adaptation": "수용자 적응성",
-    "Recipient Adaptation": "수용자 적응성",
-    # Claude 카테고리 - 최신 버전
-    "Goal and Outcome Focus": "목표 및 결과 중심성",
-    "Tone and Manner": "표현의 톤과 방식",
-    "Future Orientation and Actionability": "미래 지향성 및 행동성",
-    "Specificity and Concreteness": "구체성 및 상세성",
-    "Clarity and Structure": "명확성 및 구조",
-    "Recipient Adaptation": "수용자 적응성",
-}
-
-# 평가 항목명 한글 번역 통합 사전
-ITEM_TRANSLATION = {
-    # Goal and Outcome Focus
-    "Result-Centered Expression": "결과 중심 표현",
-    "Goal Connection": "목표와의 연결성",
-    "Objective Data Utilization": "객관적 데이터 활용",
-    "Behavior-Oriented Language": "행동 중심 언어",
-    "Inducing Change and Action": "변화와 행동 유도",
-    "Inducing Change And Action": "변화와 행동 유도",  # 대소문자 변형 추가
-    # Tone and Manner
-    "Respectful Language": "존중하는 언어",
-    "Constructive Framing": "건설적 프레이밍",
-    "Avoiding Emotional Language": "감정적 표현 회피",
-    "Balanced Perspective": "균형있는 관점",
-    "Professional Demeanor": "전문적 태도",
-    # Future Orientation and Actionability
-    "Forward-Looking Perspective": "미래지향적 관점",
-    "Actionable Suggestions": "실행가능한 제안",
-    "Realistic Expectations": "현실적 기대치",
-    "Resource/Support Indication": "자원/지원 제시",
-    "Encouraging Growth": "성장 장려",
-    # Specificity and Concreteness
-    "Concrete Examples": "구체적 예시",
-    "Clear Context": "맥락 정보",
-    "Actionable Observations": "실행가능한 관찰",
-    "Avoiding Vague Statements": "모호한 표현 회피",
-    "Detail Level": "세부사항 수준",
-    # Clarity and Structure
-    "Unambiguous Wording": "명확한 표현",
-    "Concise Expression": "간결한 표현",
-    "Logical Structure": "논리적 구조",
-    "Grammatical Correctness": "문법적 정확성",
-    "Appropriate Vocabulary": "적절한 어휘",
-    # Recipient Adaptation
-    "Recipient's Role Consideration": "수신자 역할 고려",
-    "Recipient'S Role Consideration": "수신자 역할 고려",  # 대소문자 변형 추가
-    "Recipient's Experience Level": "수신자 경험 수준",
-    "Recipient'S Experience Level": "수신자 경험 수준",  # 대소문자 변형 추가
-    "Avoiding Assumptions": "가정 회피",
-    "Avoiding Assumptions": "가정 회피",  # 대소문자 변형 추가
-    "Empathy and Understanding": "공감과 이해",
-    "Empathy And Understanding": "공감과 이해",  # 대소문자 변형 추가
-    "Cultural Sensitivity": "문화적 민감성",
-    # 기존 항목들(필요한 경우 사용)
-    "Connection to work objectives": "업무 목표와 연결",
-    "Evidence of performance/non-performance": "성과/비성과 근거 언급",
-    "Focus on actions rather than individuals": "개인이 아닌 행위 지적",
-    "Encouragement of behavior change": "행동 변화 장려",
-}
+from src.utils.translation_utils import translate_category, translate_item
 
 # API KEY 정보로드
 load_dotenv()
@@ -224,7 +151,7 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                     # GPT 결과 처리
                     result = response
 
-                # 파일 상단에 정의된 통합 CATEGORY_TRANSLATION 사전 사용
+                # translation_utils.py에 정의된 translate_category 함수 사용
 
                 # 애니메이션 효과를 위한 점수 표시
                 if final_score > 0:
@@ -263,9 +190,7 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                         # Claude 모델은 Pydantic 모델을 사용하므로 항상 category 속성이 있음
 
                         # 카테고리 이름 한글로 번역하여 표시
-                        category_name = CATEGORY_TRANSLATION.get(
-                            category.category, category.category
-                        )
+                        category_name = translate_category(category.category)
 
                         with st.expander(f"{category_name} ({category.total_score}/5)"):
                             # Claude 모델은 Pydantic 모델을 사용하므로 항상 items 속성이 있음
@@ -280,7 +205,7 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                                     st.warning("항목 이름 정보가 없습니다.")
                                     continue
                                 # 전역 항목 번역 사전 사용
-                                item_name = ITEM_TRANSLATION.get(item.item, item.item)
+                                item_name = translate_item(item.item)
                                 items.append(item_name)
                                 # 점수가 없으면 0으로 처리
                                 item_scores.append(
@@ -327,10 +252,7 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                         category_obj = getattr(result, category_attr)
 
                         # 카테고리 이름 한글로 번역 (통합 사전 사용)
-                        category_name = category_attr.replace("_", " ").title()
-                        translated_name = CATEGORY_TRANSLATION.get(
-                            category_name, category_name
-                        )
+                        category_name = translate_category(category_attr)
 
                         # 카테고리 점수 가져오기 (통합 구조에서는 total_score 사용)
                         category_score = (
@@ -338,7 +260,7 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                             category_obj.score if hasattr(category_obj, "score") else 0
                         )
 
-                        with st.expander(f"{translated_name} ({category_score}/5)"):
+                        with st.expander(f"{category_name} ({category_score}/5)"):
                             # 카테고리 이유 표시
                             if hasattr(category_obj, "reason") and category_obj.reason:
                                 st.write(f"평가 이유: {category_obj.reason}")
@@ -361,9 +283,7 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                                             continue
                                             
                                         # 번역 사전에서 항목명 찾기
-                                        translated_item_name = ITEM_TRANSLATION.get(
-                                            item_name, item_name
-                                        )
+                                        translated_item_name = translate_item(item_name)
                                         
                                         # 점수와 이유 추출
                                         item_score = item.score if hasattr(item, 'score') else 0
@@ -375,7 +295,7 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                                 else:
                                     # 기존 딕셔너리 형태의 items 처리
                                     for item_key, item_data in category_obj.items.items():
-                                        # 항목명 추출 및 번역 (ITEM_TRANSLATION 사전 사용)
+                                        # 항목명 추출 및 번역 (translate_item 함수 사용)
                                         # GPT 결과에서는 이미 항목명이 "Concrete Examples"와 같은 형식으로 제공됨
                                         if (
                                             isinstance(item_data, dict)
@@ -388,9 +308,7 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                                             item_name = item_key.replace("_", " ").title()
 
                                         # 번역 사전에서 항목명 찾기
-                                        translated_item_name = ITEM_TRANSLATION.get(
-                                            item_name, item_name
-                                        )
+                                        translated_item_name = translate_item(item_name)
 
                                         # 점수와 이유 추출
                                         if hasattr(item_data, "score"):
