@@ -18,7 +18,7 @@ from langchain_openai import ChatOpenAI
 from src.utils.structure import GPTFeedbackResult, BaseCategoryScore, BaseItemScore
 from src.config.config import GPT_MODEL, GPT_TEMPERATURE, MAX_TOKENS
 from src.prompts.scoring.gpt.gpt_prompts_eng import SYSTEM_INSTRUCTION, SCORING_PROMPT_TEMPLATE
-from src.utils.storage_utils import setup_save_directory, save_gpt_result
+from src.utils.storage_utils import setup_save_directory, save_result
 from src.utils.structure import FeedbackEvaluation # Pydantic 모델
 from langchain_core.output_parsers import PydanticOutputParser # Updated import
 from dataclasses import asdict
@@ -64,7 +64,7 @@ class GPTFeedbackScorer:
         self.max_tokens = max_tokens if max_tokens is not None else MAX_TOKENS
         self.save_results = save_results
 
-        if self.save_results:
+        if self.save_results: # 결과 저장옵션이 true일때만 gpt로 저장디렉토리 설정
             self.save_dir = setup_save_directory("gpt")
 
         # PydanticOutputParser 초기화 (FeedbackEvaluation 모델 사용)
@@ -105,37 +105,13 @@ class GPTFeedbackScorer:
 
             # 3. 결과 저장
             if self.save_results:
-                save_gpt_result(result, self.save_dir)
+                save_result(result, "gpt", self.save_dir)
             
             return result
         except Exception as e:
             logger.error(f"피드백 스코어링 중 오류 발생: {e}")
             logger.error(traceback.format_exc()) # 상세 오류 로깅
-            
-            # 오류 결과 생성 및 저장
-            error_result = self._create_error_result(feedback, str(e))
-            if self.save_results:
-                save_gpt_result(error_result, self.save_dir)
-            return error_result
-
-    def _create_error_result(self, original_feedback: str, error_message: str) -> GPTFeedbackResult:
-        """오류 발생 시 기본 FeedbackScoreResult 객체를 생성합니다."""
-        default_category = BaseCategoryScore(
-            category="Error",
-            items=[],
-            total_score=0
-        )
-        
-        return GPTFeedbackResult(
-            objective_focus=default_category,
-            positive_tone=default_category,
-            future_orientation=default_category,
-            specificity=default_category,
-            clarity=default_category,
-            recipient_adaptation=default_category,
-            total_score=0,
-            original_feedback=original_feedback
-        )
+            return None
 
     def _create_score_result(self, parsed_eval: FeedbackEvaluation, original_feedback: str) -> GPTFeedbackResult:
         """
@@ -152,39 +128,48 @@ class GPTFeedbackScorer:
                 "Future Orientation and Actionability": "future_orientation",
             }
 
+            # 카테고리별 점수(BaseCategoryScore)를 저장할 딕셔너리 생성 (키: 내부 필드명)
             category_scores: Dict[str, BaseCategoryScore] = {}
-
+            
+            # LLM이 반환한 평가 결과(parsed_eval.categories)의 각 카테고리에 대해 반복
             for pydantic_category in parsed_eval.categories:
+                # 해당 카테고리의 세부 항목들을 BaseItemScore로 변환하여 리스트로 만듦
                 items_list = [
                     BaseItemScore(item=item.item, score=item.score, reason=item.reason)
                     for item in pydantic_category.items
-                ] if pydantic_category.items else []
+                ] if pydantic_category.items else [] # 항목이 없으면 빈 리스트
 
+                # 카테고리별 점수 재계산(세부항목 점수의 합)
                 category_recalculated_score = sum(item.score for item in items_list)
 
+                # BaseCategoryScore 객체 생성(카테고리 이름, 세부항목 리스트, 총점을 담음)
                 category_score = BaseCategoryScore(
                     category=pydantic_category.category,
                     items=items_list,
                     total_score=category_recalculated_score
                 )
 
+                # 카테고리별 점수를 저장할 딕셔너리에 추가
+                # llm 카테고리명(한글 등)을 내부 필드명으로 매핑(ex. objective_focus)
                 field_name = category_name_to_field.get(pydantic_category.category)
+
+                # 매핑된 필드명이 있으면 딕셔너리에 저장, 없으면 경고 로깅
                 if field_name:
                     category_scores[field_name] = category_score
                 else:
                     logger.warning(f"Unrecognized category name '{pydantic_category.category}' from LLM.")
 
+            # 재계산된 총점 계산(모든 카테고리 총점을 합산해 전체 총점 계산)
             recalculated_total_score = sum(cs.total_score for cs in category_scores.values())
 
-            default_category = BaseCategoryScore(category="Missing", items=[], total_score=0)
-
+            # 내부 필드명별로 값을 할당해 GPTFeedbackResult 객체 생성 및 반환
             return GPTFeedbackResult(
-                objective_focus=category_scores.get("objective_focus", default_category),
-                positive_tone=category_scores.get("positive_tone", default_category),
-                future_orientation=category_scores.get("future_orientation", default_category),
-                specificity=category_scores.get("specificity", default_category),
-                clarity=category_scores.get("clarity", default_category),
-                recipient_adaptation=category_scores.get("recipient_adaptation", default_category),
+                objective_focus=category_scores["objective_focus"],
+                positive_tone=category_scores["positive_tone"],
+                future_orientation=category_scores["future_orientation"],
+                specificity=category_scores["specificity"],
+                clarity=category_scores["clarity"],
+                recipient_adaptation=category_scores["recipient_adaptation"],
                 total_score=recalculated_total_score,
                 original_feedback=original_feedback
             )
@@ -192,4 +177,4 @@ class GPTFeedbackScorer:
         except Exception as ex:
             logger.error(f"결과 객체 생성 중 오류 발생 (_create_score_result): {ex}")
             logger.error(traceback.format_exc())
-            return self._create_error_result(original_feedback, str(ex))
+            return None
