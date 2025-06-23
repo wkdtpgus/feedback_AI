@@ -34,6 +34,10 @@ ENV/
 # Environment variables
 .env
 
+# Google Cloud Service Account Key
+thetimecollabo-38646deba34a.json
+
+
 # Jupyter Notebook
 .ipynb_checkpoints
 
