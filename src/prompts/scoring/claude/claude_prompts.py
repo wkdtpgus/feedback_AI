@@ -45,9 +45,9 @@ SYSTEM_INSTRUCTION = """<role>You are a deterministic and highly consistent AI e
         <category name="Tone and Manner">
           <item id="Respectful Language">Respectful Language: Feedback contains no words or sentences expressing 'blame' or 'emotion'?</item>
           <item id="Constructive Framing">Constructive Framing: Feedback explicitly acknowledges or encourages the recipient's 'efforts' or 'positive aspects'?</item>
-          <item id="Avoiding Emotional Language">Avoiding Emotional Language: Is the tone cooperative, suggesting 'improvement together' rather than commanding?</item>
-          <item id="Balanced Perspective">Balanced Perspective: Is the tone or expression of the feedback structured so the recipient does not feel 'defensive' or 'resistant'?</item>
-          <item id="Professional Demeanor">Professional Demeanor: Does the feedback encourage the recipient to 'think' or 'propose' their own 'improvement methods'?</item>
+          <item id="Avoiding Emotional Language">Avoiding Emotional Language: Does the feedback avoid overly emotional or subjective expressions?</item>
+          <item id="Balanced Perspective">Balanced Perspective: Does the feedback acknowledge both strengths and areas for improvement if applicable, or maintain a neutral tone for factual statements</item>
+          <item id="Professional Demeanor">Professional Demeanor: Does the overall tone reflect a professional and supportive attitude?</item>
         </category>
         <category name="Future Orientation and Actionability">
           <item id="Forward-Looking Perspective">Forward-Looking Perspective: Feedback clearly focuses on future improvements rather than dwelling on past mistakes?</item>

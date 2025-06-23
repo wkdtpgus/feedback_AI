@@ -18,7 +18,9 @@ class BaseItemScore(BaseModel):
     """(공통) 세부 항목 점수 모델"""
     item: str = Field(description="항목 이름")
     score: int = Field(description="0 또는 1 점수")
+    # 이유 설명 부분 제거 필요
     reason: str = Field(description="점수에 대한 설명")
+
 
 class BaseCategoryScore(BaseModel):
     """(공통) 카테고리 점수 모델"""
@@ -109,40 +111,7 @@ class ClaudeFeedbackResult(BaseFeedbackResult):
         elif self.total_score is None and hasattr(self, 'final_score') and self.final_score is not None:
             self.total_score = self.final_score
     
-    def get_category_by_name(self, category_name: str) -> Optional[BaseCategoryScore]:
-        """카테고리 이름으로 카테고리 점수 객체 찾기"""
-        for category in self.categories:
-            if category.category == category_name:
-                return category
-        return None
-    
-    def get_category_scores(self) -> Dict[str, int]:
-        """모든 카테고리별 점수를 딕셔너리로 반환"""
-        return {category.category: category.total_score for category in self.categories}
-    
-    def get_item_scores(self, category_name: str) -> Dict[str, int]:
-        """특정 카테고리의 항목별 점수를 딕셔너리로 반환"""
-        category = self.get_category_by_name(category_name)
-        if category:
-            return {item.item: item.score for item in category.items}
-        return {}
-    
-    def get_item_reasons(self, category_name: str) -> Dict[str, str]:
-        """특정 카테고리의 항목별 이유를 딕셔너리로 반환"""
-        category = self.get_category_by_name(category_name)
-        if category:
-            return {item.item: item.reason for item in category.items}
-        return {}
-    
-    def get_score_summary(self) -> str:
-        """점수 요약 문자열 반환"""
-        summary = f"총점: {self.total_score}/30\n\n"
-        summary += "카테고리별 점수:\n"
-        
-        for category in self.categories:
-            summary += f"- {category.category}: {category.total_score}/5\n"
-        
-        return summary
+
 
 
 # --- 호환성 변환 함수 ---
