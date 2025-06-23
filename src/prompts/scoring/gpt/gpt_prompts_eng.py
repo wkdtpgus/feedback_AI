@@ -40,43 +40,43 @@ Focus on goals and results rather than personal characteristics
 
 ### "Tone and Manner"
 Maintain a respectful and constructive tone
-    "Respectful Language": Is the language used respectful and considerate of the recipient?
-    "Constructive Framing": Is the feedback framed constructively, aiming for improvement rather than blame?
-    "Avoiding Emotional Language": Does the feedback avoid overly emotional or subjective expressions?
-    "Balanced Perspective": Does the feedback acknowledge both strengths and areas for improvement if applicable, or maintain a neutral tone for factual statements?
-    "Professional Demeanor": Does the overall tone reflect a professional and supportive attitude?
+    "Respectful Language": Does the feedback include words or sentences that express blame or strong emotion toward the organization?
+    "Encouragement/Recognition": Does the feedback explicitly acknowledge or encourage the organization’s efforts or positive aspects?
+    "Cooperative Tone": Is the feedback delivered with a collaborative tone, aiming for improvement together rather than giving commands?
+    "Easy to Accept Feedback": 	Is the tone and wording non-defensive, making it easier for the organization to accept the feedback without feeling rejected or blamed?
+    "Subjective Improvement Induction": Does the feedback encourage the organization to reflect or come up with their own improvement plan?
 
 ### "Specificity and Concreteness"
 Provide concrete examples and context
     "Concrete Examples": Are specific examples or situations provided to illustrate points?
-    "Clear Context": Is the context of the feedback (e.g., project, timeframe, situation) clear?
-    "Actionable Observations": Are the observations specific enough to be actionable?
-    "Avoiding Vague Statements": Does the feedback avoid generalizations or vague assertions?
-    "Detail Level": Is the level of detail appropriate for the situation and recipient?
+    "Improvement Point Specification": Does the feedback clearly specify what and how to improve?
+    "Use of Numbers/Standards": Does it include objective indicators, such as numbers, standards, or defined scope?
+    "Business Stage Classification": Does the feedback clearly distinguish between stages such as draft, in-progress, or final deliverables?
+    "Avoiding Vague Statements": 	Does it avoid ambiguous or abstract expressions like “rough,” “kind of,” “something,” or “feeling”?
 
 ### "Clarity and Structure"
 Use clear and unambiguous language
-    "Unambiguous Wording": Is the language clear, direct, and easy to understand?
-    "Concise Expression": Is the feedback concise and to the point, without unnecessary jargon?
-    "Logical Structure": Is the feedback organized logically and coherently?
-    "Grammatical Correctness": Is the feedback grammatically correct and free of typos?
-    "Appropriate Vocabulary": Is the vocabulary used appropriate for the recipient's understanding?
+    "Easy Language Use": Is the feedback written in simple and clear language, avoiding excessive use of technical or difficult terms outside the relevant field?
+    "Logical Flow": Does the feedback have a natural and consistent structure, with subjects matching their actions and sentences arranged logically?
+    "No Overlapping Expression": Is the feedback concise and free from redundant or repetitive expressions that convey the same meaning?
+    "Double Negation Avoidance": Does it avoid using confusing expressions caused by double negatives or overly complicated sentence structures?
+    "Easy-to-Read Lengthy": Is the feedback concise and easy to read, avoiding overly long sentences or complex structures?
 
 ### "Recipient Adaptation"
 Tailor the feedback to the recipient
     "Recipient's Role Consideration": Is the feedback relevant to the recipient's role and responsibilities?
     "Recipient's Experience Level": Is the feedback appropriate for the recipient's experience level?
-    "Avoiding Assumptions": Does the feedback avoid making unverified assumptions about the recipient?
-    "Empathy and Understanding": Does the feedback show empathy and understanding of the recipient's perspective?
-    "Cultural Sensitivity": Is the feedback culturally sensitive and inclusive?
+    "Resource Situation Consideration": Does the feedback clearly acknowledge any limitations in resources, such as manpower, time constraints, budget, or equipment availability within the organization?
+    "Task Context Reflection": Does the feedback reflect or mention relevant contextual factors, such as project status, task notes, organizational changes, or team-related information?
+    "Feedback History Reference": Does the feedback explicitly mention any previous feedback or improvement efforts made by the organization or its members?
 
 ### "Future Orientation and Actionability"
 Focus on future improvement and actionable steps
-    "Forward-Looking Perspective": Does the feedback focus on future actions and improvements rather than dwelling on past mistakes?
-    "Actionable Suggestions": Are specific, actionable suggestions for improvement provided?
-    "Realistic Expectations": Are the suggested actions and expectations realistic and achievable?
-    "Resource/Support Indication": Does the feedback offer or indicate resources or support for improvement if needed?
-    "Encouraging Growth": Does the feedback encourage learning and professional growth?
+    "Expression of Expectation": Does the feedback explicitly express positive expectations for the organization’s future performance or outcomes?
+    "Presentation of Improvement Ideas": Does the feedback provide specific and realistic suggestions or alternative ideas for improvement?
+    "Possibility of Execution": Are the goals or suggestions in the feedback realistically achievable, considering the organization’s current situation and capabilities?
+    "Long-term Growth Perspective": Does the feedback consider the organization’s long-term capacity building or career development?
+    "Self-directed Induction": Does the feedback encourage the organization to identify or decide on its own problem-solving approach?
 
 {format_instructions}
 """
