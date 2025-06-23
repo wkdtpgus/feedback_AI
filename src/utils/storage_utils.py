@@ -196,148 +196,38 @@ def create_claude_error_response(
 
 
 # --- GPT 관련 함수 ---
-
-def setup_gpt_save_directory():
-    """
-    GPT 결과 저장을 위한 디렉토리를 설정하고 생성합니다.
-    
-    Returns:
-        str: 생성된 저장 디렉토리 경로
-    """
-    return setup_save_directory("gpt")
-
-
 def save_gpt_result(result: Any, save_dir: str, model_name: Optional[str] = None, feedback_text: Optional[str] = None) -> Dict:
     """
     GPT 평가 결과를 JSON 파일로 저장합니다.
-
-    Args:
-        result: 평가 결과 객체 또는 에러 정보 딕셔너리
-        save_dir: 저장 디렉토리 경로
-        model_name: 사용된 모델 이름
-        feedback_text: 원본 피드백 텍스트
-
-    Returns:
-        Dict: 저장 결과 정보
+    Claude 저장 함수처럼 간결하게 리팩토링됨.
     """
     try:
-        # 타임스탬프 생성
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
         # 에러 정보인 경우 (딕셔너리 형태)
         if isinstance(result, dict) and 'error' in result:
-            # 에러 정보를 저장할 데이터 구조 생성
-            data = {
+            logger.error(f"피드백 저장 실패: {result.get('error', 'Unknown error')}")
+            return {
                 "success": False,
                 "error": result.get('error', 'Unknown error'),
                 "timestamp": result.get('timestamp', datetime.now().isoformat()),
                 "feedback_text": result.get('feedback', feedback_text)
             }
-            
-            # 파일명에 error 표시 추가
-            filename = f"feedback_score_error_{timestamp}.json"
-        
-        # 정상 결과인 경우 (FeedbackScoreResult 객체)
-        else:
-            # 새로운 JSON 구조 생성
-            feedback_scoring = []
-            
-            # 카테고리별 점수 및 설명 추가 - 객체 속성 동적 확인
-            # result 객체의 속성 중 CategoryScore 형태인 것만 처리
-            for attr_name, attr_value in result.__dict__.items():
-                # CategoryScore 형태의 속성만 처리 (점수와 설명이 있는 속성)
-                if hasattr(attr_value, 'score') or hasattr(attr_value, 'total_score'):
-                    category_key = attr_name
-                    category_score = attr_value
-                    
-                    # 카테고리 표시 이름 - 원래 이름 사용
-                    category_display_name = category_key.replace('_', ' ').title()
-                    
-                    items_for_json = {}
-                    
-                    # 서브크라이테리아 점수 추가
-                    if hasattr(category_score, 'items'):
-                        # items가 딕셔너리인 경우
-                        if isinstance(category_score.items, dict):
-                            for sub_key, sub_data in category_score.items.items():
-                                # 서브크라이테리아 표시 이름
-                                sub_display_name = sub_key.replace('_', ' ').title()
-                                
-                                items_for_json[sub_key] = {
-                                    "name": sub_display_name,
-                                    "score": sub_data.score,
-                                    "reason": sub_data.reason
-                                }
-                        # items가 리스트인 경우
-                        elif isinstance(category_score.items, list):
-                            for item in category_score.items:
-                                if hasattr(item, 'item') and hasattr(item, 'score') and hasattr(item, 'reason'):
-                                    sub_key = item.item
-                                    sub_display_name = sub_key.replace('_', ' ').title()
-                                    
-                                    items_for_json[sub_key] = {
-                                        "name": sub_display_name,
-                                        "score": item.score,
-                                        "reason": item.reason
-                                    }
-                    
-                    # 카테고리 총점 계산
-                    total_score = category_score.total_score if hasattr(category_score, 'total_score') else \
-                                 category_score.score if hasattr(category_score, 'score') else 0
-                    
-                    category_data = {
-                        "category": category_display_name,
-                        "items": items_for_json,
-                        "total_score": total_score
-                    }
-                    
-                    feedback_scoring.append(category_data)
-            
-            # 최종 데이터 구조 생성
-            data = {
-                "success": True,
-                "result": {
-                    "feedback_scoring": feedback_scoring,
-                    "final_score": result.total_score if hasattr(result, 'total_score') else 0
-                },
-                "final_score": result.total_score if hasattr(result, 'total_score') else 0,
-                "feedback_text": feedback_text or (result.original_feedback if hasattr(result, 'original_feedback') else None)
-            }
-            
-            # 일반 파일명 사용
-            filename = f"feedback_score_{timestamp}.json"
+
+        #파일명 및 경로 생성
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = f"feedback_score_{timestamp}.json"
         file_path = os.path.join(save_dir, filename)
 
-        # JSON 파일로 저장
-        with open(file_path, "w", encoding="utf-8") as f:
+        # 결과 객체는 항상 Pydantic 모델로 가정
+        # result는 pydantic모델 객체(dict 메서드 지원 ~ 일반 딕셔너리로 변환)
+        # 해당 딕셔너리는 JSON으로 변환 가능
+        data = result.dict()
+
+        with open(file_path, "w", encoding="utf-8") as f: #JSON파일로 저장(지정한 경로에 파일을 쓰기모드-w-로 오픈)
             json.dump(data, f, ensure_ascii=False, indent=2)
 
         logger.info(f"결과가 저장되었습니다: {file_path}")
-        # 성공 결과 반환
-        return {"success": True, "file_path": file_path, "result": data["result"]}
+        return {"success": True, "file_path": file_path, "result": data}
 
     except Exception as e:
         logger.error(f"결과 저장 중 오류 발생: {str(e)}")
-        logger.error(traceback.format_exc())
         return {"success": False, "error": str(e)}
-
-
-def create_gpt_error_response(feedback_text: str = "", error_message: str = "") -> Dict:
-    """
-    오류 발생 시 기본 오류 응답을 생성합니다.
-    
-    Args:
-        feedback_text: 원본 피드백 텍스트
-        error_message: 오류 메시지
-
-    Returns:
-        Dict: 기본 오류 응답 구조
-    """
-    logger.warning(f"오류 발생: {error_message}")
-    
-    return {
-        "success": False,
-        "error": f"피드백 분석 오류: {error_message}",
-        "timestamp": datetime.now().isoformat(),
-        "feedback": feedback_text
-    }
