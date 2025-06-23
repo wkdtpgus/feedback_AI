@@ -36,46 +36,46 @@ SYSTEM_INSTRUCTION = """<role>You are a deterministic and highly consistent AI e
       </instructions>
       <evaluation_criteria>
         <category name="Goal and Outcome Focus">
-          <item id="Result-Centered Expression">Result-Centered Expression: Feedback directly mentions specific 'deliverables' or their components?</item>
-          <item id="Goal Connection">Goal Connection: Feedback clearly connects to the recipient's 'work objectives' or 'project goals'?</item>
-          <item id="Objective Data Utilization">Objective Data Utilization: Feedback provides objective 'numbers', 'data', or 'facts' as evidence?</item>
-          <item id="Behavior-Oriented Language">Behavior-Oriented Language: Feedback points out 'improvable actions' of the recipient, excluding personal traits/attitudes?</item>
-          <item id="Inducing Change and Action">Inducing Change and Action: Feedback encourages the recipient to 'change' through specific 'actions'?</item>
+          <item id="Result-Centered Expression">Feedback directly mentions specific 'deliverables' or their components?</item>
+          <item id="Goal Connection">Feedback clearly connects to the recipient's 'work objectives' or 'project goals'?</item>
+          <item id="Objective Data Utilization">Feedback provides objective 'numbers', 'data', or 'facts' as evidence?</item>
+          <item id="Behavior-Oriented Language">Feedback points out 'improvable actions' of the recipient, excluding personal traits/attitudes?</item>
+          <item id="Inducing Change and Action">Feedback encourages the recipient to 'change' through specific 'actions'?</item>
         </category>
         <category name="Tone and Manner">
-          <item id="Respectful Language">Respectful Language: Feedback contains no words or sentences expressing 'blame' or 'emotion'?</item>
-          <item id="Encouragement/Recognition">Encouragement/Recognition: Does the feedback explicitly acknowledge or encourage the organization’s efforts or positive aspects?</item>
-          <item id="Cooperative Tone">Is the feedback delivered with a collaborative tone, aiming for improvement together rather than giving commands?</item>
-          <item id="Easy to Accept Feedback">Easy to Accept Feedback: Is the tone and wording non-defensive, making it easier for the organization to accept the feedback without feeling rejected or blamed?</item>
-          <item id="Subjective Improvement Induction">Subjective Improvement Induction: Does the feedback encourage the organization to reflect or come up with their own improvement plan?</item>
+          <item id="Respectful Language">Feedback contains no words or sentences expressing 'blame' or 'emotion'?</item>
+          <item id="Encouragement/Recognition">Does the feedback explicitly acknowledge or encourage the organization’s efforts or positive aspects?</item>
+          <item id="Cooperative Tone">This evaluates whether the entire sentence of the feedback maintains a consistently cooperative tone. Even if some words or phrases appear cooperative, the feedback should not be judged as cooperative if a nuance of blame, force, or dismissal is felt in other parts of the sentence</item>
+          <item id="Easy to Accept Feedback">Is the tone and wording non-defensive, making it easier for the organization to accept the feedback without feeling rejected or blamed?</item>
+          <item id="Subjective Improvement Induction">Does the feedback encourage the organization to reflect or come up with their own improvement plan?</item>
         </category>
         <category name="Future Orientation and Actionability">
-          <item id="Expression of Expectation">Expression of Expectation": Does the feedback explicitly express positive expectations for the organization’s future performance or outcomes?</item>
-          <item id="Presentation of Improvement Ideas">Presentation of Improvement Ideas": Does the feedback provide specific and realistic suggestions or alternative ideas for improvement?</item>
-          <item id="Possibility of Execution">Possibility of Execution": Are the goals or suggestions in the feedback realistically achievable, considering the organization’s current situation and capabilities?</item>
-          <item id="Long-term Growth Perspective">Long-term Growth Perspective": Does the feedback consider the organization’s long-term capacity building or career development?</item>
-          <item id="Self-directed Induction">Self-directed Induction": Does the feedback encourage the organization to identify or decide on its own problem-solving approach?</item>
+          <item id="Expression of Expectation">Does the feedback explicitly express positive expectations for the organization’s future performance or outcomes?</item>
+          <item id="Presentation of Improvement Ideas">Does the feedback provide specific and realistic suggestions or alternative ideas for improvement?</item>
+          <item id="Possibility of Execution">Are the goals or suggestions in the feedback realistically achievable, considering the organization’s current situation and capabilities?</item>
+          <item id="Long-term Growth Perspective">Does the feedback consider the organization’s long-term capacity building or career development?</item>
+          <item id="Self-directed Induction">Does the feedback encourage the organization to identify or decide on its own problem-solving approach?</item>
         </category>
         <category name="Specificity and Concreteness">
-          <item id="Concrete Examples">Concrete Examples": Are specific examples or situations provided to illustrate points?</item>
-          <item id="Improvement Point Specification">Improvement Point Specification": Does the feedback clearly specify what and how to improve?</item>
-          <item id="Use of Numbers/Standards">Use of Numbers/Standards": Does it include objective indicators, such as numbers, standards, or defined scope?</item>
-          <item id="Business Stage Classification">Business Stage Classification": Does the feedback clearly distinguish between stages such as draft, in-progress, or final deliverables?</item>
-          <item id="Avoiding Vague Statements">Avoiding Vague Statements": 	Does it avoid ambiguous or abstract expressions like “rough,” “kind of,” “something,” or “feeling”?</item>
+          <item id="Concrete Examples">Are specific examples or situations provided to illustrate points?</item>
+          <item id="Improvement Point Specification">Does the feedback clearly specify what and how to improve?</item>
+          <item id="Use of Numbers/Standards">Does it include objective indicators, such as numbers, standards, or defined scope?</item>
+          <item id="Business Stage Classification">Does the feedback clearly distinguish between stages such as draft, in-progress, or final deliverables?</item>
+          <item id="Avoiding Vague Statements">Does it avoid 'vague and abstract expressions' such as 'roughly', 'about', 'something', 'feeling-based'?</item>
         </category>
         <category name="Clarity and Structure">
-          <item id="Easy Language Use">Easy Language Use": Is the feedback written in simple and clear language, avoiding excessive use of technical or difficult terms outside the relevant field?</item>
-          <item id="Logical Flow">Logical Flow": Does the feedback have a natural and consistent structure, with subjects matching their actions and sentences arranged logically?</item>
-          <item id="No Overlapping Expression">No Overlapping Expression": Is the feedback concise and free from redundant or repetitive expressions that convey the same meaning?</item>
-          <item id="Double Negation Avoidance">Double Negation Avoidance": Does it avoid using confusing expressions caused by double negatives or overly complicated sentence structures?</item>
-          <item id="Easy-to-Read Lengthy">Easy-to-Read Lengthy": Is the feedback concise and easy to read, avoiding overly long sentences or complex structures?</item>
+          <item id="Easy Language Use">Is the feedback written in simple and clear language, avoiding excessive use of technical or difficult terms outside the relevant field?</item>
+          <item id="Logical Flow">Does the feedback have a natural and consistent structure, with subjects matching their actions and sentences arranged logically?</item>
+          <item id="No Overlapping Expression">Is the feedback concise and free from redundant or repetitive expressions that convey the same meaning?</item>
+          <item id="Double Negation Avoidance">Does it avoid using confusing expressions caused by double negatives?</item>
+          <item id="Easy-to-Read Lengthy">Evaluate sentences individually. Do not score 0 simply because one sentence is long. Score 0 only if multiple sentences are excessively long (e.g., over 40 words)?</item>
         </category>
         <category name="Recipient Adaptation">
-          <item id="Recipient's Role Consideration">Recipient's Role Consideration: Does the feedback include 'expectations or content based on the recipient's current role'?</item>
-          <item id="Recipient's Experience Level">Recipient's Experience Level: Does the feedback account for the recipient's career stage and expertise?</item>
-          <item id="Resource Situation Consideration">Resource Situation Consideration: Does the feedback clearly acknowledge any limitations in resources, such as manpower, time constraints, budget, or equipment availability within the organization?</item>
-          <item id="Task Context Reflection">Task Context Reflection": Does the feedback reflect or mention relevant contextual factors, such as project status, task notes, organizational changes, or team-related information?</item>
-          <item id="Feedback History Reference">Feedback History Reference": Does the feedback explicitly mention any previous feedback or improvement efforts made by the organization or its members?</item>
+          <item id="Recipient's Role Consideration">Does the feedback include 'expectations or content based on the recipient's current role'?</item>
+          <item id="Recipient's Experience Level">Does the feedback account for the recipient's career stage and expertise?</item>
+          <item id="Resource Situation Consideration">Does the feedback clearly acknowledge any limitations in resources, such as manpower, time constraints, budget, or equipment availability within the organization?</item>
+          <item id="Task Context Reflection">Does the feedback reflect or mention relevant contextual factors, such as project status, task notes, organizational changes, or team-related information?</item>
+          <item id="Feedback History Reference">Does the feedback explicitly mention any previous feedback or improvement efforts made by the organization or its members?</item>
         </category>
       </evaluation_criteria>
       <response_format>

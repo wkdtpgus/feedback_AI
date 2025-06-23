@@ -40,13 +40,8 @@ if not os.environ.get("GOOGLE_CLOUD_PROJECT"):
         "Set it via .env or via SERVICE_ACCOUNT_JSON."
     )
 
-# Other optional vars
-os.environ.setdefault(
-    "GOOGLE_GENAI_USE_VERTEXAI", os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "True")
-)
-os.environ.setdefault(
-    "GOOGLE_CLOUD_LOCATION", os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1")
-)
+# .env 파일에서 환경 변수 로드
+# GOOGLE_GENAI_USE_VERTEXAI, GOOGLE_CLOUD_LOCATION 등의 변수는 .env 파일에서 설정됨
 # ----------------------------------------------------------------
 
 # Genai 클라이언트 초기화 (Vertex AI 사용)
