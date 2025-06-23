@@ -7,9 +7,10 @@ from dotenv import load_dotenv
 from typing import Dict, Any, Optional
 
 # 임포트 경로 설정 후 임포트
-from src.config.config import CLAUDE_MODEL, GPT_MODEL, GPT_TEMPERATURE, MAX_TOKENS
+from src.config.config import CLAUDE_MODEL, GPT_MODEL, GEMINI_MODEL, GPT_TEMPERATURE, MAX_TOKENS
 from src.models.scoring_engine.claude.claude_scorer import ClaudeFeedbackScorer
 from src.models.scoring_engine.gpt.gpt_scorer import GPTFeedbackScorer
+from src.models.scoring_engine.gemini.gemini_scorer import GeminiFeedbackScorer
 from src.utils.translation_utils import translate_category, translate_item
 
 # API KEY 정보로드
@@ -21,6 +22,8 @@ if os.getenv("ANTHROPIC_API_KEY") is None:
     api_keys_missing.append("ANTHROPIC_API_KEY")
 if os.getenv("OPENAI_API_KEY") is None:
     api_keys_missing.append("OPENAI_API_KEY")
+if os.getenv("GOOGLE_APPLICATION_CREDENTIALS") is None or os.getenv("GOOGLE_CLOUD_PROJECT") is None:
+    api_keys_missing.append("GOOGLE_APPLICATION_CREDENTIALS 또는 GOOGLE_CLOUD_PROJECT")
 
 if api_keys_missing:
     st.error(f"다음 환경 변수가 설정되지 않았습니다: {', '.join(api_keys_missing)}")
@@ -40,7 +43,7 @@ with st.sidebar:
     st.header("설정")
     model_type = st.radio(
         "모델 타입 선택",
-        ["Claude", "GPT"],
+        ["Claude", "GPT", "Gemini"],
         index=0,
     )
 
@@ -53,11 +56,19 @@ with st.sidebar:
             ],
             index=0,
         )
-    else:  # GPT 모델
+    elif model_type == "GPT":  # GPT 모델
         model_name = st.selectbox(
             "GPT 모델 선택",
             [
                 GPT_MODEL,  # config에서 가져온 기본 모델
+            ],
+            index=0,
+        )
+    else:  # Gemini 모델
+        model_name = st.selectbox(
+            "Gemini 모델 선택",
+            [
+                GEMINI_MODEL,  # config에서 가져온 기본 모델
             ],
             index=0,
         )
@@ -103,14 +114,20 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                 is_success = response and (
                     hasattr(response, "success") and response.success
                 )
-            else:  # GPT 모델
+            elif model_type == "GPT":  # GPT 모델
                 scorer = GPTFeedbackScorer(model_name=model_name, max_tokens=MAX_TOKENS)
                 response = scorer.score_feedback(feedback_text)
                 # GPT 스코러는 FeedbackScoreResult 객체를 반환
                 is_success = response is not None
+            else:  # Gemini 모델
+                scorer = GeminiFeedbackScorer(model_name=model_name, max_tokens=MAX_TOKENS)
+                response = scorer.score_feedback(feedback_text)
+                # Gemini 스코러는 FeedbackScoreResult 객체를 반환
+                is_success = response is not None
 
             if is_success and (
                 model_type == "Claude"
+                or model_type == "Gemini"
                 or (
                     model_type == "GPT"
                     and hasattr(response, "total_score")
@@ -118,8 +135,8 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                 )
             ):
                 # 모델 타입에 따라 다른 방식으로 결과 처리
-                if model_type == "Claude":
-                    # Claude 스코러는 Pydantic 모델 객체를 반환함
+                if model_type == "Claude" or model_type == "Gemini":
+                    # Claude/Gemini 스코러는 Pydantic 모델 객체를 반환함
                     result = response
 
                     # 결과가 없는 경우 처리
@@ -135,10 +152,12 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                     # 파일 경로 표시
                     if hasattr(response, "file_path") and response.file_path:
                         st.success(f"결과가 저장되었습니다: {response.file_path}")
+                    else:
+                        st.success(f"결과가 저장되었습니다")
 
                     # 카테고리별 점수 표시 준비
                     has_categories = bool(result.categories)
-                else:  # GPT 모델
+                elif model_type == "GPT":  # GPT 모델
                     # 현재 결과를 세션 상태에 저장
                     st.session_state.current_result = response
 
@@ -150,6 +169,7 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
 
                     # GPT 결과 처리
                     result = response
+                
 
                 # translation_utils.py에 정의된 translate_category 함수 사용
 
@@ -177,7 +197,7 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
 
                 # 모델 타입에 따라 다른 방식으로 상세 분석 결과 표시
                 if (
-                    model_type == "Claude"
+                    (model_type == "Claude" or model_type == "Gemini")
                     and hasattr(result, "categories")
                     and result.categories
                 ):
@@ -187,13 +207,13 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                     # 전역 변수로 정의된 번역 사전 사용
 
                     for category in result.categories:
-                        # Claude 모델은 Pydantic 모델을 사용하므로 항상 category 속성이 있음
+                        # Claude/Gemini 모델은 Pydantic 모델을 사용하므로 항상 category 속성이 있음
 
                         # 카테고리 이름 한글로 번역하여 표시
                         category_name = translate_category(category.category)
 
                         with st.expander(f"{category_name} ({category.total_score}/5)"):
-                            # Claude 모델은 Pydantic 모델을 사용하므로 항상 items 속성이 있음
+                            # Claude/Gemini 모델은 Pydantic 모델을 사용하므로 항상 items 속성이 있음
 
                             # 항목별 점수를 표로 표시
                             items = []
@@ -347,7 +367,11 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                                     st.dataframe(item_df, use_container_width=True)
 
             else:
-                if model_type == "Claude" and response and response.error:
+                if model_type == "Claude" and response and hasattr(response, "error") and response.error:
+                    st.error(f"피드백 분석 실패: {response.error}")
+                elif model_type == "Gemini" and response and hasattr(response, "error") and response.error:
+                    st.error(f"피드백 분석 실패: {response.error}")
+                elif model_type == "GPT" and response and hasattr(response, "error") and response.error:
                     st.error(f"피드백 분석 실패: {response.error}")
                 else:
                     st.error("피드백 분석 실패: 알 수 없는 오류가 발생했습니다.")
