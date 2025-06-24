@@ -1,0 +1,7 @@
+﻿feedback_index,feedback_text,total_score,objective_focus,positive_tone,specificity,clarity,recipient_adaptation,future_orientation,strengths,improvements,error,model
+1,이번 프로젝트 회고 중에서 디자이너로서 보여준 문제 해결력는 훌륭했어요. 다만 시간 관리도 함께 고민해보면 좋겠습니다.,16,3,5,1,4,0,3,,,,GPT
+2,요즘 1~3년차로서 보여주는 태도와 실행력이 좋아요. 특히 데이터 기반 접근 덕분에 팀 분위기가 좋아졌어요.,15,3,4,1,4,2,1,,,,GPT
+3,신입로서 현재 보여주는 역량은 기대 이상입니다. 특히 문제 해결력는 확실한 강점으로 자리 잡고 있어요. 다만 데이터 해석 정확도는 아직 개선 여지가 있어 보여요. 해당 부분을 개선하기 위해 인프런의 <pm을 위한 데이터분석 강의>를 수강해보세요. 훨씬 더 좋은 퍼포먼스를 낼 수 있을 거예요.,19,4,5,2,4,2,2,,,,GPT
+1,이번 프로젝트 회고 중에서 디자이너로서 보여준 문제 해결력는 훌륭했어요. 다만 시간 관리도 함께 고민해보면 좋겠습니다.,0,0,0,0,0,0,0,,,'FeedbackEvaluation' object has no attribute 'total_score',Gemini
+2,요즘 1~3년차로서 보여주는 태도와 실행력이 좋아요. 특히 데이터 기반 접근 덕분에 팀 분위기가 좋아졌어요.,0,0,0,0,0,0,0,,,'FeedbackEvaluation' object has no attribute 'total_score',Gemini
+3,신입로서 현재 보여주는 역량은 기대 이상입니다. 특히 문제 해결력는 확실한 강점으로 자리 잡고 있어요. 다만 데이터 해석 정확도는 아직 개선 여지가 있어 보여요. 해당 부분을 개선하기 위해 인프런의 <pm을 위한 데이터분석 강의>를 수강해보세요. 훨씬 더 좋은 퍼포먼스를 낼 수 있을 거예요.,0,0,0,0,0,0,0,,,'FeedbackEvaluation' object has no attribute 'total_score',Gemini
