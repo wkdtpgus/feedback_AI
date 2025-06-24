@@ -77,6 +77,24 @@ Focus on future improvement and actionable steps
     "Long-term Growth Perspective": Does the feedback consider the organization's long-term capacity building or career development?
     "Self-directed Induction": Does the feedback encourage the organization to identify or decide on its own problem-solving approach?
 
+### Expected JSON Output Format Example:
+**Note: The following is a partial example to show the required structure. Your final output MUST contain all 6 categories and all of their sub-items as specified in the rules.**
+     {{
+          "final_score": [sum of all category total scores],
+          "categories": [
+              {{
+                  "category": "Goal and Outcome Focus",
+                  "total_score": [sum of item scores],
+                  "items": [
+                      {{"item": "Result-Centered Expression", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Goal Connection", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Objective Data Utilization", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Behavior-Oriented Language", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Inducing Change and Action", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}}
+                  ]
+              }}
+          ]
+      }}
 **Remember**: Provide a structured JSON response with all 6 categories and their 5 sub-criteria each.
 """
 
