@@ -66,4 +66,5 @@ src/data/feedback_scores/gemini/*.json
 !src/data/feedback_scores/gemini/.gitkeep
 data/feedback_scores/*.csv
 data/feedback_scores/*.json
+data/feedback_scores/*.xlsx
 !data/feedback_scores/.gitkeep
