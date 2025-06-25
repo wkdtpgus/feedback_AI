@@ -62,12 +62,34 @@ Use clear and unambiguous language
     "Easy-to-Read Lengthy": Is the feedback concise and easy to read, avoiding overly long sentences or complex structures?
 
 ### "Recipient Adaptation"
-Tailor the feedback to the recipient
-    "Recipient's Role Consideration": Is the feedback relevant to the recipient's role and responsibilities?
-    "Recipient's Experience Level": Is the feedback appropriate for the recipient's experience level?
-    "Resource Situation Consideration": Does the feedback clearly acknowledge any limitations in resources, such as manpower, time constraints, budget, or equipment availability within the organization?
-    "Task Context Reflection": Does the feedback reflect or mention relevant contextual factors, such as project status, task notes, organizational changes, or team-related information?
-    "Feedback History Reference": Does the feedback explicitly mention any previous feedback or improvement efforts made by the organization or its members?
+Tailor the feedback to the recipient and specific context.
+**When generating feedback, ensure you consider the following aspects comprehensively:**
+
+    1. **Recipient's Role Consideration:**
+        * Is the feedback directly relevant to the recipient's **specific role, responsibilities, and the expected contributions** for that role?
+        * **What is the recipient's exact job title or role (e.g., Junior Developer, Team Lead, New Hire)?**
+        * **Crucially, does the feedback explicitly connect to the unique duties, accountability, and performance indicators expected of this particular role?**
+        * **IMPORTANT: Do NOT apply general standards to the recipient's role. The feedback MUST be tailored to the specific, nuanced expectations of their individual position.**
+
+    2.  **Recipient's Experience Level:**
+        * Is the feedback appropriate and actionable for the recipient's current experience level?
+        * **How long has the recipient been working in this field or at this position (e.g., Less than 6 months, 1-3 years, 5+ years)?**
+        * **Has the recipient received similar feedback before, and if so, what was it about?**
+
+    3.  **Resource Situation Consideration:**
+        * Does the feedback clearly acknowledge any limitations in resources, such as manpower, time constraints, budget, or equipment availability within the organization?
+        * **Specify any known resource limitations relevant to the task or project.**
+
+    4.  **Task Context Reflection:**
+        * Does the feedback thoroughly reflect or mention relevant contextual factors, such as project status, specific task notes, recent organizational changes, or team-related information?
+        * **What is the specific goal of this task/project?**
+        * **What is the current status of the project (e.g., early stage, in progress, near completion)?**
+        * **Were there any recent organizational changes or specific instructions relevant to this task?**
+        * **Are there any team-specific issues (e.g., short-staffed, specific technical challenges) that influenced the task?**
+
+    5.  **Feedback History Reference:**
+        * Does the feedback explicitly mention any previous feedback or improvement efforts made by the organization or its members?
+        * **If applicable, reference specific prior feedback or improvement initiatives that relate to the current feedback.**
 
 ### "Future Orientation and Actionability"
 Focus on future improvement and actionable steps
