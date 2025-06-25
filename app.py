@@ -12,6 +12,7 @@ from src.models.scoring_engine.claude.claude_scorer import ClaudeFeedbackScorer
 from src.models.scoring_engine.gpt.gpt_scorer import GPTFeedbackScorer
 from src.models.scoring_engine.gemini.gemini_scorer import GeminiFeedbackScorer
 from src.utils.translation_utils import translate_category, translate_item
+from src.utils.feedback_collector import GitHubFeedbackCollector
 
 # API KEY 정보로드
 load_dotenv()
@@ -377,3 +378,98 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                     st.error("피드백 분석 실패: 알 수 없는 오류가 발생했습니다.")
         except Exception as e:
             st.error(f"오류 발생: {str(e)}")
+
+# 사용자 피드백 수집 섹션
+st.markdown("---")
+st.subheader("💬 서비스 개선을 위한 피드백")
+
+# 피드백 수집기 초기화
+feedback_collector = GitHubFeedbackCollector()
+
+# 피드백 섹션 UI
+col1, col2 = st.columns([2, 1])
+
+with col1:
+    with st.expander("서비스에 대한 의견을 남겨주세요", expanded=False):
+        st.write("이 서비스를 더 좋게 만들기 위해 여러분의 의견이 필요합니다!")
+        
+        # 피드백 내용 입력
+        user_feedback = st.text_area(
+            "피드백 내용",
+            placeholder="예: 분석 속도가 느려요, 새로운 기능을 추가해주세요, 인터페이스가 불편해요 등",
+            height=100
+        )
+        
+        # 현재 분석 결과 포함 여부
+        include_analysis = st.checkbox(
+            "현재 분석 결과 포함",
+            value=False,
+            help="체크하면 현재 분석 결과가 피드백과 함께 전송됩니다"
+        )
+        
+        # 피드백 제출 버튼
+        if st.button("피드백 제출하기", type="secondary", disabled=not user_feedback.strip()):
+            if user_feedback.strip():
+                # 분석 결과 포함 여부 결정
+                analysis_data = None
+                if include_analysis and hasattr(st.session_state, 'current_result') and st.session_state.current_result:
+                    # 모델 타입에 따라 다른 방식으로 점수 추출
+                    current_result = st.session_state.current_result
+                    if hasattr(current_result, 'final_score'):
+                        score = current_result.final_score
+                        categories_count = len(current_result.categories) if hasattr(current_result, 'categories') else 0
+                    elif hasattr(current_result, 'total_score'):
+                        score = current_result.total_score
+                        categories_count = 6  # GPT 모델의 기본 카테고리 수
+                    else:
+                        score = 0
+                        categories_count = 0
+                    
+                    analysis_data = {
+                        "feedback_text": feedback_text if 'feedback_text' in locals() else "분석된 피드백",
+                        "score": score,
+                        "categories": categories_count
+                    }
+                
+                # GitHub Issues에 피드백 제출 시도
+                if feedback_collector.is_configured():
+                    success = feedback_collector.create_feedback_issue(
+                        feedback_type="일반 피드백",  # 기본값으로 설정
+                        feedback_content=user_feedback.strip(),
+                        user_email=None,  # 이메일 제거
+                        analysis_result=analysis_data
+                    )
+                else:
+                    # GitHub 설정이 없으면 로컬에 저장
+                    st.warning("GitHub 설정이 없어 로컬에 저장합니다.")
+                    success = feedback_collector.save_local_feedback(
+                        feedback_type="일반 피드백",  # 기본값으로 설정
+                        feedback_content=user_feedback.strip(),
+                        user_email=None,  # 이메일 제거
+                        analysis_result=analysis_data
+                    )
+                
+                if success:
+                    # 성공시 폼 초기화
+                    st.balloons()
+                    st.info("소중한 의견 감사합니다! 서비스 개선에 반영하겠습니다.")
+
+with col2:
+    st.info("""
+    **피드백 안내**
+    - 모든 피드백은 GitHub Issues로 자동 등록됩니다
+    - 개발팀이 직접 확인하고 답변드립니다
+    - 개인정보는 안전하게 처리됩니다
+    """)
+
+# 푸터
+st.markdown("---")
+st.markdown("""
+<div style='text-align: center; color: #666;'>
+    <small>
+        Powered by Claude, GPT, Gemini | 
+        피드백 품질 평가 시스템 | 
+        <a href="https://github.com/your-username/Orblit_AI/issues" target="_blank">피드백 확인하기</a>
+    </small>
+</div>
+""", unsafe_allow_html=True)

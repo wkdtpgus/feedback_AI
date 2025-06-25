@@ -1,0 +1,205 @@
+{
+  "timestamp": "2025-06-25T16:17:48.843357",
+  "feedback_type": "일반 피드백",
+  "feedback_content": "테스트 의견",
+  "user_email": null,
+  "analysis_result": {
+    "basic_info": {
+      "feedback_text": "테스트 피드백 스코어링 내용 입력",
+      "score": 0,
+      "categories_count": 6
+    },
+    "detailed_analysis": {
+      "model_type": "Claude/Gemini",
+      "total_score": 0,
+      "categories": [
+        {
+          "category": "Goal and Outcome Focus",
+          "total_score": 0,
+          "items": [
+            {
+              "item": "Result-Centered Expression",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 구체적인 결과나 성과에 대한 언급이 없습니다."
+            },
+            {
+              "item": "Goal Connection",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 업무 목표나 프로젝트 목표와의 연관성을 찾을 수 없습니다."
+            },
+            {
+              "item": "Objective Data Utilization",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 객관적인 데이터나 수치가 전혀 포함되어 있지 않습니다."
+            },
+            {
+              "item": "Behavior-Oriented Language",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 관찰 가능한 행동에 대한 언급이 없습니다."
+            },
+            {
+              "item": "Inducing Change and Action",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 필요한 변화나 행동을 유도하는 내용이 없습니다."
+            }
+          ]
+        },
+        {
+          "category": "Tone and Manner",
+          "total_score": 0,
+          "items": [
+            {
+              "item": "Respectful Language",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 존중하는 언어 사용 여부를 판단할 수 없습니다."
+            },
+            {
+              "item": "Encouragement/Recognition",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 격려나 인정의 표현이 없습니다."
+            },
+            {
+              "item": "Cooperative Tone",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 협력적인 어조를 판단할 수 없습니다."
+            },
+            {
+              "item": "Easy to Accept Feedback",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 수용하기 쉬운 어조인지 판단할 수 없습니다."
+            },
+            {
+              "item": "Subjective Improvement Induction",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 스스로 개선 방안을 모색하도록 유도하는 내용이 없습니다."
+            }
+          ]
+        },
+        {
+          "category": "Specificity and Concreteness",
+          "total_score": 0,
+          "items": [
+            {
+              "item": "Concrete Examples",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 구체적인 예시나 상황이 전혀 없습니다."
+            },
+            {
+              "item": "Improvement Point Specification",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 무엇을 어떻게 개선해야 할지 명확히 제시하지 않습니다."
+            },
+            {
+              "item": "Use of Numbers/Standards",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 숫자나 기준과 같은 객관적인 지표가 없습니다."
+            },
+            {
+              "item": "Business Stage Classification",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 업무 단계 구분이 없습니다."
+            },
+            {
+              "item": "Avoiding Vague Statements",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 모호한 표현을 피했는지 판단할 수 없습니다."
+            }
+          ]
+        },
+        {
+          "category": "Clarity and Structure",
+          "total_score": 0,
+          "items": [
+            {
+              "item": "Easy Language Use",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 쉬운 언어 사용 여부를 판단할 수 없습니다."
+            },
+            {
+              "item": "Logical Flow",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 논리적인 흐름이나 구조를 판단할 수 없습니다."
+            },
+            {
+              "item": "No Overlapping Expression",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 중복 표현 여부를 판단할 수 없습니다."
+            },
+            {
+              "item": "Double Negation Avoidance",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 이중 부정 사용 여부를 판단할 수 없습니다."
+            },
+            {
+              "item": "Easy-to-Read Lengthy",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 간결하고 읽기 쉬운 길이인지 판단할 수 없습니다."
+            }
+          ]
+        },
+        {
+          "category": "Recipient Adaptation",
+          "total_score": 0,
+          "items": [
+            {
+              "item": "Recipient's Role Consideration",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 수신자의 역할에 대한 고려가 전혀 없습니다."
+            },
+            {
+              "item": "Recipient's Experience Level",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 수신자의 경험 수준에 대한 고려가 전혀 없습니다."
+            },
+            {
+              "item": "Resource Situation Consideration",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 자원 상황에 대한 고려가 전혀 없습니다."
+            },
+            {
+              "item": "Task Context Reflection",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 업무 맥락에 대한 반영이 전혀 없습니다."
+            },
+            {
+              "item": "Feedback History Reference",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 이전 피드백 이력에 대한 언급이 전혀 없습니다."
+            }
+          ]
+        },
+        {
+          "category": "Future Orientation and Actionability",
+          "total_score": 0,
+          "items": [
+            {
+              "item": "Expression of Expectation",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 미래 성과에 대한 긍정적인 기대 표현이 없습니다."
+            },
+            {
+              "item": "Presentation of Improvement Ideas",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 구체적인 개선 방안이나 대안 제시가 없습니다."
+            },
+            {
+              "item": "Possibility of Execution",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 실행 가능성을 판단할 수 있는 내용이 없습니다."
+            },
+            {
+              "item": "Long-term Growth Perspective",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 장기적인 성장 관점 고려가 없습니다."
+            },
+            {
+              "item": "Self-directed Induction",
+              "score": 0,
+              "reason": "피드백 내용이 '테스트 피드백 스코어링 내용 입력'으로, 스스로 문제 해결 방안을 찾도록 유도하는 내용이 없습니다."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
