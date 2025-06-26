@@ -4,13 +4,17 @@ from typing import Optional, Dict, Any, List
 from datetime import datetime
 
 # LangChain 관련 임포트
+from langchain_core.prompts import ChatPromptTemplate
 from langchain_google_vertexai import ChatVertexAI
 
 # 프로젝트 내부 임포트
 from src.config.config import GEMINI_MODEL, GEMINI_TEMPERATURE, MAX_TOKENS
+from src.prompts.scoring.gemini.gemini_prompts import (
+    SCORING_PROMPT_TEMPLATE,
+    SYSTEM_INSTRUCTION,
+)
 from src.utils.storage_utils import setup_save_directory, save_result
 from src.utils.structure import FeedbackEvaluation
-from src.prompts.scoring.gemini.gemini_prompts import generate_langchain_prompt
 
 # 로거 설정
 logger = logging.getLogger("gemini_scorer")
@@ -61,9 +65,18 @@ class GeminiFeedbackScorer:
                 project=project_id,  # 환경변수에서 가져온 프로젝트 ID 명시적 설정
                 location="us-central1"
             )
-            
-            # 구조화된 출력을 위한 체인 생성 (기존 FeedbackEvaluation 모델 사용)
-            self.structured_llm = self.llm.with_structured_output(FeedbackEvaluation)
+
+            # LangChain Expression Language (LCEL) 체인 구성
+            prompt = ChatPromptTemplate.from_messages(
+                [
+                    ("system", SYSTEM_INSTRUCTION),
+                    ("human", SCORING_PROMPT_TEMPLATE),
+                ]
+            )
+
+            self.structured_llm_chain = prompt | self.llm.with_structured_output(
+                FeedbackEvaluation
+            )
             
             logger.info(
                 f"LangChain Gemini 모델 초기화 완료: {self.model_name}, "
@@ -83,11 +96,11 @@ class GeminiFeedbackScorer:
         try:
             # Google Application Credentials 확인
             credentials_path = os.getenv('GOOGLE_APPLICATION_CREDENTIALS')
-            if not credentials_path:
-                logger.error("GOOGLE_APPLICATION_CREDENTIALS 환경변수가 설정되지 않았습니다.")
+            if not credentials_path: 
+                logger.error("환경변수가 설정되지 않았습니다.")
                 return None, None
             
-            # 자격 증명 파일 존재 확인
+            # 자격 증명 파일 존재 확인 #로그 제거?
             if not os.path.exists(credentials_path):
                 # 상대 경로인 경우 절대 경로로 변환 시도
                 abs_path = os.path.abspath(credentials_path)
@@ -102,7 +115,7 @@ class GeminiFeedbackScorer:
             # Google Cloud Project ID 확인
             project_id = os.getenv('GOOGLE_CLOUD_PROJECT')
             if not project_id:
-                logger.error("GOOGLE_CLOUD_PROJECT 환경변수가 설정되지 않았습니다.")
+                logger.error("환경변수가 설정되지 않았습니다.")
                 return None, None
                 
             logger.info(f"Gemini 인증 설정 완료 - Project: {project_id}, Credentials: {credentials_path}")
@@ -125,12 +138,9 @@ class GeminiFeedbackScorer:
         try:
             logger.info("LangChain Gemini 피드백 평가 시작")
             
-            # 프롬프트 구성
-            prompt = generate_langchain_prompt(feedback)
-            
             # LangChain을 통한 구조화된 출력 호출
-            logger.info("LangChain 구조화된 출력 API 호출")
-            result = self.structured_llm.invoke(prompt)
+            logger.info("LangChain LCEL 체인 호출")
+            result = self.structured_llm_chain.invoke({"feedback": feedback})
             
             logger.info("LangChain API 호출 성공 - 구조화된 출력 수신")
             
@@ -148,7 +158,7 @@ class GeminiFeedbackScorer:
         """에러 응답 생성"""
         logger.error(f"LangChain Gemini 평가 에러: {error_message}")
         
-        # FeedbackEvaluation 구조로 빈 결과 생성
+        # FeedbackEvaluation 구조로 빈 결과 생성 >>>>>위로 올려버리기
         from src.utils.structure import BaseCategoryScore, BaseItemScore
         
         empty_categories = []

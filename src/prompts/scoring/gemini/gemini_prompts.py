@@ -84,7 +84,6 @@ Maintain a respectful and constructive tone to foster a positive and collaborati
         * **Consider whether the phrasing is likely to trigger a defensive reaction.**
 
     5. **Subjective Improvement Induction:** 
-        * **Does the feedback encourage the organization to reflect or come up with their own improvement plan?**
         * **Does the feedback encourage the recipient to **reflect on their own performance or develop their own improvement plan**?**
         * **Does it ask questions or use phrasing that promotes ownership and self-discovery? (e.g., "What are your thoughts on how this could be improved?")**
 
@@ -175,26 +174,26 @@ Tailor the feedback to the recipient and specific context.
 ### "Future Orientation and Actionability"
 Focus on forward-looking improvement and provide concrete, actionable steps for growth.
 **When evaluating actionability, determine if the feedback empowers the recipient to improve in the future:**
-    1. **Expression of Positive Expectation:**
+    1. **Expression of Expectation:**
         * Does the feedback explicitly express **confidence or positive expectations** for the recipient's future performance?
         * **Does it convey a belief in the recipient's ability to grow and succeed? (e.g., "I'm confident you can master this.")**
         * **This helps frame the criticism as a tool for future success, not a judgment of past failure.**
 
-    2. **Actionable Improvement Ideas:**
+    2. **Presentation of Improvement Ideas:**
         * Does the feedback provide **specific, concrete, and realistic suggestions** or alternative ideas for improvement?
         * **Does it go beyond identifying a problem to proposing a viable solution or a path forward?**
         * **IMPORTANT: The recipient must know *what to do* after receiving the feedback. "Be more strategic" is not actionable; "Next time, let's outline the project's top 3 risks before starting" is.**
 
-    3. **Realistic and Achievable Suggestions:**
+    3. **Possibility of Execution:**
         * Are the goals or suggestions in the feedback **realistically achievable**, considering the recipient's role, experience, and available resources?
         * **Does it set the recipient up for a win, or does it ask for the impossible?**
 
-    4. **Long-Term Growth Perspective:**
+    4. **Long-term Growth Perspective:**
         * Does the feedback connect the immediate issue to the recipient's **long-term professional growth or career development**?
         * **Does it help the recipient see how improving this skill will benefit them in the long run?**
         * **Example: "Developing this skill will be crucial for your goal of becoming a team lead."**
 
-    5. **Encouraging Ownership and Self-Direction:**
+    5. **Self-directed Induction:**
         * Does the feedback encourage the recipient to **identify their own solutions or take ownership** of the problem-solving process?
         * **Does it use coaching questions to foster autonomy? (e.g., "What are some ways you think we could approach this differently next time?")**
 
@@ -219,22 +218,4 @@ Focus on forward-looking improvement and provide concrete, actionable steps for 
 **Remember**: Provide a structured JSON response with all 6 categories and their 5 sub-criteria each.
 """
 
-def generate_langchain_prompt(feedback: str, system_instruction: str = None) -> str:
-    """
-    LangChain용 프롬프트 생성 함수
-    
-    Args:
-        feedback: 평가할 피드백 텍스트
-        system_instruction: 시스템 지시사항 (선택사항)
-        
-    Returns:
-        생성된 프롬프트 문자열
-    """
-    if system_instruction is None:
-        system_instruction = SYSTEM_INSTRUCTION
-    
-    return f"""
-{system_instruction}
 
-{SCORING_PROMPT_TEMPLATE.format(feedback=feedback)}
-"""
