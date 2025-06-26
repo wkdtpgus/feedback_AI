@@ -18,4 +18,4 @@ GEMINI_TEMPERATURE = 0.0  # 일관된 결과를 위해 낮은 온도 설정
 
 
 # 전체 모델 토큰 제한 (효용성을 위해 유지)
-MAX_TOKENS = 8000
+MAX_TOKENS = 10000 
