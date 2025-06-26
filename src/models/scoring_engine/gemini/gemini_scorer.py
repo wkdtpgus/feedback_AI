@@ -15,22 +15,6 @@ from src.prompts.scoring.gemini.gemini_prompts import generate_langchain_prompt
 # 로거 설정
 logger = logging.getLogger("gemini_scorer")
 
-# ===== 이전 방식 (직접 genai.Client 사용) - 주석 처리 =====
-# import google.generativeai as genai
-# from google.ai.generativelanguage import HttpOptions
-# 
-# # Genai 클라이언트 초기화 (Vertex AI 사용)
-# client = genai.Client(http_options=HttpOptions(api_version="v1"))
-# 
-# # 이전 방식에서는 다음과 같이 직접 클라이언트를 사용했음:
-# # response = client.models.generate_content(
-# #     model="models/gemini-2.0-flash",
-# #     contents=[{"parts": [{"text": prompt}]}],
-# #     config={"temperature": 0.7, "max_output_tokens": 2048}
-# # )
-# ===== 현재 방식 (LangChain 사용) =====
-
-
 class GeminiFeedbackScorer:
     """LangChain을 활용한 Gemini 피드백 스코어링 클래스"""
     
@@ -48,69 +32,50 @@ class GeminiFeedbackScorer:
         self.save_results = save_results
 
         # 환경 설정
-        project_id, credentials_path = self._setup_credentials()
-        if not project_id:
+        if not self._setup_credentials():
             raise RuntimeError("Gemini 인증 설정 실패")
 
-        # LangChain ChatVertexAI 초기화 - 프로젝트 ID 명시적 설정
-        try:
-            self.llm = ChatVertexAI(
-                model_name=self.model_name,
-                temperature=self.temperature,
-                max_output_tokens=self.max_tokens,
-                project=project_id,  # 환경변수에서 가져온 프로젝트 ID 명시적 설정
-                location="us-central1"
-            )
-            
-            # 구조화된 출력을 위한 체인 생성 (기존 FeedbackEvaluation 모델 사용)
-            self.structured_llm = self.llm.with_structured_output(FeedbackEvaluation)
-            
-            logger.info(
-                f"LangChain Gemini 모델 초기화 완료: {self.model_name}, "
-                f"project={project_id}, max_tokens={self.max_tokens}, temperature={self.temperature}"
-            )
-        except Exception as e:
-            logger.error(f"ChatVertexAI 초기화 실패: {e}")
-            raise RuntimeError(f"Gemini 모델 초기화 실패: {e}")
+        # LangChain ChatVertexAI 초기화
+        self.llm = ChatVertexAI(
+            model_name=self.model_name,
+            temperature=self.temperature,
+            max_output_tokens=self.max_tokens,
+            project=None,  # 환경변수에서 자동 가져옴
+            location="us-central1"
+        )
+        
+        # 구조화된 출력을 위한 체인 생성 (기존 FeedbackEvaluation 모델 사용)
+        self.structured_llm = self.llm.with_structured_output(FeedbackEvaluation)
+        
+        logger.info(
+            f"LangChain Gemini 모델 초기화 완료: {self.model_name}, "
+            f"max_tokens={self.max_tokens}, temperature={self.temperature}"
+        )
 
         # 저장 경로 설정
         if self.save_results:
             self.save_dir = setup_save_directory("gemini")
             logger.info(f"결과 저장 디렉토리 설정: {self.save_dir}")
 
-    def _setup_credentials(self) -> tuple[Optional[str], Optional[str]]:
+    def _setup_credentials(self) -> bool:
         """Gemini 인증 설정"""
         try:
             # Google Application Credentials 확인
-            credentials_path = os.getenv('GOOGLE_APPLICATION_CREDENTIALS')
-            if not credentials_path:
+            if not os.getenv('GOOGLE_APPLICATION_CREDENTIALS'):
                 logger.error("GOOGLE_APPLICATION_CREDENTIALS 환경변수가 설정되지 않았습니다.")
-                return None, None
-            
-            # 자격 증명 파일 존재 확인
-            if not os.path.exists(credentials_path):
-                # 상대 경로인 경우 절대 경로로 변환 시도
-                abs_path = os.path.abspath(credentials_path)
-                if os.path.exists(abs_path):
-                    credentials_path = abs_path
-                    os.environ['GOOGLE_APPLICATION_CREDENTIALS'] = abs_path
-                    logger.info(f"자격 증명 파일 경로를 절대 경로로 업데이트: {abs_path}")
-                else:
-                    logger.error(f"자격 증명 파일을 찾을 수 없습니다: {credentials_path}")
-                    return None, None
+                return False
             
             # Google Cloud Project ID 확인
-            project_id = os.getenv('GOOGLE_CLOUD_PROJECT')
-            if not project_id:
+            if not os.getenv('GOOGLE_CLOUD_PROJECT'):
                 logger.error("GOOGLE_CLOUD_PROJECT 환경변수가 설정되지 않았습니다.")
-                return None, None
+                return False
                 
-            logger.info(f"Gemini 인증 설정 완료 - Project: {project_id}, Credentials: {credentials_path}")
-            return project_id, credentials_path
+            logger.info("Gemini 인증 설정 완료")
+            return True
             
         except Exception as e:
             logger.error(f"Gemini 인증 설정 실패: {e}")
-            return None, None
+            return False
 
     def score_feedback(self, feedback: str) -> Optional[FeedbackEvaluation]:
         """
@@ -142,7 +107,10 @@ class GeminiFeedbackScorer:
             
         except Exception as e:
             logger.error(f"LangChain Gemini 피드백 평가 오류: {e}")
-            return self._create_error_response(feedback, str(e))
+            logger.error(f"오류 타입: {type(e)}")
+            logger.error(f"오류 상세: {str(e)}")
+            # 에러 응답을 반환하는 대신 None을 반환하여 앱에서 처리하도록 함
+            return None
 
     def _create_error_response(self, feedback: str, error_message: str) -> FeedbackEvaluation:
         """에러 응답 생성"""

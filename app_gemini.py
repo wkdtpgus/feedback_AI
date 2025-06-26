@@ -119,10 +119,11 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
             # Gemini 스코어러 초기화 및 분석 실행
             scorer = GeminiFeedbackScorer(model_name=model_name, max_tokens=MAX_TOKENS)
             response = scorer.score_feedback(feedback_text)
-            # Gemini 스코어러는 FeedbackScoreResult 객체를 반환
-            is_success = response is not None
+            
+            # Gemini 스코어러는 FeedbackEvaluation 객체를 반환
+            is_success = response is not None and hasattr(response, "final_score")
 
-            if is_success and hasattr(response, "final_score"):
+            if is_success:
                 # Gemini 스코어 결과 처리
                 result = response
 
@@ -175,8 +176,18 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
             else:
                 if response and hasattr(response, "error") and response.error:
                     st.error(f"피드백 분석 실패: {response.error}")
+                elif response is None:
+                    st.error("🚨 피드백 분석 실패: Gemini 모델에서 오류가 발생했습니다.")
+                    st.error("💡 가능한 원인:")
+                    st.error("- API 할당량 초과")
+                    st.error("- 네트워크 연결 문제")
+                    st.error("- 모델 서비스 일시 중단")
+                    st.error("- 입력 텍스트가 너무 길거나 부적절한 내용 포함")
+                    st.info("잠시 후 다시 시도해보세요. 문제가 지속되면 관리자에게 문의하세요.")
+                elif not hasattr(response, "final_score"):
+                    st.error("피드백 분석 실패: 점수 정보가 없습니다.")
                 else:
-                    st.error("피드백 분석 실패: 알 수 없는 오류가 발생했습니다.")
+                    st.error(f"피드백 분석 실패: 예상치 못한 응답 형식입니다. (타입: {type(response)})")
         except Exception as e:
             st.error(f"오류 발생: {str(e)}")
 
