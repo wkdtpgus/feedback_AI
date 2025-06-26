@@ -54,11 +54,11 @@ feat: MBTI 기반 피드백 변환 기능 추가
 
 - 기본 경로: `src/prompts/gpt/`
 - 현재 사용 중인 프롬프트만 이 경로에 위치
-- 이전 버전은 `src/prompts/gpt/old/` 폴더로 이동
+- 이전 버전은 `src/prompts/gpt/archive/` 폴더로 이동
 - 사용 중인 프롬프트에는 버전명을 붙이지 않음
 - 예시:
   - 사용 중: `gpt_feedback_prompt.json`
-  - 이전 버전: `old/gpt_feedback_prompt_v1.json`, `old/gpt_feedback_prompt_testA.json`
+  - 이전 버전: `archive/gpt_feedback_prompt_v1.json`, `archive/gpt_feedback_prompt_testA.json`
 
 ### 🔹 모델 코드 버전 관리
 
