@@ -19,22 +19,6 @@ from src.utils.structure import FeedbackEvaluation
 # 로거 설정
 logger = logging.getLogger("gemini_scorer")
 
-# ===== 이전 방식 (직접 genai.Client 사용) - 주석 처리 =====
-# import google.generativeai as genai
-# from google.ai.generativelanguage import HttpOptions
-# 
-# # Genai 클라이언트 초기화 (Vertex AI 사용)
-# client = genai.Client(http_options=HttpOptions(api_version="v1"))
-# 
-# # 이전 방식에서는 다음과 같이 직접 클라이언트를 사용했음:
-# # response = client.models.generate_content(
-# #     model="models/gemini-2.0-flash",
-# #     contents=[{"parts": [{"text": prompt}]}],
-# #     config={"temperature": 0.7, "max_output_tokens": 2048}
-# # )
-# ===== 현재 방식 (LangChain 사용) =====
-
-
 class GeminiFeedbackScorer:
     """LangChain을 활용한 Gemini 피드백 스코어링 클래스"""
     

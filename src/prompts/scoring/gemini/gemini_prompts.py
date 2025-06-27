@@ -43,11 +43,12 @@ Focus on goals and results rather than personal characteristics
         * **Is there a clear line drawn between the feedback content and a specific, stated objective?**
         * **IMPORTANT: It should mention or imply a specific objective or goal when it comes to the recipient's role and work.**
 
-    3. Objective Data Utilization: Does the feedback use objective data or specific numbers to support its points?
-        * Does the feedback use **objective, verifiable data or specific numbers** to support its points?
-        * **Are there metrics, statistics, or concrete figures used instead of subjective opinions?**
-        * **Example: Instead of "good progress," does it say "completed 3 of 5 project milestones"?**
-    
+    3. Presenting Results/Performance with Data : Determine whether the feedback connects those figures to actual outcomes or performance improvements.
+        * Check: Does it explain how the figures contributed to goal achievement or performance change?
+        * Check: Are before-and-after metrics or performance shifts shown?
+        * Example (1): “As a result, CSAT rose from 72% to 76%.”
+        * Example (0): “There was a 2-day delay.”
+
     4. Behavior-Oriented Language: Does the feedback focus on observable behaviors rather than personality traits?
         * Does the feedback focus on **observable actions and behaviors** rather than interpreting personality or traits?
         * **Does it describe *what* the person did, not *who* the person is?**
@@ -100,10 +101,12 @@ Provide concrete, evidence-based examples and context to ensure the feedback is 
         * **Is there a clear, actionable suggestion tied to the observation?**
         * **Does the recipient know the next step to take based on the feedback?**
     
-    3. **Use of Numbers/Standards:** 
-        * Does the feedback include **objective indicators like numbers, metrics, or pre-defined standards**?
-        * **Does it quantify the issue? (e.g., "The report was 2 days late" vs. "The report was late").**
-        * **Does it refer to a specific quality bar or standard operating procedure (SOP)?**
+    3. Using Specific Figures/Standards : Determine whether the feedback includes exact figures or defined thresholds (numbers, percentages, dates, durations, SOP/SLA/KPI references) without regard to outcome.
+        * Check: Does the feedback include specific numbers or percentages?
+        * Check: Does it reference a predefined standard or threshold?
+        * Example(1): “The report was submitted 2 days late.”
+        * Example(0): “The report was late.”
+
     
     4. **Business Stage Classification:** 
         * Does the feedback clearly distinguish between stages such as draft, in-progress, or final deliverables?
