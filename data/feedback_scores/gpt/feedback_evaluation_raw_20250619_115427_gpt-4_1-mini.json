@@ -1,0 +1,193 @@
+{
+  "final_score": 20,
+  "categories": [
+    {
+      "category": "Goal and Outcome Focus",
+      "total_score": 4,
+      "items": [
+        {
+          "item": "Result-Centered Expression",
+          "score": 1,
+          "reason": "Feedback mentions 'code quality' and 'documentation' as results."
+        },
+        {
+          "item": "Goal Connection",
+          "score": 1,
+          "reason": "Feedback links quality and communication to project goals implicitly."
+        },
+        {
+          "item": "Objective Data Utilization",
+          "score": 0,
+          "reason": "No objective data or specific numbers are provided."
+        },
+        {
+          "item": "Behavior-Oriented Language",
+          "score": 1,
+          "reason": "Focuses on observable behaviors like code quality, documentation, and communication."
+        },
+        {
+          "item": "Inducing Change and Action",
+          "score": 1,
+          "reason": "Suggests increasing communication frequency with team members."
+        }
+      ]
+    },
+    {
+      "category": "Tone and Manner",
+      "total_score": 5,
+      "items": [
+        {
+          "item": "Respectful Language",
+          "score": 1,
+          "reason": "Language is polite and respectful."
+        },
+        {
+          "item": "Constructive Framing",
+          "score": 1,
+          "reason": "Feedback is framed to encourage improvement, not blame."
+        },
+        {
+          "item": "Avoiding Emotional Language",
+          "score": 1,
+          "reason": "No emotional or subjective expressions are used."
+        },
+        {
+          "item": "Balanced Perspective",
+          "score": 1,
+          "reason": "Acknowledges strengths and suggests areas for improvement."
+        },
+        {
+          "item": "Professional Demeanor",
+          "score": 1,
+          "reason": "Tone is professional and supportive."
+        }
+      ]
+    },
+    {
+      "category": "Specificity and Concreteness",
+      "total_score": 2,
+      "items": [
+        {
+          "item": "Concrete Examples",
+          "score": 0,
+          "reason": "No specific examples or situations are provided."
+        },
+        {
+          "item": "Clear Context",
+          "score": 0,
+          "reason": "Context such as project name or timeframe is not specified."
+        },
+        {
+          "item": "Actionable Observations",
+          "score": 1,
+          "reason": "Observation about communication frequency is actionable."
+        },
+        {
+          "item": "Avoiding Vague Statements",
+          "score": 1,
+          "reason": "Statements are generally clear and not vague."
+        },
+        {
+          "item": "Detail Level",
+          "score": 0,
+          "reason": "Level of detail is minimal and could be improved."
+        }
+      ]
+    },
+    {
+      "category": "Clarity and Structure",
+      "total_score": 5,
+      "items": [
+        {
+          "item": "Unambiguous Wording",
+          "score": 1,
+          "reason": "Language is clear and easy to understand."
+        },
+        {
+          "item": "Concise Expression",
+          "score": 1,
+          "reason": "Feedback is concise and to the point."
+        },
+        {
+          "item": "Logical Structure",
+          "score": 1,
+          "reason": "Feedback is logically organized: positive then suggestion."
+        },
+        {
+          "item": "Grammatical Correctness",
+          "score": 1,
+          "reason": "No grammatical errors or typos detected."
+        },
+        {
+          "item": "Appropriate Vocabulary",
+          "score": 1,
+          "reason": "Vocabulary is appropriate for the recipient."
+        }
+      ]
+    },
+    {
+      "category": "Recipient Adaptation",
+      "total_score": 2,
+      "items": [
+        {
+          "item": "Recipient's Role Consideration",
+          "score": 1,
+          "reason": "Feedback relates to typical developer tasks like coding and communication."
+        },
+        {
+          "item": "Recipient's Experience Level",
+          "score": 0,
+          "reason": "No indication that feedback is tailored to experience level."
+        },
+        {
+          "item": "Avoiding Assumptions",
+          "score": 0,
+          "reason": "Assumes recipient can improve communication without verifying context."
+        },
+        {
+          "item": "Empathy and Understanding",
+          "score": 1,
+          "reason": "Tone shows understanding by acknowledging strengths first."
+        },
+        {
+          "item": "Cultural Sensitivity",
+          "score": 0,
+          "reason": "No explicit cultural sensitivity or inclusiveness elements present."
+        }
+      ]
+    },
+    {
+      "category": "Future Orientation and Actionability",
+      "total_score": 2,
+      "items": [
+        {
+          "item": "Forward-Looking Perspective",
+          "score": 1,
+          "reason": "Focuses on future improvement in communication."
+        },
+        {
+          "item": "Actionable Suggestions",
+          "score": 1,
+          "reason": "Suggests increasing communication frequency as a clear action."
+        },
+        {
+          "item": "Realistic Expectations",
+          "score": 0,
+          "reason": "Does not explicitly address whether expectations are realistic."
+        },
+        {
+          "item": "Resource/Support Indication",
+          "score": 0,
+          "reason": "No mention of resources or support for improvement."
+        },
+        {
+          "item": "Encouraging Growth",
+          "score": 0,
+          "reason": "No explicit encouragement for learning or professional growth."
+        }
+      ]
+    }
+  ],
+  "interpretation": "The feedback is generally clear, respectful, and constructive, focusing on observable behaviors and suggesting actionable improvements. It acknowledges strengths and areas for improvement, maintaining a professional tone. However, it lacks specific examples, objective data, detailed context, and tailored adaptation to the recipient's experience. Additionally, it does not provide resources or explicit encouragement for growth, which limits its future orientation. Overall, the feedback is effective but could be enhanced with more specificity and support.",
+  "original_feedback": "코드 품질이 좋았고 문서화도 잘 되어 있었습니다. 다음 프로젝트에서는 팀원들과의 소통을 더 자주 해주시면 좋겠습니다."
+}

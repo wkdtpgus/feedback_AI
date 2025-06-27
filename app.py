@@ -6,15 +6,20 @@ from dotenv import load_dotenv
 
 # 임포트 경로 설정 후 임포트
 from src.config.config import GEMINI_MODEL, MAX_TOKENS
-from src.models.scoring_engine.gemini.gemini_scorer import GeminiFeedbackScorer
-from src.utils.translation_utils import translate_category, translate_item
+from src.models.feedback_scorer.feedback_scorer import GeminiFeedbackScorer
+from src.utils.label_translation import translate_category, translate_item
 
 # API KEY 정보로드
 load_dotenv()
 
 # API Key 확인
-if os.getenv("GOOGLE_APPLICATION_CREDENTIALS") is None or os.getenv("GOOGLE_CLOUD_PROJECT") is None:
-    st.error("GOOGLE_APPLICATION_CREDENTIALS 또는 GOOGLE_CLOUD_PROJECT 환경 변수가 설정되지 않았습니다.")
+if (
+    os.getenv("GOOGLE_APPLICATION_CREDENTIALS") is None
+    or os.getenv("GOOGLE_CLOUD_PROJECT") is None
+):
+    st.error(
+        "GOOGLE_APPLICATION_CREDENTIALS 또는 GOOGLE_CLOUD_PROJECT 환경 변수가 설정되지 않았습니다."
+    )
     st.stop()
 
 st.set_page_config(
@@ -32,7 +37,7 @@ with st.sidebar:
         "Gemini 모델 선택",
         [GEMINI_MODEL],  # config에서 가져온 기본 모델
         index=0,
-        disabled=True  # 현재는 단일 모델만 지원
+        disabled=True,  # 현재는 단일 모델만 지원
     )
 
 # 피드백 텍스트 입력 받기
@@ -42,7 +47,9 @@ feedback_text = st.text_area("피드백 텍스트를 입력하세요:", height=3
 if st.button("피드백 분석하기", type="primary", disabled=not feedback_text):
     processed_feedback = feedback_text.strip()
     if not processed_feedback:
-        st.error("피드백 텍스트가 제공되지 않았습니다. 평가할 피드백 내용을 입력해 주세요.")
+        st.error(
+            "피드백 텍스트가 제공되지 않았습니다. 평가할 피드백 내용을 입력해 주세요."
+        )
         st.stop()
     elif len(processed_feedback) < 10:
         st.error("피드백 텍스트가 너무 짧습니다. 최소 10자 이상 입력해 주세요.")
@@ -50,7 +57,9 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
 
     st.subheader("피드백 분석 점수")
     total_score_container = st.empty()
-    total_score_container.metric("총점", "0/30", help="총 30점 만점 중 현재 피드백의 점수입니다.")
+    total_score_container.metric(
+        "총점", "0/30", help="총 30점 만점 중 현재 피드백의 점수입니다."
+    )
 
     with st.spinner("Gemini 모델이 피드백을 분석 중입니다..."):
         try:
@@ -97,8 +106,12 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                         for item in category.items:
                             item_name = translate_item(item.item)
                             items.append(item_name)
-                            item_scores.append(item.score if hasattr(item, "score") else 0)
-                            reasons.append(item.reason if hasattr(item, "reason") else "-")
+                            item_scores.append(
+                                item.score if hasattr(item, "score") else 0
+                            )
+                            reasons.append(
+                                item.reason if hasattr(item, "reason") else "-"
+                            )
 
                         if items:
                             item_df = pd.DataFrame(

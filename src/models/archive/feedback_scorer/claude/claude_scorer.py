@@ -4,13 +4,13 @@ from langchain_core.messages import SystemMessage, HumanMessage
 
 # 설정 및 유틸리티 임포트
 from src.config.config import CLAUDE_MODEL, CLAUDE_TEMPERATURE, MAX_TOKENS
-from src.utils.storage_utils import (
+from src.utils.utils import (
     setup_claude_save_directory,
     save_claude_result,
-    create_claude_error_response
+    create_claude_error_response,
 )
-from src.utils.structure import ClaudeFeedbackResult
-from src.prompts.scoring.claude.claude_prompts import SYSTEM_INSTRUCTION
+from src.utils.archive.schema_legacy import ClaudeFeedbackResult
+from src.prompts.archive.scoring.claude.claude_prompts import SYSTEM_INSTRUCTION
 
 # 로깅 설정
 logging.basicConfig(
@@ -21,7 +21,9 @@ logger = logging.getLogger("claude_scorer")
 
 class ClaudeFeedbackScorer:
 
-    def __init__(self, model_name=CLAUDE_MODEL, max_tokens=MAX_TOKENS, save_results=True):
+    def __init__(
+        self, model_name=CLAUDE_MODEL, max_tokens=MAX_TOKENS, save_results=True
+    ):
         # 모델 이름 저장
         self.model_name = model_name
         self.save_results = save_results
