@@ -37,30 +37,31 @@ Focus on goals and results rather than personal characteristics
         * **Does it mention specific achievements, data points, or deliverables?**
         * **IMPORTANT: Vague statements about performance are not sufficient. The feedback must point to tangible outcomes.**
     
-    2. Goal Connection: Is the feedback explicitly linked to work goals or project objectives?
+    2. Goal Connection: 
         * Is the feedback explicitly linked to **pre-defined work goals or project objectives**?
         * **Does it clarify how the behavior or outcome impacts the team's or company's goals?**
         * **Is there a clear line drawn between the feedback content and a specific, stated objective?**
         * **IMPORTANT: It should mention or imply a specific objective or goal when it comes to the recipient's role and work.**
 
-    3. Presenting Results/Performance with Data : Determine whether the feedback connects those figures to actual outcomes or performance improvements.
+    3. Linking Action and Result to Performance Data : 
+        * It's about whether the feedback explicitly ties into pre-established work goals, project objectives, or company-wide aims.
         * Check: Does it explain how the figures contributed to goal achievement or performance change?
         * Check: Are before-and-after metrics or performance shifts shown?
-        * Example (1): “As a result, CSAT rose from 72% to 76%.”
-        * Example (0): “There was a 2-day delay.”
+        * Example (1): “As a result, CSAT rose from 72% to 76%, **exceeding our target of 75% due to improved agent training.**”
+        * Example (0): “There was a 2-day delay.” 
 
-    4. Behavior-Oriented Language: Does the feedback focus on observable behaviors rather than personality traits?
+    4. Behavior-Oriented Language: 
         * Does the feedback focus on **observable actions and behaviors** rather than interpreting personality or traits?
         * **Does it describe *what* the person did, not *who* the person is?**
         * **IMPORTANT: Avoid character judgments (e.g., "you are lazy"). Focus on actions (e.g., "the report was submitted after the deadline").**
     
-    5. Inducing Change and Action: 
-        * Does the feedback clearly suggest or induce **necessary changes or specific actions**?
-        * **Does it move beyond simple observation to guide the recipient toward a concrete next step?**
-        * It goes beyond simple observation by guiding the recipient toward a concrete next step.
-        * It's unmistakably clear WHAT the recipient needs to do differently and HOW they should do it.
-        * **IMPORTANT: To achieve a score of 1, feedback must go beyond general advice and offer concrete, methodological action plans that clearly guide the recipient on what to do and, crucially, how to do it.**
-        * Feedback of score 0 simply states a problem or provides a general, vague suggestion, entirely lacking actionable methods or a clear plan.
+    5. Actionable Guidance: 
+        * This item assesses if the feedback provides **clear, specific, and actionable guidance** to the recipient.
+        * It goes beyond merely identifying a problem by unmistakably outlining **what needs to be done differently and, crucially, how to do it**.
+        * Check: Does the feedback offer concrete, methodological action plans?
+        * Check: Is it clear both "what" the recipient needs to do and "how" to do it?
+        * Score 1: Feedback provides a concrete, step-by-step action plan guiding both what and how.
+        * Score 0: Feedback only states a problem or offers vague, general suggestions without actionable methods or a clear plan.
 
 ### "Tone and Manner"
 Maintain a respectful and constructive tone to foster a positive and collaborative environment.
@@ -84,9 +85,11 @@ Maintain a respectful and constructive tone to foster a positive and collaborati
         * **Does the feedback create psychological safety, allowing for an open conversation?**
         * **Consider whether the phrasing is likely to trigger a defensive reaction.**
 
-    5. **Subjective Improvement Induction:** 
+    5. **Fostering Self-Reflection (Nuance):** 
         * **Does the feedback encourage the recipient to **reflect on their own performance or develop their own improvement plan**?**
-        * **Does it ask questions or use phrasing that promotes ownership and self-discovery? (e.g., "What are your thoughts on how this could be improved?")**
+        * It uses a suggestive, questioning tone to promote self-discovery rather than simply dictating solutions.
+        * Check: Does the feedback prompt self-reflection or invite the recipient to develop their own plan?
+        * Check: Does it use questions or phrasing that promotes personal ownership and insight (e.g., "What are your thoughts on how this could be improved?" or "How might you approach this differently next time?")?
 
 ### "Specificity and Concreteness"
 Provide concrete, evidence-based examples and context to ensure the feedback is clear and actionable.
@@ -101,13 +104,14 @@ Provide concrete, evidence-based examples and context to ensure the feedback is 
         * **Is there a clear, actionable suggestion tied to the observation?**
         * **Does the recipient know the next step to take based on the feedback?**
     
-    3. Using Specific Figures/Standards : Determine whether the feedback includes exact figures or defined thresholds (numbers, percentages, dates, durations, SOP/SLA/KPI references) without regard to outcome.
+    3. Using Specific Figures/Standards : 
+        * Is this feedback concrete? This check is done without considering the outcome—it's purely about the presence of specific data.
+        * Determine whether the feedback includes exact figures or defined thresholds (numbers, percentages, dates, durations, SOP/SLA/KPI references) without regard to outcome.
         * Check: Does the feedback include specific numbers or percentages?
         * Check: Does it reference a predefined standard or threshold?
         * Example(1): “The report was submitted 2 days late.”
         * Example(0): “The report was late.”
-
-    
+ 
     4. **Business Stage Classification:** 
         * Does the feedback clearly distinguish between stages such as draft, in-progress, or final deliverables?
         * Does the feedback clearly distinguish between and consider the context, such as the **stage of a project (e.g., draft, in-progress, final)**?
@@ -196,9 +200,13 @@ Focus on forward-looking improvement and provide concrete, actionable steps for 
         * **Does it help the recipient see how improving this skill will benefit them in the long run?**
         * **Example: "Developing this skill will be crucial for your goal of becoming a team lead."**
 
-    5. **Self-directed Induction:**
-        * Does the feedback encourage the recipient to **identify their own solutions or take ownership** of the problem-solving process?
-        * **Does it use coaching questions to foster autonomy? (e.g., "What are some ways you think we could approach this differently next time?")**
+    5. **Strategic Self-Development:**
+        * This item assesses whether the feedback encourages the recipient to proactively define their own long-term growth and strategic development path.
+        * It goes beyond immediate next steps by empowering the individual to envision and plan for their sustained future improvement and broader career trajectory.
+        * Check: Does the feedback prompt the recipient to consider their long-term learning, skill development, or career aspirations in relation to their performance?
+        * Check: Does it use coaching questions that guide the recipient to formulate strategic, self-driven plans for future growth (e.g., "What skills do you aim to develop for your next career stage?", "How will you proactively build expertise in this area over the next six months?", or "Considering your long-term goals, what approach will you take to master this challenge?")?
+        * Score 1: The feedback explicitly encourages and guides the recipient to create a strategic, self-directed plan for their long-term professional development.
+        * Score 0: The feedback focuses only on immediate or short-term actions, or it lacks encouragement for the recipient to consider their broader developmental journey.
 
 ### Expected JSON Output Format Example:
 **Note: The following is a partial example to show the required structure. Your final output MUST contain all 6 categories and all of their sub-items as specified in the rules.**
