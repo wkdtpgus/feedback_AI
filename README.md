@@ -25,27 +25,23 @@ Orblit AI는 매니저가 작성한 피드백을 분석하여 품질을 점수�
 ```
 Orblit_AI/
 │── src/                       # 소스 코드
-│   ├── config/                # 설정 파일
-│   │   └── config.py          # 통합 설정 (모델 설정 중앙화)
-│   ├── data/                  # 데이터 관련 파일
-│   │   └── feedback_scores_log/ # 피드백 점수 로그 저장
-│   ├── models/                # 모델 관련 코드
-│   │   └── scoring_engine/    # 피드백 스코어링 엔진
-│   │       ├── claude/        # Claude 모델 스코어링 구현
-│   │       └── gpt/           # GPT 모델 스코어링 구현
-│   ├── prompts/               # 프롬프트 템플릿
-│   │   └── scoring/           # 스코어링 관련 프롬프트
-│   │       ├── claude/        # Claude 모델용 프롬프트
-│   │       └── gpt/           # GPT 모델용 프롬프트
-│   ├── utils/                 # 유틸리티 함수(아직 미사용)
-│   └── web/                   # 웹 애플리케이션
-│       ├── main.py             # Streamlit 웹 애플리케이션
-│       ├── .streamlit/          # Streamlit 설정 파일
-│       └── pages/               # Streamlit 페이지
-├── docs/                      # 문서
-│   └── CODE_CONVENTION.md    # 코드 컨벤션 가이드
-├── .env                       # 환경 변수 파일 (비공개)
-└── README.md                  # 프로젝트 설명
+│   ├── config/                  # 공통 설정 모듈
+│   ├── models/                  # AI 모델 로직
+│   │   ├── feedback_generator/  # 피드백 생성·개선
+│   │   └── feedback_scorer/     # Gemini 스코어러
+│   ├── prompts/                 # LLM 프롬프트 템플릿
+│   ├── utils/                   # 공통 유틸리티
+│   └── web/                     # Streamlit 앱
+├── data/                        # 데이터·결과 파일
+│   └── feedback_scores/         # 모델별 점수 로그
+│       ├── claude/
+│       ├── gpt/
+│       └── gemini/
+├── docs/                        # 프로젝트 문서
+├── tests/                       # 단위 테스트
+├── poetry.lock
+├── pyproject.toml
+└── README.md
 ```
 
 ## 설치 및 실행
