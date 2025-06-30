@@ -23,11 +23,11 @@ class BaseCategoryScore(BaseModel):
     total_score: int = Field(description="카테고리 총점")
 
 
-class BaseFeedbackResult(BaseModel):
-    """공통 결과 모델 (총점/원본 피드백)"""
+# class BaseFeedbackResult(BaseModel):
+#     """공통 결과 모델 (총점/원본 피드백)"""
 
-    total_score: int = Field(description="총점 (0-30)")
-    original_feedback: str = Field(description="원본 피드백 텍스트")
+#     total_score: int = Field(description="총점 (0-30)")
+#     original_feedback: str = Field(description="원본 피드백 텍스트")
 
 
 class FeedbackEvaluation(BaseModel):

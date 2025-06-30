@@ -6,7 +6,7 @@ from typing import Dict, Optional, Union, Any
 from datetime import datetime
 
 # 내부 모듈 가져오기
-from src.utils.schema import BaseFeedbackResult
+from src.utils.schema import FeedbackEvaluation
 
 # 로깅 설정
 logging.basicConfig(
@@ -53,7 +53,7 @@ def setup_save_directory(model_type: str) -> str:
 
 
 def save_result(
-    result: Union[BaseFeedbackResult, Dict],
+    result: Union[FeedbackEvaluation, Dict],
     model_type: str,
     save_dir: Optional[str] = None,
     model_name: Optional[str] = None,
@@ -63,7 +63,7 @@ def save_result(
     피드백 평가 결과를 JSON 파일로 저장합니다.
 
     Args:
-        result: 평가 결과 (BaseFeedbackResult 객체 또는 에러 정보 딕셔너리)
+        result: 평가 결과 (FeedbackEvaluation 객체 또는 에러 정보 딕셔너리)
         model_type: 모델 타입 ("claude", "gpt", 또는 "gemini")
         save_dir: 저장 디렉토리 경로 (None인 경우 자동 생성)
         model_name: 사용된 모델 이름
@@ -88,13 +88,13 @@ def save_result(
 
 
 def save_gemini_result(
-    result: Any,
+    result: Union[FeedbackEvaluation, Dict],
     save_dir: str,
     model_name: Optional[str] = None,
     feedback_text: Optional[str] = None,
 ) -> Dict:
     """
-    Gemini 평가 결과를 Claude 형식으로 JSON 파일에 저장합니다.
+    Gemini 평가 결과(FeedbackEvaluation)를 JSON 파일에 저장합니다.
     """
     try:
         # 에러 정보인 경우 (딕셔너리 형태)
