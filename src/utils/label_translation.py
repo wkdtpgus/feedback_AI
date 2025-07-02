@@ -1,9 +1,3 @@
-"""
-번역 관련 유틸리티 함수 모음
-"""
-
-from typing import Dict, Any, Optional
-
 # 영어 카테고리명과 항목명을 한글로 변환하는 통합 사전
 CATEGORY_TRANSLATION = {
     # GPT 카테고리 (이전 버전)
