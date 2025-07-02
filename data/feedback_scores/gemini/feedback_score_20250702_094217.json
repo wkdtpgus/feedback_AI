@@ -1,0 +1,192 @@
+{
+  "final_score": 13,
+  "categories": [
+    {
+      "category": "Goal and Outcome Focus",
+      "total_score": 1,
+      "items": [
+        {
+          "item": "Result-Centered Expression",
+          "score": 0,
+          "reason": "구체적인 성과나 데이터, 결과물이 아닌 '기획서 정리 능력'이라는 역량 자체를 언급하고 있어 결과 중심의 표현으로 보기 어렵습니다."
+        },
+        {
+          "item": "Goal Connection",
+          "score": 0,
+          "reason": "피드백이 명확한 업무 목표나 프로젝트 목표와 연결되어 있지 않으며, 해당 역량이 팀이나 회사의 목표에 어떻게 기여하는지 설명하지 않습니다."
+        },
+        {
+          "item": "Linking Action and Result to Performance Data",
+          "score": 0,
+          "reason": "성과 데이터(수치, 전후 비교 등)가 전혀 제시되지 않았습니다."
+        },
+        {
+          "item": "Behavior-Oriented Language",
+          "score": 1,
+          "reason": "'보여주는 역량', '기획서 정리 능력' 등 관찰 가능한 행동과 능력에 초점을 맞추고 있습니다."
+        },
+        {
+          "item": "Actionable Guidance",
+          "score": 0,
+          "reason": "긍정적인 피드백이지만, 해당 강점을 어떻게 더 발전시키거나 활용할지에 대한 구체적인 지침이나 개선 방안을 제시하지 않습니다."
+        }
+      ]
+    },
+    {
+      "category": "Tone and Manner",
+      "total_score": 3,
+      "items": [
+        {
+          "item": "Respectful Language",
+          "score": 1,
+          "reason": "'기대 이상입니다', '확실한 강점' 등 긍정적이고 존중하는 언어를 사용하고 있습니다."
+        },
+        {
+          "item": "Encouragement/Recognition",
+          "score": 1,
+          "reason": "신입으로서의 역량과 기획서 정리 능력을 명확히 인정하고 칭찬하고 있습니다."
+        },
+        {
+          "item": "Cooperative Tone",
+          "score": 0,
+          "reason": "협력적인 어조보다는 일방적인 칭찬의 형태입니다."
+        },
+        {
+          "item": "Easy to Accept Feedback",
+          "score": 1,
+          "reason": "전적으로 긍정적인 내용이므로 수용하기 매우 쉽습니다."
+        },
+        {
+          "item": "Fostering Self-Reflection",
+          "score": 0,
+          "reason": "수신자가 스스로 성찰하거나 개선 계획을 세우도록 유도하는 질문이나 표현이 없습니다."
+        }
+      ]
+    },
+    {
+      "category": "Specificity and Concreteness",
+      "total_score": 0,
+      "items": [
+        {
+          "item": "Concrete Examples",
+          "score": 0,
+          "reason": "'기획서 정리 능력'은 언급되었으나, 특정 기획서나 상황에 대한 구체적인 예시가 없어 막연합니다."
+        },
+        {
+          "item": "Improvement Point Specification",
+          "score": 0,
+          "reason": "개선점을 제시하는 피드백이 아니므로 해당 항목에 해당하지 않습니다."
+        },
+        {
+          "item": "Using Specific Figures/Standards",
+          "score": 0,
+          "reason": "수치, 날짜, 기준 등 구체적인 데이터나 표준에 대한 언급이 전혀 없습니다."
+        },
+        {
+          "item": "Business Stage Classification",
+          "score": 0,
+          "reason": "특정 프로젝트나 업무의 진행 단계에 대한 언급이 없습니다."
+        },
+        {
+          "item": "Avoiding Vague Statements",
+          "score": 0,
+          "reason": "'기대 이상', '확실한 강점' 등 다소 모호하고 추상적인 표현이 사용되었습니다."
+        }
+      ]
+    },
+    {
+      "category": "Clarity and Structure",
+      "total_score": 5,
+      "items": [
+        {
+          "item": "Easy Language Use",
+          "score": 1,
+          "reason": "간결하고 이해하기 쉬운 언어를 사용하고 있습니다."
+        },
+        {
+          "item": "Logical Flow",
+          "score": 1,
+          "reason": "전반적인 긍정적 평가 후 구체적인 강점을 언급하는 자연스러운 흐름을 가지고 있습니다."
+        },
+        {
+          "item": "No Overlapping Expression",
+          "score": 1,
+          "reason": "간결하며 중복되는 표현이 없습니다."
+        },
+        {
+          "item": "Double Negation Avoidance",
+          "score": 1,
+          "reason": "이중 부정이나 복잡한 문장 구조가 없습니다."
+        },
+        {
+          "item": "Easy-to-Read Lengthy",
+          "score": 1,
+          "reason": "매우 짧고 읽기 쉬운 문장으로 구성되어 있습니다."
+        }
+      ]
+    },
+    {
+      "category": "Recipient Adaptation",
+      "total_score": 2,
+      "items": [
+        {
+          "item": "Recipient's Role Consideration",
+          "score": 1,
+          "reason": "'신입으로서'라는 표현을 통해 수신자의 역할(신입)을 고려하고 있습니다."
+        },
+        {
+          "item": "Recipient's Experience Level",
+          "score": 1,
+          "reason": "'신입으로서'라는 표현으로 수신자의 경험 수준을 명확히 인지하고 있습니다."
+        },
+        {
+          "item": "Resource Situation Consideration",
+          "score": 0,
+          "reason": "인력, 시간, 예산 등 자원 제약에 대한 고려가 없습니다."
+        },
+        {
+          "item": "Task Context Reflection",
+          "score": 0,
+          "reason": "특정 프로젝트나 업무 상황에 대한 언급 없이 일반적인 역량에 대한 피드백입니다."
+        },
+        {
+          "item": "Feedback History Reference",
+          "score": 0,
+          "reason": "이전 피드백이나 개선 노력에 대한 언급이 없습니다."
+        }
+      ]
+    },
+    {
+      "category": "Future Orientation and Actionability",
+      "total_score": 2,
+      "items": [
+        {
+          "item": "Expression of Expectation",
+          "score": 1,
+          "reason": "'기대 이상입니다', '확실한 강점으로 자리 잡고 있어요' 등 긍정적인 기대를 표현하고 있습니다."
+        },
+        {
+          "item": "Presentation of Improvement Ideas",
+          "score": 0,
+          "reason": "개선이 필요한 부분이 아닌 강점에 대한 피드백이므로 개선 아이디어를 제시하지 않습니다."
+        },
+        {
+          "item": "Possibility of Execution",
+          "score": 1,
+          "reason": "강점을 인정하는 피드백이므로, 해당 강점을 유지하고 발전시키는 것은 현실적으로 가능합니다."
+        },
+        {
+          "item": "Long-term Growth Perspective",
+          "score": 0,
+          "reason": "현재의 강점을 칭찬할 뿐, 장기적인 성장이나 경력 개발과의 연관성을 제시하지 않습니다."
+        },
+        {
+          "item": "Strategic Self-Development",
+          "score": 0,
+          "reason": "수신자가 스스로 장기적인 성장 계획을 세우도록 유도하는 내용이 없습니다."
+        }
+      ]
+    }
+  ],
+  "original_feedback": "신입으로서 현재 보여주는 역량은 기대 이상입니다. 특히 기획서 정리 능력는 확실한 강점으로 자리 잡고 있어요."
+}

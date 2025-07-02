@@ -1,0 +1,192 @@
+{
+  "final_score": 12,
+  "categories": [
+    {
+      "category": "Goal and Outcome Focus",
+      "total_score": 1,
+      "items": [
+        {
+          "item": "Result-Centered Expression",
+          "score": 0,
+          "reason": "구체적인 성과, 데이터, 또는 결과물의 구성요소가 명시되지 않았습니다. '기획서 정리'는 일반적인 강점 영역을 언급할 뿐, 특정 달성치나 수치를 제시하지 않습니다."
+        },
+        {
+          "item": "Goal Connection",
+          "score": 0,
+          "reason": "피드백이 사전에 정의된 업무 목표나 프로젝트 목표와 명시적으로 연결되어 있지 않습니다."
+        },
+        {
+          "item": "Linking Action and Result to Performance Data",
+          "score": 0,
+          "reason": "행동과 결과가 성과 데이터에 연결되어 있지 않으며, 전후 측정치나 성과 변화가 제시되지 않았습니다."
+        },
+        {
+          "item": "Behavior-Oriented Language",
+          "score": 1,
+          "reason": "피드백이 관찰 가능한 행동과 역량에 초점을 맞추고 있으며, 인격이나 특성을 해석하는 대신 '기획서 정리'와 같은 행동 기반의 강점을 언급합니다."
+        },
+        {
+          "item": "Actionable Guidance",
+          "score": 0,
+          "reason": "수신자가 무엇을 다르게 해야 하는지, 그리고 어떻게 해야 하는지에 대한 명확하고 구체적인 실행 가능한 지침이 제공되지 않았습니다."
+        }
+      ]
+    },
+    {
+      "category": "Tone and Manner",
+      "total_score": 3,
+      "items": [
+        {
+          "item": "Respectful Language",
+          "score": 1,
+          "reason": "피드백은 존중하고 전문적인 언어를 사용하며, 비난이나 개인적인 공격을 포함하지 않습니다."
+        },
+        {
+          "item": "Encouragement/Recognition",
+          "score": 1,
+          "reason": "수신자의 노력, 강점, 또는 긍정적인 측면을 명시적으로 인정하고 격려합니다."
+        },
+        {
+          "item": "Cooperative Tone",
+          "score": 0,
+          "reason": "피드백이 협력적인 '우리가 함께 한다'는 어조로 전달되지 않았습니다."
+        },
+        {
+          "item": "Easy to Accept Feedback",
+          "score": 1,
+          "reason": "긍정적인 내용으로 구성되어 있어 수신자가 방어적으로 느끼지 않고 피드백을 쉽게 받아들일 수 있습니다."
+        },
+        {
+          "item": "Fostering Self-Reflection (Nuance)",
+          "score": 0,
+          "reason": "수신자가 자신의 성과를 성찰하거나 개선 계획을 개발하도록 장려하지 않습니다."
+        }
+      ]
+    },
+    {
+      "category": "Specificity and Concreteness",
+      "total_score": 0,
+      "items": [
+        {
+          "item": "Concrete Examples",
+          "score": 0,
+          "reason": "언급된 강점('기획서 정리')에 대한 구체적인 실제 사례나 상황이 제공되지 않았습니다."
+        },
+        {
+          "item": "Improvement Point Specification",
+          "score": 0,
+          "reason": "개선할 점을 명시하지 않으며, 개선 방법에 대한 구체적인 제안도 없습니다."
+        },
+        {
+          "item": "Using Specific Figures/Standards",
+          "score": 0,
+          "reason": "피드백에 구체적인 수치, 비율, 날짜 또는 정의된 기준이 포함되어 있지 않습니다."
+        },
+        {
+          "item": "Business Stage Classification",
+          "score": 0,
+          "reason": "피드백이 초안, 진행 중, 최종 결과물과 같은 비즈니스 단계를 명확하게 구분하거나 언급하지 않습니다."
+        },
+        {
+          "item": "Avoiding Vague Statements",
+          "score": 0,
+          "reason": "'기대 이상입니다'와 '강점이 있어보여요'와 같은 표현은 다소 모호하며, '기획서 정리' 또한 구체적인 맥락이나 세부 사항이 부족하여 추상적인 표현을 피했다고 보기 어렵습니다."
+        }
+      ]
+    },
+    {
+      "category": "Clarity and Structure",
+      "total_score": 5,
+      "items": [
+        {
+          "item": "Easy Language Use",
+          "score": 1,
+          "reason": "피드백은 간단하고 직접적인 언어로 작성되어 이해하기 쉽습니다."
+        },
+        {
+          "item": "Logical Flow",
+          "score": 1,
+          "reason": "피드백은 짧지만 일반적인 긍정적 평가에서 구체적인 강점으로 자연스럽게 이어지는 논리적인 흐름을 가지고 있습니다."
+        },
+        {
+          "item": "No Overlapping Expression",
+          "score": 1,
+          "reason": "피드백은 간결하고 핵심적이며, 불필요한 반복이나 중복된 표현이 없습니다."
+        },
+        {
+          "item": "Double Negation Avoidance",
+          "score": 1,
+          "reason": "이중 부정이나 지나치게 복잡한 문장 구조를 사용하지 않아 혼란스러운 표현이 없습니다."
+        },
+        {
+          "item": "Easy-to-Read Lengthy",
+          "score": 1,
+          "reason": "피드백은 매우 짧고 읽기 쉬우며, 긴 문장이나 복잡한 구조를 피했습니다."
+        }
+      ]
+    },
+    {
+      "category": "Recipient Adaptation",
+      "total_score": 2,
+      "items": [
+        {
+          "item": "Recipient's Role Consideration",
+          "score": 1,
+          "reason": "피드백은 '신입'이라는 수신자의 역할을 고려하고 있으며, '기획서 정리'는 신입 사원에게 일반적으로 기대되는 업무와 관련성이 있습니다."
+        },
+        {
+          "item": "Recipient's Experience Level",
+          "score": 1,
+          "reason": "'신입'이라는 수신자의 경험 수준을 명시적으로 언급하며, 해당 수준에 적합한 긍정적인 피드백입니다."
+        },
+        {
+          "item": "Resource Situation Consideration",
+          "score": 0,
+          "reason": "피드백이 인력, 시간 제약, 예산 또는 장비 가용성과 같은 자원 제약을 명확하게 인정하지 않습니다."
+        },
+        {
+          "item": "Task Context Reflection",
+          "score": 0,
+          "reason": "피드백이 프로젝트 상태, 특정 작업 노트, 최근 조직 변경 또는 팀 관련 정보와 같은 관련 상황적 요소를 반영하거나 언급하지 않습니다."
+        },
+        {
+          "item": "Feedback History Reference",
+          "score": 0,
+          "reason": "피드백이 이전 피드백이나 개선 노력을 명시적으로 언급하지 않습니다."
+        }
+      ]
+    },
+    {
+      "category": "Future Orientation and Actionability",
+      "total_score": 1,
+      "items": [
+        {
+          "item": "Expression of Expectation",
+          "score": 1,
+          "reason": "'기대 이상입니다'라는 표현을 통해 수신자의 미래 성과에 대한 긍정적인 기대감을 명시적으로 표현합니다."
+        },
+        {
+          "item": "Presentation of Improvement Ideas",
+          "score": 0,
+          "reason": "개선을 위한 구체적이고 현실적인 제안이나 대안적인 아이디어를 제공하지 않습니다."
+        },
+        {
+          "item": "Possibility of Execution",
+          "score": 0,
+          "reason": "피드백에 실행 가능한 목표나 제안이 포함되어 있지 않습니다."
+        },
+        {
+          "item": "Long-term Growth Perspective",
+          "score": 0,
+          "reason": "피드백이 당면한 문제를 수신자의 장기적인 전문적 성장이나 경력 개발과 연결하지 않습니다."
+        },
+        {
+          "item": "Strategic Self-Development",
+          "score": 0,
+          "reason": "피드백이 수신자가 장기적인 성장과 전략적 개발 경로를 주도적으로 정의하도록 장려하지 않습니다."
+        }
+      ]
+    }
+  ],
+  "original_feedback": "신입로서 현재 보여주는 역량은 기대 이상입니다. 특히 기획서 정리에 확실히 강점이 있어보여요."
+}

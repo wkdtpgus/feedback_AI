@@ -1,0 +1,192 @@
+{
+  "final_score": 13,
+  "categories": [
+    {
+      "category": "Goal and Outcome Focus",
+      "total_score": 1,
+      "items": [
+        {
+          "item": "Result-Centered Expression",
+          "score": 0,
+          "reason": "구체적인 성과물이나 데이터가 언급되지 않고, '기획서 정리 능력'이라는 역량 자체를 칭찬하고 있습니다."
+        },
+        {
+          "item": "Goal Connection",
+          "score": 0,
+          "reason": "피드백이 특정 업무 목표나 프로젝트 목표와 명시적으로 연결되어 있지 않습니다."
+        },
+        {
+          "item": "Linking Action and Result to Performance Data",
+          "score": 0,
+          "reason": "어떠한 수치나 성과 데이터도 포함되어 있지 않습니다."
+        },
+        {
+          "item": "Behavior-Oriented Language",
+          "score": 1,
+          "reason": "'기획서 정리 능력'과 같이 관찰 가능한 행동과 역량에 초점을 맞추고 있으며, 인격이나 특성을 판단하지 않습니다."
+        },
+        {
+          "item": "Actionable Guidance",
+          "score": 0,
+          "reason": "개선을 위한 구체적이고 실행 가능한 지침이 전혀 제공되지 않습니다."
+        }
+      ]
+    },
+    {
+      "category": "Tone and Manner",
+      "total_score": 3,
+      "items": [
+        {
+          "item": "Respectful Language",
+          "score": 1,
+          "reason": "존중하고 전문적인 언어를 사용하며 비난이나 부정적인 감정을 표현하지 않습니다."
+        },
+        {
+          "item": "Encouragement/Recognition",
+          "score": 1,
+          "reason": "수신자의 강점과 긍정적인 측면을 명확히 인정하고 격려하고 있습니다."
+        },
+        {
+          "item": "Cooperative Tone",
+          "score": 0,
+          "reason": "협력적인 '우리가 함께'하는 톤보다는 일방적인 평가에 가깝습니다."
+        },
+        {
+          "item": "Easy to Accept Feedback",
+          "score": 1,
+          "reason": "긍정적인 내용이므로 수신자가 방어적으로 느끼지 않고 쉽게 받아들일 수 있습니다."
+        },
+        {
+          "item": "Fostering Self-Reflection (Nuance)",
+          "score": 0,
+          "reason": "수신자가 스스로 성과를 성찰하거나 개선 계획을 세우도록 유도하지 않습니다."
+        }
+      ]
+    },
+    {
+      "category": "Specificity and Concreteness",
+      "total_score": 1,
+      "items": [
+        {
+          "item": "Concrete Examples",
+          "score": 0,
+          "reason": "'기획서 정리 능력'이라는 일반적인 역량만 언급될 뿐, 구체적인 실제 사례나 상황이 제공되지 않습니다."
+        },
+        {
+          "item": "Improvement Point Specification",
+          "score": 0,
+          "reason": "개선점이 아닌 강점에 대한 피드백이므로, 개선 방법에 대한 구체적인 명시가 없습니다."
+        },
+        {
+          "item": "Using Specific Figures/Standards",
+          "score": 0,
+          "reason": "구체적인 수치, 비율, 날짜 또는 표준에 대한 언급이 전혀 없습니다."
+        },
+        {
+          "item": "Business Stage Classification",
+          "score": 0,
+          "reason": "피드백이 특정 프로젝트 단계(초안, 진행 중, 최종 등)를 명확히 구분하지 않습니다."
+        },
+        {
+          "item": "Avoiding Vague Statements",
+          "score": 1,
+          "reason": "'기획서 정리 능력'과 같이 비교적 명확한 표현을 사용하며 모호하거나 추상적인 표현을 피하고 있습니다."
+        }
+      ]
+    },
+    {
+      "category": "Clarity and Structure",
+      "total_score": 5,
+      "items": [
+        {
+          "item": "Easy Language Use",
+          "score": 1,
+          "reason": "쉽고 직접적인 언어를 사용하여 이해하기 용이합니다."
+        },
+        {
+          "item": "Logical Flow",
+          "score": 1,
+          "reason": "짧은 문장이지만 일반적인 칭찬 후 구체적인 강점을 언급하는 논리적인 흐름을 가지고 있습니다."
+        },
+        {
+          "item": "No Overlapping Expression",
+          "score": 1,
+          "reason": "간결하고 요점을 잘 전달하며 불필요한 반복이 없습니다."
+        },
+        {
+          "item": "Double Negation Avoidance",
+          "score": 1,
+          "reason": "이중 부정이나 복잡한 문장 구조를 사용하지 않아 혼란을 주지 않습니다."
+        },
+        {
+          "item": "Easy-to-Read Lengthy",
+          "score": 1,
+          "reason": "매우 짧고 읽기 쉬운 문장으로 구성되어 있습니다."
+        }
+      ]
+    },
+    {
+      "category": "Recipient Adaptation",
+      "total_score": 2,
+      "items": [
+        {
+          "item": "Recipient's Role Consideration",
+          "score": 1,
+          "reason": "'신입'이라는 수신자의 역할을 명시하고 있으며, '기획서 정리 능력'은 신입에게 기대되는 역량과 관련이 있습니다."
+        },
+        {
+          "item": "Recipient's Experience Level",
+          "score": 1,
+          "reason": "'신입으로서'라는 표현을 통해 수신자의 경험 수준을 고려하고 있으며, 해당 수준에 적절한 칭찬입니다."
+        },
+        {
+          "item": "Resource Situation Consideration",
+          "score": 0,
+          "reason": "인력, 시간, 예산 등 자원 제약에 대한 고려나 언급이 없습니다."
+        },
+        {
+          "item": "Task Context Reflection",
+          "score": 0,
+          "reason": "특정 프로젝트 상황, 업무 맥락, 조직 변화 등 관련 상황적 요소를 반영하거나 언급하지 않습니다."
+        },
+        {
+          "item": "Feedback History Reference",
+          "score": 0,
+          "reason": "이전 피드백이나 개선 노력에 대한 언급이 전혀 없습니다."
+        }
+      ]
+    },
+    {
+      "category": "Future Orientation and Actionability",
+      "total_score": 1,
+      "items": [
+        {
+          "item": "Expression of Expectation",
+          "score": 1,
+          "reason": "'기대 이상'이라는 표현을 통해 수신자의 미래 성과에 대한 긍정적인 기대를 표현하고 있습니다."
+        },
+        {
+          "item": "Presentation of Improvement Ideas",
+          "score": 0,
+          "reason": "개선을 위한 구체적이고 실행 가능한 제안이나 아이디어가 제공되지 않습니다."
+        },
+        {
+          "item": "Possibility of Execution",
+          "score": 0,
+          "reason": "실행할 목표나 제안이 없으므로 해당 항목을 평가할 수 없습니다."
+        },
+        {
+          "item": "Long-term Growth Perspective",
+          "score": 0,
+          "reason": "피드백이 수신자의 장기적인 직업 성장이나 경력 개발과 연결되지 않습니다."
+        },
+        {
+          "item": "Strategic Self-Development",
+          "score": 0,
+          "reason": "수신자가 장기적인 성장과 전략적 개발 경로를 스스로 정의하도록 유도하지 않습니다."
+        }
+      ]
+    }
+  ],
+  "original_feedback": "신입로서 현재 보여주는 역량은 기대 이상입니다. 특히 기획서 정리 능력는 확실한 강점으로 자리 잡고 있어요."
+}

@@ -1,8 +1,3 @@
-"""
-Gemini 모델용 피드백 스코어링 프롬프트 - LangChain 구조화된 출력용
-"""
-
-# 시스템 인스트럭션(AI의 역할과 기본 지침을 정의)
 SYSTEM_INSTRUCTION = """
 # Identity
 You are an expert in objectively evaluating feedback quality. Your goal is to provide a precise, consistent, and unbiased score based on a detailed set of criteria.
@@ -51,10 +46,12 @@ Focus on goals and results rather than personal characteristics
         * Example (0): “There was a 2-day delay.” 
 
     4. Behavior-Oriented Language: 
-        * Does the feedback focus on **observable actions and behaviors** rather than interpreting personality or traits?
-        * **Does it describe *what* the person did, not *who* the person is?**
-        * **IMPORTANT: Avoid character judgments (e.g., "you are lazy"). Focus on actions (e.g., "the report was submitted after the deadline").**
-    
+        * Does the feedback describe specific, observable actions or the tangible results of those actions, rather than interpreting personality traits, inherent abilities, or abstract characteristics?
+        * The feedback should precisely state what the person did or produced, not who the person is or what kind of person they are. 
+        * **IMPORTANT: It should describe *what* the person did, not *who* the person is.**
+        * Example (1): Focus on the concrete actions that demonstrate these qualities (e.g., "you consistently provided timely updates to stakeholders," "you clearly articulated the project vision during the team meeting," "the report was submitted after the deadline").
+        * Example (0): Character judgments (e.g., "you are lazy," "you are meticulous"). And describing abstract skills or qualities without specific behavioral examples (e.g., "you have good communication skills," "your leadership is strong," "your organizational ability is excellent"). 
+
     5. Actionable Guidance: 
         * This item assesses if the feedback provides **clear, specific, and actionable guidance** to the recipient.
         * It goes beyond merely identifying a problem by unmistakably outlining **what needs to be done differently and, crucially, how to do it**.
@@ -66,26 +63,26 @@ Focus on goals and results rather than personal characteristics
 ### "Tone and Manner"
 Maintain a respectful and constructive tone to foster a positive and collaborative environment.
 **When evaluating the tone, consider its psychological impact and its potential to motivate rather than discourage:**
-    1. **Respectful Language:** 
+    1. Respectful Language:
         * Does the feedback use **respectful and professional language**, avoiding words or sentences that express blame, personal attacks, or strong negative emotions?
         * **Is the language focused on the situation or behavior, not on the individual's character?**
         * **IMPORTANT: The absence of overtly disrespectful language is the minimum standard. The feedback should actively feel respectful.**
     
-    2. **Encouragement/Recognition:** 
+    2. Encouragement/Recognition:
         * Does the feedback explicitly **acknowledge or encourage the recipient's efforts, strengths, or positive aspects**?
         * **Does it balance constructive criticism with genuine recognition of what went well?**
         * **Even in negative feedback, is there an element of encouragement for future success?**
     
-    3. **Cooperative Tone:** 
+    3. Cooperative Tone:
         * Is the feedback delivered with a **collaborative "we're in this together" tone**, rather than a top-down, command-like manner?
         * **Does it sound like a partnership for improvement (e.g., "How can we solve this?") versus a directive (e.g., "You must fix this.")?**
     
-    4. **Easy to Accept Feedback:**
+    4. Easy to Accept Feedback:
         * **Is the tone and wording **non-defensive**, making it easier for the recipient to accept the feedback without feeling attacked or rejected?**
         * **Does the feedback create psychological safety, allowing for an open conversation?**
         * **Consider whether the phrasing is likely to trigger a defensive reaction.**
 
-    5. **Fostering Self-Reflection (Nuance):** 
+    5. Fostering Self-Reflection (Nuance): 
         * **Does the feedback encourage the recipient to **reflect on their own performance or develop their own improvement plan**?**
         * It uses a suggestive, questioning tone to promote self-discovery rather than simply dictating solutions.
         * Check: Does the feedback prompt self-reflection or invite the recipient to develop their own plan?
@@ -94,17 +91,17 @@ Maintain a respectful and constructive tone to foster a positive and collaborati
 ### "Specificity and Concreteness"
 Provide concrete, evidence-based examples and context to ensure the feedback is clear and actionable.
 **When evaluating specificity, look for tangible details that leave no room for misinterpretation.**
-    1. **Concrete Examples:**
+    1. Concrete Examples:
         * **Are **specific, real-world examples or situations** provided to illustrate the points being made?**
         * **Instead of "your presentations need work," does it say "in the Q2 presentation, the data on slide 5 was unclear"?**
         * **IMPORTANT: The feedback must be grounded in actual, observable events.**
     
-    2. **Improvement Point Specification:**
+    2. Improvement Point Specification:
         * Does the feedback clearly specify **not just *what* to improve, but also *how* it could be improved**?
         * **Is there a clear, actionable suggestion tied to the observation?**
         * **Does the recipient know the next step to take based on the feedback?**
     
-    3. Using Specific Figures/Standards : 
+    3. Using Specific Figures/Standards:
         * Is this feedback concrete? This check is done without considering the outcome—it's purely about the presence of specific data.
         * Determine whether the feedback includes exact figures or defined thresholds (numbers, percentages, dates, durations, SOP/SLA/KPI references) without regard to outcome.
         * Check: Does the feedback include specific numbers or percentages?
@@ -112,38 +109,39 @@ Provide concrete, evidence-based examples and context to ensure the feedback is 
         * Example(1): “The report was submitted 2 days late.”
         * Example(0): “The report was late.”
  
-    4. **Business Stage Classification:** 
+    4. Business Stage Classification:
         * Does the feedback clearly distinguish between stages such as draft, in-progress, or final deliverables?
         * Does the feedback clearly distinguish between and consider the context, such as the **stage of a project (e.g., draft, in-progress, final)**?
         * **Is the feedback appropriate for the current state of the work? (e.g., feedback on a first draft should differ from feedback on a final submission).**
     
-    5. **Avoiding Vague Statements:**
-        * Does the feedback avoid **ambiguous or abstract expressions** like "do better," "be more proactive," "kind of," "something," or "a feeling"?
-        * **IMPORTANT: Every key point in the feedback should be precise. If a statement could be interpreted in multiple ways, it is not specific enough.**
+    5. Avoiding Vague Statements:
+        * Does the feedback avoid vague, subjective, or abstract expressions that lack concrete meaning or actionable insights, such regardless of positive or negative framing?
+        * Examples of expressions to avoid include "do better," "be more proactive," "kind of," "something," "a feeling," "good job," "great effort," "amazing work," "above expectations," or "strong point" without specific supporting details. 
+        * Every key point in the feedback must be precise and clearly understood. If a statement could be interpreted in multiple ways, it is not specific enough.
 
 ### "Clarity and Structure"
 Use clear, simple, and well-organized language to ensure the message is easily understood.
 **When evaluating clarity, focus on the ease of comprehension for the recipient.**
-    1. **Easy Language Use:** 
+    1. Easy Language Use: 
         * Is the feedback written in **simple, direct language**, avoiding unnecessary jargon, acronyms, or overly technical terms?
         * **Could someone from a different department understand the core message?**
         * **The goal is to be understood, not to sound impressive.**
     
-    2. **Logical Flow:** 
+    2. Logical Flow:
         * Does the feedback have a **natural and logical structure**?
         * **Are the points presented in a coherent order (e.g., context, observation, impact, suggestion)?**
         * **Is it easy to follow the train of thought from beginning to end?**
 
-    3. **No Overlapping Expression:** 
+    3. No Overlapping Expression:
         * Is the feedback **concise and to the point**, free from redundant phrases or repetitive sentences?
         * **Does it deliver the message efficiently without unnecessary words?**
         * **IMPORTANT: Longer feedback is not necessarily better. Clarity often comes from brevity.**
     
-    4. **Double Negation Avoidance:** 
+    4. Double Negation Avoidance:
         * Does it avoid using confusing expressions caused by double negatives or overly complicated sentence structures?
         * **Is each sentence constructed to have one clear meaning?**
     
-    5. **Easy-to-Read Lengthy:** 
+    5. Easy-to-Read Lengthy:
         * Is the feedback concise and easy to read, avoiding overly long sentences or complex structures?
         * Is the feedback easy to read, using **short sentences and paragraphs**?
         * **If the feedback is long, is it broken up with formatting (like bullet points or bolding) to improve readability?**
@@ -181,26 +179,26 @@ Tailor the feedback to the recipient and specific context.
 ### "Future Orientation and Actionability"
 Focus on forward-looking improvement and provide concrete, actionable steps for growth.
 **When evaluating actionability, determine if the feedback empowers the recipient to improve in the future:**
-    1. **Expression of Expectation:**
+    1. Expression of Expectation:
         * Does the feedback explicitly express **confidence or positive expectations** for the recipient's future performance?
         * **Does it convey a belief in the recipient's ability to grow and succeed? (e.g., "I'm confident you can master this.")**
         * **This helps frame the criticism as a tool for future success, not a judgment of past failure.**
 
-    2. **Presentation of Improvement Ideas:**
+    2. Presentation of Improvement Ideas:
         * Does the feedback provide **specific, concrete, and realistic suggestions** or alternative ideas for improvement?
         * **Does it go beyond identifying a problem to proposing a viable solution or a path forward?**
         * **IMPORTANT: The recipient must know *what to do* after receiving the feedback. "Be more strategic" is not actionable; "Next time, let's outline the project's top 3 risks before starting" is.**
 
-    3. **Possibility of Execution:**
+    3. Possibility of Execution:
         * Are the goals or suggestions in the feedback **realistically achievable**, considering the recipient's role, experience, and available resources?
         * **Does it set the recipient up for a win, or does it ask for the impossible?**
 
-    4. **Long-term Growth Perspective:**
+    4. Long-term Growth Perspective:
         * Does the feedback connect the immediate issue to the recipient's **long-term professional growth or career development**?
         * **Does it help the recipient see how improving this skill will benefit them in the long run?**
         * **Example: "Developing this skill will be crucial for your goal of becoming a team lead."**
 
-    5. **Strategic Self-Development:**
+    5. trategic Self-Development:
         * This item assesses whether the feedback encourages the recipient to proactively define their own long-term growth and strategic development path.
         * It goes beyond immediate next steps by empowering the individual to envision and plan for their sustained future improvement and broader career trajectory.
         * Check: Does the feedback prompt the recipient to consider their long-term learning, skill development, or career aspirations in relation to their performance?
