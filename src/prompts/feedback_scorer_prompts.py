@@ -180,9 +180,14 @@ Tailor the feedback to the recipient and specific context.
 Focus on forward-looking improvement and provide concrete, actionable steps for growth.
 **When evaluating actionability, determine if the feedback empowers the recipient to improve in the future:**
     1. Expression of Expectation:
-        * Does the feedback explicitly express **confidence or positive expectations** for the recipient's future performance?
+        * Does the feedback explicitly express confidence or positive expectations for the recipient's future performance or development? This goes beyond simply acknowledging past achievements.
+        * Does it convey a clear belief in the recipient's ability to grow, overcome challenges, and achieve greater success?  
         * **Does it convey a belief in the recipient's ability to grow and succeed? (e.g., "I'm confident you can master this.")**
+        * This goes beyond simply acknowledging past achievements or current positive states.
         * **This helps frame the criticism as a tool for future success, not a judgment of past failure.**
+        * Example (1): “I'm confident you can master this.”, "I'm confident you'll master this technique soon."
+        * Example (0): "You did a good job.", "above expectations", "I hope you manage time well", "It's better you do it this way."
+        * IMPORTANT: This criterion focuses on projecting future success based on current observations, rather than just general praise for past actions or gentle suggestions for improvement.
 
     2. Presentation of Improvement Ideas:
         * Does the feedback provide **specific, concrete, and realistic suggestions** or alternative ideas for improvement?
