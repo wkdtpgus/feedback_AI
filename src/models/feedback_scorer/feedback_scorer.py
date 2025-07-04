@@ -7,12 +7,20 @@ from textwrap import dedent
 # LangChain 관련 임포트
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_google_vertexai import ChatVertexAI
+from vertexai.preview.generative_models import GenerationConfig
 
 # 프로젝트 내부 임포트
 from src.config.config import GEMINI_MODEL, GEMINI_TEMPERATURE, MAX_TOKENS
 from src.prompts import feedback_scorer_prompts as prompts
 from src.utils.utils import setup_save_directory, save_result
 from src.utils.schema import FeedbackEvaluation
+
+# MockDB 클래스를 임포트합니다.
+# 순환 참조를 피하기 위해 try-except 블록을 사용할 수 있습니다.
+try:
+    from src.utils.mock_db import MockDB
+except ImportError:
+    MockDB = None
 
 # 로거 설정
 logger = logging.getLogger("gemini_scorer")
@@ -218,24 +226,39 @@ class ContextualGeminiFeedbackScorer(GeminiFeedbackScorer):
         )
         logger.info("스코어러 초기화 완료: 컨텍스트용 프롬프트 사용")
 
-    def _get_context_from_db(self, recipient_id: str) -> dict:
+    def _get_recipient_context(self, recipient_id: str, db_conn) -> str:
         """
-        주어진 ID를 기반으로 DB에서 컨텍스트 정보를 조회합니다.
-        이 메서드는 실제 데이터베이스 조회 로직으로 구현되어야 합니다.
+        수신자의 컨텍스트 정보를 DB에서 조회합니다.
+        db_conn이 MockDB 인스턴스인 경우, 해당 목업 DB를 사용합니다.
         """
-        # TODO: 실제 데이터베이스 조회 로직으로 교체해야 합니다.
-        logger.warning(
-            f"실제 DB 연결이 구현되지 않았습니다. "
-            f"수신자 ID '{recipient_id}'에 대해 빈 컨텍스트를 반환합니다."
-        )
-        return {}
+        context_data = {}
+        # MockDB 인스턴스가 제공되었는지 확인합니다.
+        if MockDB and isinstance(db_conn, MockDB):
+            context_data = db_conn.get_user_context(recipient_id)
+        elif db_conn is None:
+            logger.warning(f"실제 DB 연결이 구현되지 않았습니다. 수신자 ID '{recipient_id}'에 대해 빈 컨텍스트를 반환합니다.")
+            return ""
+        else:
+            # TODO: 실제 데이터베이스(예: PostgreSQL) 연결 및 조회 로직 구현
+            logger.warning(f"'{type(db_conn).__name__}' 타입의 DB 연결은 아직 지원되지 않습니다.")
+            pass
 
-    def score_feedback(self, feedback: str, recipient_id: str) -> Optional[FeedbackEvaluation]:
+        if not context_data:
+            logger.warning(f"수신자 ID '{recipient_id}'에 대한 컨텍스트를 찾을 수 없습니다.")
+            return ""
+
+        return json.dumps(context_data, ensure_ascii=False, indent=2)
+
+    def score_feedback(
+        self,
+        feedback: str,
+        recipient_id: str,
+        db_conn=None
+    ) -> Optional[FeedbackEvaluation]:
         try:
             logger.info(f"ContextualGeminiFeedbackScorer 평가 시작 (수신자: {recipient_id})")
             
-            context_data = self._get_context_from_db(recipient_id)
-            context_data_str = json.dumps(context_data, indent=2, ensure_ascii=False)
+            context_data_str = self._get_recipient_context(recipient_id, db_conn)
 
             raw_result = self.structured_llm_chain.invoke({
                 "feedback": feedback,
@@ -244,7 +267,6 @@ class ContextualGeminiFeedbackScorer(GeminiFeedbackScorer):
             result = FeedbackEvaluation.model_validate(raw_result)
             
             if self.save_results and result:
-                # 모델 타입을 'gemini'로 통일하여 저장 로직 호환성 확보
                 save_result(result, "gemini", self.save_dir, self.model_name, feedback)
 
             return result
