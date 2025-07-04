@@ -1,6 +1,8 @@
 import logging
 import os
+import json
 from typing import Optional
+from textwrap import dedent
 
 # LangChain 관련 임포트
 from langchain_core.prompts import ChatPromptTemplate
@@ -8,10 +10,7 @@ from langchain_google_vertexai import ChatVertexAI
 
 # 프로젝트 내부 임포트
 from src.config.config import GEMINI_MODEL, GEMINI_TEMPERATURE, MAX_TOKENS
-from src.prompts.feedback_scorer_prompts import (
-    SCORING_PROMPT_TEMPLATE,
-    SYSTEM_INSTRUCTION,
-)
+from src.prompts import feedback_scorer_prompts as prompts
 from src.utils.utils import setup_save_directory, save_result
 from src.utils.schema import FeedbackEvaluation
 
@@ -19,7 +18,7 @@ from src.utils.schema import FeedbackEvaluation
 logger = logging.getLogger("gemini_scorer")
 
 class GeminiFeedbackScorer:
-    """LangChain을 활용한 Gemini 피드백 스코어링 클래스"""
+    """LangChain을 활용한 Gemini 피드백 스코어링 클래스 (컨텍스트 미사용)"""
 
     def __init__(
         self,
@@ -37,7 +36,7 @@ class GeminiFeedbackScorer:
         self.save_results = save_results
 
         # 환경 설정
-        project_id, credentials_path = self._setup_credentials()
+        project_id, _ = self._setup_credentials()
         if not project_id:
             raise RuntimeError("Gemini 인증 설정 실패")
 
@@ -51,11 +50,29 @@ class GeminiFeedbackScorer:
                 location="us-central1",
             )
 
-            # LangChain Expression Language (LCEL) 체인 구성
+            evaluation_criteria = "\n".join([
+                prompts.GOAL_FOCUS_CRITERIA,
+                prompts.TONE_MANNER_CRITERIA,
+                prompts.SPECIFICITY_CRITERIA,
+                prompts.CLARITY_CRITERIA,
+                prompts.RECIPIENT_ADAPTATION_STATIC,
+                prompts.FUTURE_ACTIONABILITY_CRITERIA,
+                prompts.EXPECTED_JSON_FORMAT
+            ])
+            
+            human_template = dedent(f"""\
+                ### Feedback to evaluate:
+                ```
+                {{feedback}}
+                ```
+
+                ### Evaluation criteria:
+                {evaluation_criteria}
+            """)
             prompt = ChatPromptTemplate.from_messages(
                 [
-                    ("system", SYSTEM_INSTRUCTION),
-                    ("human", SCORING_PROMPT_TEMPLATE),
+                    ("system", prompts.SYSTEM_INSTRUCTION),
+                    ("human", human_template),
                 ]
             )
 
@@ -131,7 +148,8 @@ class GeminiFeedbackScorer:
 
             # LangChain을 통한 구조화된 출력 호출
             logger.info("LangChain LCEL 체인 호출")
-            result = self.structured_llm_chain.invoke({"feedback": feedback})
+            raw_result = self.structured_llm_chain.invoke({"feedback": feedback})
+            result = FeedbackEvaluation.model_validate(raw_result)
 
             logger.info("LangChain API 호출 성공 - 구조화된 출력 수신")
 
@@ -152,21 +170,85 @@ class GeminiFeedbackScorer:
         logger.error(f"LangChain Gemini 평가 에러: {error_message}")
 
         # FeedbackEvaluation 구조로 빈 결과 생성 >>>>>위로 올려버리기
-        from src.utils.schema import BaseCategoryScore, BaseItemScore
+        from src.utils.schema import BaseCategoryScore
 
-        empty_categories = []
-        category_names = [
-            "Goal and Outcome Focus",
-            "Tone and Manner",
-            "Specificity and Concreteness",
-            "Clarity and Structure",
-            "Recipient Adaptation",
-            "Future Orientation and Actionability",
+        empty_categories = [
+            BaseCategoryScore(category=name, items=[], total_score=0)
+            for name in [
+                "Goal and Outcome Focus", "Tone and Manner", "Specificity and Concreteness",
+                "Clarity and Structure", "Recipient Adaptation", "Future Orientation and Actionability"
+            ]
         ]
 
-        for category_name in category_names:
-            empty_categories.append(
-                BaseCategoryScore(category=category_name, items=[], total_score=0)
-            )
-
         return FeedbackEvaluation(final_score=0, categories=empty_categories)
+
+class ContextualGeminiFeedbackScorer(GeminiFeedbackScorer):
+    """동적 컨텍스트를 활용하여 피드백을 평가하는 Gemini 스코어링 클래스"""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        evaluation_criteria = "\n".join([
+            prompts.GOAL_FOCUS_CRITERIA,
+            prompts.TONE_MANNER_CRITERIA,
+            prompts.SPECIFICITY_CRITERIA,
+            prompts.CLARITY_CRITERIA,
+            prompts.RECIPIENT_ADAPTATION_CONTEXTUAL,
+            prompts.FUTURE_ACTIONABILITY_CRITERIA,
+            prompts.EXPECTED_JSON_FORMAT
+        ])
+
+        human_template = dedent(f"""\
+            ### Feedback to evaluate:
+            ```
+            {{feedback}}
+            ```
+
+            {evaluation_criteria}
+        """)
+        prompt = ChatPromptTemplate.from_messages(
+            [
+                ("system", prompts.SYSTEM_INSTRUCTION),
+                ("human", human_template),
+            ]
+        )
+
+        self.structured_llm_chain = prompt | self.llm.with_structured_output(
+            FeedbackEvaluation
+        )
+        logger.info("스코어러 초기화 완료: 컨텍스트용 프롬프트 사용")
+
+    def _get_context_from_db(self, recipient_id: str) -> dict:
+        """
+        주어진 ID를 기반으로 DB에서 컨텍스트 정보를 조회합니다.
+        이 메서드는 실제 데이터베이스 조회 로직으로 구현되어야 합니다.
+        """
+        # TODO: 실제 데이터베이스 조회 로직으로 교체해야 합니다.
+        logger.warning(
+            f"실제 DB 연결이 구현되지 않았습니다. "
+            f"수신자 ID '{recipient_id}'에 대해 빈 컨텍스트를 반환합니다."
+        )
+        return {}
+
+    def score_feedback(self, feedback: str, recipient_id: str) -> Optional[FeedbackEvaluation]:
+        try:
+            logger.info(f"ContextualGeminiFeedbackScorer 평가 시작 (수신자: {recipient_id})")
+            
+            context_data = self._get_context_from_db(recipient_id)
+            context_data_str = json.dumps(context_data, indent=2, ensure_ascii=False)
+
+            raw_result = self.structured_llm_chain.invoke({
+                "feedback": feedback,
+                "context_data": context_data_str
+            })
+            result = FeedbackEvaluation.model_validate(raw_result)
+            
+            if self.save_results and result:
+                # 모델 타입을 'gemini'로 통일하여 저장 로직 호환성 확보
+                save_result(result, "gemini", self.save_dir, self.model_name, feedback)
+
+            return result
+
+        except Exception as e:
+            logger.error(f"ContextualGeminiFeedbackScorer 평가 오류: {e}")
+            return self._create_error_response(feedback, str(e))
