@@ -16,14 +16,9 @@ You are an expert in objectively evaluating feedback quality. Your goal is to pr
 - **Crucially, you must evaluate and include all categories and sub-criteria in the output, even if their scores are 0.**
 """
 
-# 스코어링 프롬프트 템플릿
-SCORING_PROMPT_TEMPLATE = """
-### Feedback to evaluate:
-```
-{feedback}
-```
+# --- 평가 기준 부품들 ---
 
-### Evaluation criteria:
+GOAL_FOCUS_CRITERIA = """
 ### "Goal and Outcome Focus"
 Focus on goals and results rather than personal characteristics
 **When evaluating the feedback, assess how well it connects to objective outcomes and behaviors.**
@@ -42,8 +37,8 @@ Focus on goals and results rather than personal characteristics
         * It's about whether the feedback explicitly ties into pre-established work goals, project objectives, or company-wide aims.
         * Check: Does it explain how the figures contributed to goal achievement or performance change?
         * Check: Are before-and-after metrics or performance shifts shown?
-        * Example (1): “As a result, CSAT rose from 72% to 76%, **exceeding our target of 75% due to improved agent training.**”
-        * Example (0): “There was a 2-day delay.” 
+        * Example (1): "As a result, CSAT rose from 72% to 76%, **exceeding our target of 75% due to improved agent training.**"
+        * Example (0): "There was a 2-day delay." 
 
     4. Behavior-Oriented Language: 
         * Does the feedback describe specific, observable actions or the tangible results of those actions, rather than interpreting personality traits, inherent abilities, or abstract characteristics?
@@ -58,8 +53,9 @@ Focus on goals and results rather than personal characteristics
         * Check: Does the feedback offer concrete, methodological action plans?
         * Check: Is it clear both "what" the recipient needs to do and "how" to do it?
         * Score 1: Feedback provides a concrete, step-by-step action plan guiding both what and how.
-        * Score 0: Feedback only states a problem or offers vague, general suggestions without actionable methods or a clear plan.
+        * Score 0: Feedback only states a problem or offers vague, general suggestions without actionable methods or a clear plan."""
 
+TONE_MANNER_CRITERIA = """
 ### "Tone and Manner"
 Maintain a respectful and constructive tone to foster a positive and collaborative environment.
 **When evaluating the tone, consider its psychological impact and its potential to motivate rather than discourage:**
@@ -86,8 +82,9 @@ Maintain a respectful and constructive tone to foster a positive and collaborati
         * **Does the feedback encourage the recipient to **reflect on their own performance or develop their own improvement plan**?**
         * It uses a suggestive, questioning tone to promote self-discovery rather than simply dictating solutions.
         * Check: Does the feedback prompt self-reflection or invite the recipient to develop their own plan?
-        * Check: Does it use questions or phrasing that promotes personal ownership and insight (e.g., "What are your thoughts on how this could be improved?" or "How might you approach this differently next time?")?
+        * Check: Does it use questions or phrasing that promotes personal ownership and insight (e.g., "What are your thoughts on how this could be improved?" or "How might you approach this differently next time?")?"""
 
+SPECIFICITY_CRITERIA = """
 ### "Specificity and Concreteness"
 Provide concrete, evidence-based examples and context to ensure the feedback is clear and actionable.
 **When evaluating specificity, look for tangible details that leave no room for misinterpretation.**
@@ -106,8 +103,8 @@ Provide concrete, evidence-based examples and context to ensure the feedback is 
         * Determine whether the feedback includes exact figures or defined thresholds (numbers, percentages, dates, durations, SOP/SLA/KPI references) without regard to outcome.
         * Check: Does the feedback include specific numbers or percentages?
         * Check: Does it reference a predefined standard or threshold?
-        * Example(1): “The report was submitted 2 days late.”
-        * Example(0): “The report was late.”
+        * Example(1): "The report was submitted 2 days late."
+        * Example(0): "The report was late."
  
     4. Business Stage Classification:
         * Does the feedback clearly distinguish between stages such as draft, in-progress, or final deliverables?
@@ -117,8 +114,9 @@ Provide concrete, evidence-based examples and context to ensure the feedback is 
     5. Avoiding Vague Statements:
         * Does the feedback avoid vague, subjective, or abstract expressions that lack concrete meaning or actionable insights, such regardless of positive or negative framing?
         * Examples of expressions to avoid include "do better," "be more proactive," "kind of," "something," "a feeling," "good job," "great effort," "amazing work," "above expectations," or "strong point" without specific supporting details. 
-        * Every key point in the feedback must be precise and clearly understood. If a statement could be interpreted in multiple ways, it is not specific enough.
+        * Every key point in the feedback must be precise and clearly understood. If a statement could be interpreted in multiple ways, it is not specific enough."""
 
+CLARITY_CRITERIA = """
 ### "Clarity and Structure"
 Use clear, simple, and well-organized language to ensure the message is easily understood.
 **When evaluating clarity, focus on the ease of comprehension for the recipient.**
@@ -144,8 +142,9 @@ Use clear, simple, and well-organized language to ensure the message is easily u
     5. Easy-to-Read Lengthy:
         * Is the feedback concise and easy to read, avoiding overly long sentences or complex structures?
         * Is the feedback easy to read, using **short sentences and paragraphs**?
-        * **If the feedback is long, is it broken up with formatting (like bullet points or bolding) to improve readability?**
+        * **If the feedback is long, is it broken up with formatting (like bullet points or bolding) to improve readability?"""
 
+RECIPIENT_ADAPTATION_STATIC = """
 ### "Recipient Adaptation"
 Tailor the feedback to the recipient and specific context.
 **When generating feedback, ensure you consider the following aspects comprehensively:**
@@ -174,18 +173,60 @@ Tailor the feedback to the recipient and specific context.
 
     5.  Feedback History Reference:
         * Does the feedback explicitly mention any previous feedback or improvement efforts made by the organization or its members?
-        * **If applicable, reference specific prior feedback or improvement initiatives that relate to the current feedback.**
+        * **If applicable, reference specific prior feedback or improvement initiatives that relate to the current feedback.**"""
 
-### "Future Orientation and Actionability"
+RECIPIENT_ADAPTATION_CONTEXTUAL = """
+### "Recipient Adaptation"
+Tailor the feedback to the recipient and specific context.
+**When generating feedback, ensure you consider the following aspects comprehensively by referring to the provided contextual information.**
+
+### Contextual Information:
+```
+{context_data}
+```
+
+**Now, evaluate the following sub-criteria based on the feedback AND the context provided above:**
+
+    1. Recipient's Role Consideration:
+        * Is the feedback directly relevant to the recipient's **specific role, responsibilities, and the expected contributions** for that role?
+        * **(Check against context)** Does the feedback align with the recipient's `team` and `role` mentioned in the `recipient_profile`?
+        * **Crucially, does the feedback explicitly connect to the unique duties, accountability, and performance indicators expected of this particular role?**
+        * **IMPORTANT: Do NOT apply general standards to the recipient's role. The feedback MUST be tailored to the specific, nuanced expectations of their individual position.**
+
+    2.  Recipient's Experience Level:
+        * Is the feedback appropriate and actionable for the recipient's current experience level?
+        * **(Check against context)** If `experience_level` is available in the `recipient_profile`, is the feedback's complexity and expectation level suitable?
+        * **Has the recipient received similar feedback before, and if so, what was it about?**
+
+    3.  Resource Situation Consideration:
+        * Does the feedback clearly acknowledge any limitations in resources, such as manpower, time constraints, budget, or equipment availability within the organization?
+        * **(Check against context)** Do the `due_date` or `notes` in `current_tasks` suggest any time or resource pressure that the feedback should consider?
+
+    4.  Task Context Reflection:
+        * Does the feedback thoroughly reflect or mention relevant contextual factors, such as project status, specific task notes, recent organizational changes, or team-related information?
+        * **(Check against context)** Is the feedback relevant to the `project_name`, `task_title`, `kpi`, and `notes` described in `current_tasks`?
+        * **What is the specific goal of this task/project?**
+        * **What is the current status of the project (e.g., early stage, in progress, near completion)?**
+
+    5.  Feedback History Reference:
+        * Does the feedback explicitly mention any previous feedback or improvement efforts made by the organization or its members?
+        * **(Check against context)** Does the feedback acknowledge or build upon the information in the `past_feedback_summary`?"""
+
+FUTURE_ACTIONABILITY_CRITERIA = """### "Future Orientation and Actionability"
 Focus on forward-looking improvement and provide concrete, actionable steps for growth.
 **When evaluating actionability, determine if the feedback empowers the recipient to improve in the future:**
     1. Expression of Expectation:
-        * Does the feedback explicitly express **confidence or positive expectations** for the recipient's future performance?
+        * Does the feedback explicitly express confidence or positive expectations for the recipient's future performance or development? This goes beyond simply acknowledging past achievements.
+        * Does it convey a clear belief in the recipient's ability to grow, overcome challenges, and achieve greater success?  
         * **Does it convey a belief in the recipient's ability to grow and succeed? (e.g., "I'm confident you can master this.")**
+        * This goes beyond simply acknowledging past achievements or current positive states.
         * **This helps frame the criticism as a tool for future success, not a judgment of past failure.**
+        * Example (1): "I'm confident you can master this." or "I'm confident you'll master this technique soon."
+        * Example (0): "You did a good job." or "above expectations", "I hope you manage time well", "It's better you do it this way."
+        * IMPORTANT: This criterion focuses on projecting future success based on current observations, rather than just general praise for past actions or gentle suggestions for improvement.
 
     2. Presentation of Improvement Ideas:
-        * Does the feedback provide **specific, concrete, and realistic suggestions** or alternative ideas for improvement?
+        * Does the feedback provide **specific, concrete,일 and realistic suggestions** or alternative ideas for improvement?
         * **Does it go beyond identifying a problem to proposing a viable solution or a path forward?**
         * **IMPORTANT: The recipient must know *what to do* after receiving the feedback. "Be more strategic" is not actionable; "Next time, let's outline the project's top 3 risks before starting" is.**
 
@@ -204,9 +245,9 @@ Focus on forward-looking improvement and provide concrete, actionable steps for 
         * Check: Does the feedback prompt the recipient to consider their long-term learning, skill development, or career aspirations in relation to their performance?
         * Check: Does it use coaching questions that guide the recipient to formulate strategic, self-driven plans for future growth (e.g., "What skills do you aim to develop for your next career stage?", "How will you proactively build expertise in this area over the next six months?", or "Considering your long-term goals, what approach will you take to master this challenge?")?
         * Score 1: The feedback explicitly encourages and guides the recipient to create a strategic, self-directed plan for their long-term professional development.
-        * Score 0: The feedback focuses only on immediate or short-term actions, or it lacks encouragement for the recipient to consider their broader developmental journey.
+        * Score 0: The feedback focuses only on immediate or short-term actions, or it lacks encouragement for the recipient to consider their broader developmental journey."""
 
-### Expected JSON Output Format Example:
+EXPECTED_JSON_FORMAT = """### Expected JSON Output Format Example:
 **Note: The following is a partial example to show the required structure. Your final output MUST contain all 6 categories and all of their sub-items as specified in the rules.**
      {{
           "final_score": [sum of all category total scores],
@@ -225,6 +266,4 @@ Focus on forward-looking improvement and provide concrete, actionable steps for 
           ]
       }}
 **Remember**: Provide a structured JSON response with all 6 categories and their 5 sub-criteria each.
-"""
-
-
+""" 

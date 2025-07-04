@@ -1,4 +1,5 @@
-from typing import List 
+from typing import List, NotRequired, Any
+from typing_extensions import TypedDict
 from pydantic import BaseModel, Field
 import logging
 
@@ -27,4 +28,22 @@ class FeedbackEvaluation(BaseModel):
 
     final_score: int = Field(description="LLM이 계산한 최종 점수")
     categories: List[BaseCategoryScore] = Field(description="카테고리별 점수")
+
+class FeedbackGenerationState(TypedDict):
+    """
+    피드백 생성 및 개선 과정을 위한 상태를 정의하는 TypedDict입니다.
+    그래프 실행 시점에 반드시 제공되어야 하는 필수 필드와,
+    그래프 실행 과정에서 생성되는 선택적 필드로 구성됩니다.
+    """
+    # --- 필수 입력 필드 ---
+    feedback_topic: str
+    recipient_id: str
+    initial_feedback: str
+
+    # --- 선택적/과정 필드 ---
+    recipient_context: NotRequired[str]
+    critique: NotRequired[Any]
+    final_feedback: NotRequired[str]
+    generation_logs: NotRequired[List[str]]
+    db_conn: NotRequired[Any]
 
