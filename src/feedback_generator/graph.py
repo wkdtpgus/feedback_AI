@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_google_vertexai import ChatVertexAI
 from langgraph.graph import END, StateGraph
+from pydantic import BaseModel
 
 # 프로젝트 내부 모듈 임포트
 from src.models.feedback_scorer.feedback_scorer import ContextualGeminiFeedbackScorer
@@ -91,10 +92,15 @@ def refine_feedback(state: FeedbackGenerationState) -> FeedbackGenerationState:
     recipient_profile_str = json.dumps(context_data.get("recipient_profile", {}), ensure_ascii=False, indent=2)
     current_tasks_str = json.dumps(context_data.get("current_tasks", []), ensure_ascii=False, indent=2)
 
-    critique_json = critique.model_dump_json(indent=2)
+    # critique의 타입에 따라 처리 방식 분기
+    if isinstance(critique, BaseModel):
+        critique_content = critique.model_dump_json(indent=2)
+    else:
+        critique_content = str(critique) # 문자열 또는 다른 타입이면 그대로 사용
+
     response = refine_feedback_chain.invoke({
         "initial_feedback": initial_feedback,
-        "critique": critique_json,
+        "critique": critique_content,
         "recipient_profile": recipient_profile_str,
         "current_tasks": current_tasks_str,
     })

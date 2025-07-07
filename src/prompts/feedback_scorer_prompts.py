@@ -144,73 +144,40 @@ Use clear, simple, and well-organized language to ensure the message is easily u
         * Is the feedback easy to read, using **short sentences and paragraphs**?
         * **If the feedback is long, is it broken up with formatting (like bullet points or bolding) to improve readability?"""
 
-RECIPIENT_ADAPTATION_STATIC = """
+RECIPIENT_ADAPTATION_CRITERIA = """
 ### "Recipient Adaptation"
 Tailor the feedback to the recipient and specific context.
-**When generating feedback, ensure you consider the following aspects comprehensively:**
+**When generating feedback, comprehensively consider the following aspects. If contextual information is provided below, prioritize it for your evaluation. If not, assess based on the feedback content alone.**
 
-    1. Recipient's Role Consideration:
-        * Is the feedback directly relevant to the recipient's **specific role, responsibilities, and the expected contributions** for that role?
-        * **What is the recipient's exact job title or role (e.g., Junior Developer, Team Lead, New Hire)?**
-        * **Crucially, does the feedback explicitly connect to the unique duties, accountability, and performance indicators expected of this particular role?**
-        * **IMPORTANT: Do NOT apply general standards to the recipient's role. The feedback MUST be tailored to the specific, nuanced expectations of their individual position.**
-
-    2.  Recipient's Experience Level:
-        * Is the feedback appropriate and actionable for the recipient's current experience level?
-        * **How long has the recipient been working in this field or at this position (e.g., Less than 6 months, 1-3 years, 5+ years)?**
-        * **Has the recipient received similar feedback before, and if so, what was it about?**
-
-    3.  Resource Situation Consideration:
-        * Does the feedback clearly acknowledge any limitations in resources, such as manpower, time constraints, budget, or equipment availability within the organization?
-        * **Specify any known resource limitations relevant to the task or project.**
-
-    4.  Task Context Reflection:
-        * Does the feedback thoroughly reflect or mention relevant contextual factors, such as project status, specific task notes, recent organizational changes, or team-related information?
-        * **What is the specific goal of this task/project?**
-        * **What is the current status of the project (e.g., early stage, in progress, near completion)?**
-        * **Were there any recent organizational changes or specific instructions relevant to this task?**
-        * **Are there any team-specific issues (e.g., short-staffed, specific technical challenges) that influenced the task?**
-
-    5.  Feedback History Reference:
-        * Does the feedback explicitly mention any previous feedback or improvement efforts made by the organization or its members?
-        * **If applicable, reference specific prior feedback or improvement initiatives that relate to the current feedback.**"""
-
-RECIPIENT_ADAPTATION_CONTEXTUAL = """
-### "Recipient Adaptation"
-Tailor the feedback to the recipient and specific context.
-**When generating feedback, ensure you consider the following aspects comprehensively by referring to the provided contextual information.**
-
-### Contextual Information:
+### Contextual Information (if available):
 ```
 {context_data}
 ```
 
-**Now, evaluate the following sub-criteria based on the feedback AND the context provided above:**
+**Now, evaluate the following sub-criteria based on the feedback AND any context provided above:**
 
     1. Recipient's Role Consideration:
-        * Is the feedback directly relevant to the recipient's **specific role, responsibilities, and the expected contributions** for that role?
-        * **(Check against context)** Does the feedback align with the recipient's `team` and `role` mentioned in the `recipient_profile`?
+        * Is the feedback directly relevant to the recipient's **specific role, responsibilities, and expected contributions**?
+        * **(Check against context, if available)** Does the feedback align with the recipient's `team` and `role` mentioned in the `recipient_profile`?
         * **Crucially, does the feedback explicitly connect to the unique duties, accountability, and performance indicators expected of this particular role?**
         * **IMPORTANT: Do NOT apply general standards to the recipient's role. The feedback MUST be tailored to the specific, nuanced expectations of their individual position.**
 
     2.  Recipient's Experience Level:
         * Is the feedback appropriate and actionable for the recipient's current experience level?
-        * **(Check against context)** If `experience_level` is available in the `recipient_profile`, is the feedback's complexity and expectation level suitable?
+        * **(Check against context, if available)** If `experience_level` is available in the `recipient_profile`, is the feedback's complexity and expectation level suitable?
         * **Has the recipient received similar feedback before, and if so, what was it about?**
 
     3.  Resource Situation Consideration:
-        * Does the feedback clearly acknowledge any limitations in resources, such as manpower, time constraints, budget, or equipment availability within the organization?
-        * **(Check against context)** Do the `due_date` or `notes` in `current_tasks` suggest any time or resource pressure that the feedback should consider?
+        * Does the feedback acknowledge any limitations in resources, such as manpower, time, or budget?
+        * **(Check against context, if available)** Do the `due_date` or `notes` in `current_tasks` suggest any time or resource pressure that the feedback should consider?
 
     4.  Task Context Reflection:
-        * Does the feedback thoroughly reflect or mention relevant contextual factors, such as project status, specific task notes, recent organizational changes, or team-related information?
-        * **(Check against context)** Is the feedback relevant to the `project_name`, `task_title`, `kpi`, and `notes` described in `current_tasks`?
-        * **What is the specific goal of this task/project?**
-        * **What is the current status of the project (e.g., early stage, in progress, near completion)?**
+        * Does the feedback reflect relevant contextual factors like project status, task notes, or team-related information?
+        * **(Check against context, if available)** Is the feedback relevant to the `project_name`, `task_title`, `kpi`, and `notes` described in `current_tasks`?
 
     5.  Feedback History Reference:
-        * Does the feedback explicitly mention any previous feedback or improvement efforts made by the organization or its members?
-        * **(Check against context)** Does the feedback acknowledge or build upon the information in the `past_feedback_summary`?"""
+        * Does the feedback mention any previous feedback or improvement efforts?
+        * **(Check against context, if available)** Does the feedback acknowledge or build upon the information in the `past_feedback_summary`?"""
 
 FUTURE_ACTIONABILITY_CRITERIA = """### "Future Orientation and Actionability"
 Focus on forward-looking improvement and provide concrete, actionable steps for growth.

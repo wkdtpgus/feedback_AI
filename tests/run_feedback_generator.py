@@ -1,8 +1,3 @@
-"""
-src/feedback_generator/graph.py 에 정의된 LangGraph 앱을
-터미널에서 직접 실행하고 결과를 확인하기 위한 스크립트입니다.
-"""
-
 import os
 from pprint import pprint
 from dotenv import load_dotenv
@@ -13,7 +8,7 @@ load_dotenv()
 # 실행할 LangGraph 객체와 모의 DB 데이터를 임포트합니다.
 from src.feedback_generator.graph import compiled_graph
 from src.utils.mock_db import MOCK_CONTEXT_DB
-from tests.feedback_examples import FEEDBACK_EXAMPLE
+from tests.feedback_examples import FEEDBACK_EXAMPLE, FEEDBACK_EXAMPLE_CONTEXTUAL
 
 def display_results(final_state):
     """최종 실행 결과를 보기 좋게 포맷하여 출력합니다."""
@@ -53,7 +48,7 @@ def main():
     mock_db에서 입력 데이터를 동적으로 불러옵니다.
     """
     # --- mock_db에서 테스트 데이터 동적 로드 ---
-    recipient_id_to_test = "kim_min_seo"
+    recipient_id_to_test = "park_ji_hoon"
     user_context = MOCK_CONTEXT_DB.get(recipient_id_to_test)
     
     if not user_context:
@@ -71,7 +66,7 @@ def main():
     inputs = {
         "feedback_topic": feedback_topic,
         "recipient_id": recipient_id_to_test,
-        "initial_feedback": FEEDBACK_EXAMPLE,
+        "initial_feedback": FEEDBACK_EXAMPLE_CONTEXTUAL,
         "generation_logs": [],
     }
     print("==================================================")
