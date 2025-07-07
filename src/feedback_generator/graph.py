@@ -9,6 +9,10 @@ from langgraph.graph import END, StateGraph
 
 # 프로젝트 내부 모듈 임포트
 from src.models.feedback_scorer.feedback_scorer import ContextualGeminiFeedbackScorer
+from src.prompts.feedback_generator_prompts import (
+    SYSTEM_INSTRUCTION, 
+    USER_PROMPT_TEMPLATE
+)
 from src.utils.schema import FeedbackGenerationState
 from src.utils.mock_db import MockDB
 
@@ -30,20 +34,8 @@ mock_db_conn = MockDB()
 
 # 피드백 개선을 위한 프롬프트 템플릿 수정
 refine_feedback_prompt = ChatPromptTemplate.from_messages([
-    ("system", "You are a helpful assistant that refines feedback based on a critique and user context. Use the provided context data to make the feedback more specific and grounded in real data, especially for metrics like KPIs."),
-    ("human", """### User Context Data:
-```json
-{context}
-```
-
-### Original Feedback:
-{initial_feedback}
-
-### Critique of Original Feedback:
-{critique}
-
-Please refine the feedback. It is very important that you use the 'User Context Data' to fill in specific details (like names, roles, and KPI numbers) and avoid making up information.
-""")
+    ("system", SYSTEM_INSTRUCTION),
+    ("human", USER_PROMPT_TEMPLATE)
 ])
 refine_feedback_chain = refine_feedback_prompt | llm
 
@@ -96,16 +88,18 @@ def refine_feedback(state: FeedbackGenerationState) -> FeedbackGenerationState:
 
     # 컨텍스트를 조회하여 LLM에 전달
     context_data = db_conn.get_user_context(recipient_id)
-    context_str = json.dumps(context_data, ensure_ascii=False, indent=2)
+    recipient_profile_str = json.dumps(context_data.get("recipient_profile", {}), ensure_ascii=False, indent=2)
+    current_tasks_str = json.dumps(context_data.get("current_tasks", []), ensure_ascii=False, indent=2)
 
     critique_json = critique.model_dump_json(indent=2)
     response = refine_feedback_chain.invoke({
         "initial_feedback": initial_feedback,
         "critique": critique_json,
-        "context": context_str
+        "recipient_profile": recipient_profile_str,
+        "current_tasks": current_tasks_str,
     })
     
-    refined_text = response.content if hasattr(response, 'content') else str(response)
+    refined_text = str(response.content)
 
     new_state.setdefault('generation_logs', []).append("최종 피드백 생성 완료.")
     new_state['final_feedback'] = refined_text
