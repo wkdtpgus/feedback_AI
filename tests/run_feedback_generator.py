@@ -24,7 +24,7 @@ def display_results(final_state):
     # 1. 초기 피드백 출력
     print("\n📝 [초기 피드백 원본]")
     print("--------------------------------------------------")
-    print(final_state.get('initial_feedback', 'N/A').strip())
+    print(final_state.get('original', 'N/A').strip())
 
     # 2. 비평 내용 상세 출력
     print("\n\n🔬 [상세 비평 및 점수]")
@@ -71,7 +71,7 @@ def main():
     inputs = {
         "feedback_topic": feedback_topic,
         "recipient_id": recipient_id_to_test,
-        "initial_feedback": FEEDBACK_EXAMPLE,
+        "original": FEEDBACK_EXAMPLE,  # initial_feedback → original
         "generation_logs": [],
     }
     print("==================================================")

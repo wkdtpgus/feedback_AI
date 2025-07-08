@@ -13,7 +13,7 @@ from src.prompts.feedback_generator_prompts import (
     SYSTEM_INSTRUCTION, 
     USER_PROMPT_TEMPLATE
 )
-from src.utils.schema import FeedbackGenerationState
+from src.utils.schema import FeedbackOptimizationState
 from src.utils.mock_db import MockDB
 
 # .env 파일에서 환경 변수 로드
@@ -41,7 +41,7 @@ refine_feedback_chain = refine_feedback_prompt | llm
 
 # --- 그래프 노드 정의 ---
 
-def prepare_critique(state: FeedbackGenerationState) -> FeedbackGenerationState:
+def prepare_critique(state: FeedbackOptimizationState) -> FeedbackOptimizationState:
     """비평 단계를 위해 상태에 모의 DB 연결을 추가하고 로그를 남깁니다."""
     print("info: prepare_critique 노드 실행됨")
     new_state = state.copy()
@@ -51,20 +51,20 @@ def prepare_critique(state: FeedbackGenerationState) -> FeedbackGenerationState:
     
     return new_state
 
-def critique_with_scorer(state: FeedbackGenerationState) -> FeedbackGenerationState:
+def critique_with_scorer(state: FeedbackOptimizationState) -> FeedbackOptimizationState:
     """스코어러를 사용하여 피드백을 비평하고 상태를 업데이트합니다."""
     print("info: critique_with_scorer 노드 실행됨")
     new_state = state.copy()
     
-    initial_feedback = new_state.get('initial_feedback')
+    original_feedback = new_state.get('original')  # initial_feedback → original
     recipient_id = new_state.get('recipient_id')
     db_conn = new_state.get('db_conn')
 
-    if not initial_feedback or not recipient_id:
+    if not original_feedback or not recipient_id:
         raise ValueError("비평을 위한 피드백 또는 수신자 ID가 없습니다.")
 
     evaluation = scorer.score_feedback(
-        feedback=initial_feedback, recipient_id=recipient_id, db_conn=db_conn
+        feedback=original_feedback, recipient_id=recipient_id, db_conn=db_conn
     )
 
     new_state.setdefault('generation_logs', []).append("스코어러 기반 비평 완료.")
@@ -72,18 +72,18 @@ def critique_with_scorer(state: FeedbackGenerationState) -> FeedbackGenerationSt
     
     return new_state
 
-def refine_feedback(state: FeedbackGenerationState) -> FeedbackGenerationState:
+def refine_feedback(state: FeedbackOptimizationState) -> FeedbackOptimizationState:
     """비평과 '컨텍스트'를 바탕으로 피드백을 개선하고 상태를 업데이트합니다."""
     print("info: refine_feedback 노드 실행됨")
     new_state = state.copy()
 
-    initial_feedback = new_state.get('initial_feedback')
+    original_feedback = new_state.get('original')  # initial_feedback → original
     critique = new_state.get('critique')
     recipient_id = new_state.get('recipient_id')
     db_conn = new_state.get('db_conn')
 
     # 타입 체커를 위한 명시적 None 체크
-    if not initial_feedback or not critique or not recipient_id or not db_conn:
+    if not original_feedback or not critique or not recipient_id or not db_conn:
         raise ValueError("개선을 위한 필수 정보(피드백, 비평, ID, DB연결)가 부족합니다.")
 
     # 컨텍스트를 조회하여 LLM에 전달
@@ -93,7 +93,7 @@ def refine_feedback(state: FeedbackGenerationState) -> FeedbackGenerationState:
 
     critique_json = critique.model_dump_json(indent=2)
     response = refine_feedback_chain.invoke({
-        "initial_feedback": initial_feedback,
+        "initial_feedback": original_feedback,  # 프롬프트에서는 initial_feedback 유지 (하위 호환)
         "critique": critique_json,
         "recipient_profile": recipient_profile_str,
         "current_tasks": current_tasks_str,
@@ -107,7 +107,7 @@ def refine_feedback(state: FeedbackGenerationState) -> FeedbackGenerationState:
     return new_state
 
 # --- 그래프 구성 ---
-graph_builder = StateGraph(FeedbackGenerationState)
+graph_builder = StateGraph(FeedbackOptimizationState)
 
 graph_builder.add_node("prepare_critique", prepare_critique)
 graph_builder.add_node("critique_with_scorer", critique_with_scorer)
@@ -134,8 +134,8 @@ try:
         app,
         compiled_graph,
         path="/optimize",
-        input_type=FeedbackGenerationState,
-        output_type=FeedbackGenerationState,
+        input_type=FeedbackOptimizationState,
+        output_type=FeedbackOptimizationState,
     )
     print("FastAPI 앱에 그래프가 통합되었습니다.")
 except ImportError:

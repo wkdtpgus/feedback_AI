@@ -12,8 +12,6 @@ class BaseItemScore(BaseModel):
 
     item: str = Field(description="항목 이름")
     score: int = Field(description="0 또는 1 점수")
-    # 이유 설명 부분 제거 필요
-    reason: str = Field(description="점수에 대한 설명")
 
 
 class BaseCategoryScore(BaseModel):
@@ -28,41 +26,56 @@ class FeedbackEvaluation(BaseModel):
 
     final_score: int = Field(description="LLM이 계산한 최종 점수")
     categories: List[BaseCategoryScore] = Field(description="카테고리별 점수")
+    summary: str = Field(description="피드백의 강점과 약점에 대한 종합적인 요약", default="")
 
-class FeedbackGenerationState(TypedDict):
-    """
-    피드백 생성 및 개선 과정을 위한 상태를 정의하는 TypedDict입니다.
-    그래프 실행 시점에 반드시 제공되어야 하는 필수 필드와,
-    그래프 실행 과정에서 생성되는 선택적 필드로 구성됩니다.
-    """
-    # --- 필수 입력 필드 ---
-    feedback_topic: str
-    recipient_id: str
-    initial_feedback: str
 
-    # --- 선택적/과정 필드 ---
-    recipient_context: NotRequired[str]
-    critique: NotRequired[Any]
-    final_feedback: NotRequired[str]
-    generation_logs: NotRequired[List[str]]
-    db_conn: NotRequired[Any]
-
-class FeedbackOptimizationState(TypedDict, total=False):
+class FeedbackOptimizationState(TypedDict):
     """
-    피드백 최적화 프로세스를 위한 상태 관리
-    LangGraph 기반 피드백 개선 워크플로우에서 사용됩니다.
-    """
-    # 필수 입력 필드
-    original: str  # 입력 피드백 원문
-    profile: Dict[str, Any]  # 수용자 정보 (직무/경력/팀 등)
+    통합 피드백 처리 상태 (생성 + 최적화)
     
-    # 프로세스 중 생성되는 필드들
-    scores: Dict[str, Any]  # 최초 평가 결과 (30점 만점)
-    improvement_plan: List[Dict[str, str]]  # 낮은 카테고리 목록 + 개선 사유
-    plan_txt: str  # LLM에 전달할 개선 전략 텍스트
-    improved: str  # 개선된 피드백 문장
-    improved_scores: Dict[str, Any]  # 재평가 결과
-    diff_html: str  # Before/After 비교 시각화용 HTML
-    needs_rewrite: bool  # 재작성 필요 여부 판단
-    iteration: int  # 반복 횟수 카운터 (최대 2회)
+    FeedbackGenerationState와 기존 FeedbackOptimizationState를 통합하여
+    두 워크플로우 모두에서 사용할 수 있도록 설계되었습니다.
+    
+    사용 예시:
+    
+    # 피드백 생성용
+    state: FeedbackOptimizationState = {
+        "original": "초기 피드백 내용",
+        "feedback_topic": "성과 피드백", 
+        "recipient_id": "user123"
+    }
+    
+    # 피드백 최적화용
+    state: FeedbackOptimizationState = {
+        "original": "기존 피드백 내용",
+        "profile": {"role": "개발자", "experience": "3년차"}
+    }
+    """
+    # --- 필수 입력 필드 (공통) ---
+    original: str  # 입력 피드백 원문 (initial_feedback와 동일)
+    
+    # --- 선택적 입력 필드 (워크플로우별 필요) ---
+    # 피드백 생성용 필드들
+    feedback_topic: NotRequired[str]  # 피드백 주제
+    recipient_id: NotRequired[str]    # 수신자 ID
+    
+    # 피드백 최적화용 필드들  
+    profile: NotRequired[Dict[str, Any]]  # 수용자 정보 (직무/경력/팀 등)
+    core_values: NotRequired[List[str]]   # 피드백에 반영할 조직의 핵심가치 리스트
+    
+    # --- 공통 처리 과정 필드들 ---
+    recipient_context: NotRequired[str]         # 수신자 컨텍스트 정보
+    critique: NotRequired[Any]                  # 피드백 비평/평가 결과
+    final_feedback: NotRequired[str]            # 최종 생성된 피드백
+    generation_logs: NotRequired[List[str]]     # 생성 과정 로그
+    db_conn: NotRequired[Any]                   # DB 연결 객체
+    
+    # --- 최적화 전용 필드들 ---
+    scores: NotRequired[FeedbackEvaluation]                # 최초 평가 결과 (30점 만점)
+    improvement_plan: NotRequired[str]                     # 개선 계획 요약 (스코어러가 생성)
+    improved: NotRequired[str]                             # 개선된 피드백 문장 (final_feedback과 유사)
+    improved_scores: NotRequired[FeedbackEvaluation]       # 재평가 결과
+    diff_html: NotRequired[str]                            # Before/After 비교 시각화용 HTML
+    needs_rewrite: NotRequired[bool]                       # 재작성 필요 여부 판단
+    iteration: NotRequired[int]                            # 반복 횟수 카운터 (최대 2회)
 

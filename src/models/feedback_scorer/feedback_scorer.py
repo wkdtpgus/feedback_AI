@@ -177,18 +177,27 @@ class GeminiFeedbackScorer:
         """에러 응답 생성"""
         logger.error(f"LangChain Gemini 평가 에러: {error_message}")
 
-        # FeedbackEvaluation 구조로 빈 결과 생성 >>>>>위로 올려버리기
-        from src.utils.schema import BaseCategoryScore
+        # FeedbackEvaluation 구조로 빈 결과 생성
+        from src.utils.schema import BaseCategoryScore, BaseItemScore
 
         empty_categories = [
-            BaseCategoryScore(category=name, items=[], total_score=0)
+            BaseCategoryScore(
+                category=name, 
+                items=[],  # reason 필드가 제거된 BaseItemScore를 사용하므로 items는 비워둡니다.
+                total_score=0
+            )
             for name in [
                 "Goal and Outcome Focus", "Tone and Manner", "Specificity and Concreteness",
                 "Clarity and Structure", "Recipient Adaptation", "Future Orientation and Actionability"
             ]
         ]
 
-        return FeedbackEvaluation(final_score=0, categories=empty_categories)
+        error_summary = f"피드백 평가 중 오류가 발생했습니다: {error_message}"
+        return FeedbackEvaluation(
+            final_score=0, 
+            categories=empty_categories,
+            summary=error_summary
+        )
 
 class ContextualGeminiFeedbackScorer(GeminiFeedbackScorer):
     """동적 컨텍스트를 활용하여 피드백을 평가하는 Gemini 스코어링 클래스"""

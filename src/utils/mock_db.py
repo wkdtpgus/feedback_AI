@@ -33,6 +33,7 @@ MOCK_CONTEXT_DB = {
                 "UX 디자이너 피드백 반영 예정",
                 "Latency 크게 줄었음"
             ],
+            "core_values": ["성장", "소통", "투명성"]
         },
         "current_tasks": [
             {
