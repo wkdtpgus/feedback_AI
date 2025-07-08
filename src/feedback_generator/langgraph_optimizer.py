@@ -4,42 +4,33 @@ import logging
 import difflib
 from typing import TypedDict, List, Dict, Any
 from dotenv import load_dotenv
-
-# Langchain 및 Langgraph 관련 임포트
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_google_vertexai import ChatVertexAI
 from langgraph.graph import END, StateGraph
 from langchain_core.output_parsers import StrOutputParser
-
-# 프로젝트 내부 모듈 임포트
 from src.models.feedback_scorer.feedback_scorer import GeminiFeedbackScorer
 from src.prompts.feedback_generator_prompts import (
-    IMPROVEMENT_PLAN_PROMPT,
+    # IMPROVEMENT_PLAN_PROMPT,  # make_plan 노드 제거로 인해 사용되지 않음
     REWRITE_FEEDBACK_PROMPT,
     ANALYZE_SCORES_PROMPT,
     COMPARE_HIGHLIGHT_PROMPT
 )
+from src.utils.schema import FeedbackOptimizationState
+from src.utils.mock_db import MockDB
 
-# .env 파일에서 환경 변수 로드
 load_dotenv()
 
-# 스키마에서 FeedbackOptimizationState 임포트
-from src.utils.schema import FeedbackOptimizationState
-
-# 타입 별칭 설정 (기존 코드와의 호환성을 위해)
-FeedbackState = FeedbackOptimizationState
-
-# ===== 로깅 설정 =====
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger("feedback_optimizer")
 
-# ===== LLM 모델 및 스코어러 설정 =====
+mock_db_conn = MockDB()
+
 llm = ChatVertexAI(
     model_name="gemini-2.5-flash", 
-    temperature=0.0,  # 최적화용이므로 창의성보다 일관성을 중시
+    temperature=0.0,  
     project=os.getenv("GOOGLE_CLOUD_PROJECT"),
     location=os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1"),
 )
@@ -56,8 +47,7 @@ analysis_llm = ChatVertexAI(
 # 스코어러 인스턴스를 한 번만 생성하여 재사용 (성능 최적화)
 try:
     # 기본 GeminiFeedbackScorer 사용 (컨텍스트 불필요)
-    scorer = GeminiFeedbackScorer(save_results=False)  # 최적화 과정에서는 결과 저장 비활성화
-    
+    scorer = GeminiFeedbackScorer(save_results=True)  # 최적화 과정에서 결과 저장 활성화
     logger.info("✅ 피드백 스코어러 초기화 완료")
 except Exception as e:
     logger.warning(f"⚠️ 스코어러 초기화 실패: {e}")
@@ -107,13 +97,13 @@ def score_feedback_safely(feedback_text: str) -> dict:
 
 # ===== 프롬프트 체인 설정 =====
 analyze_chain = ChatPromptTemplate.from_template(ANALYZE_SCORES_PROMPT) | analysis_llm | StrOutputParser()
-plan_chain = ChatPromptTemplate.from_template(IMPROVEMENT_PLAN_PROMPT) | llm | StrOutputParser()
+# plan_chain 제거 - make_plan 노드 제거로 인해 더 이상 사용되지 않음
 rewrite_chain = ChatPromptTemplate.from_template(REWRITE_FEEDBACK_PROMPT) | llm | StrOutputParser()
 compare_chain = ChatPromptTemplate.from_template(COMPARE_HIGHLIGHT_PROMPT) | llm | StrOutputParser()
 
 # ===== 그래프 노드 정의 =====
 
-def score_feedback(state: FeedbackState) -> FeedbackState:
+def score_feedback(state: FeedbackOptimizationState) -> FeedbackOptimizationState:
     """피드백을 평가하여 점수를 매기는 노드 (Gemini-Flash 사용)"""
     logger.info("📊 ScoreFeedback 노드 실행중...")
     
@@ -129,8 +119,8 @@ def score_feedback(state: FeedbackState) -> FeedbackState:
     logger.info(f"✅ 평가 완료 - 총점: {scores_dict.get('final_score', 'N/A')}")
     return new_state
 
-def analyze_scores(state: FeedbackState) -> FeedbackState:
-    """점수를 분석하여 개선 필요 여부를 판단하는 노드"""
+def analyze_scores(state: FeedbackOptimizationState) -> FeedbackOptimizationState:
+    """점수를 분석하여 개선 필요 여부를 판단하고 구체적인 개선 계획을 생성하는 노드"""
     logger.info("🔍 AnalyzeScores 노드 실행중...")
     
     try:
@@ -146,43 +136,70 @@ def analyze_scores(state: FeedbackState) -> FeedbackState:
         current_scores = state.get("improved_scores") if state.get("improved_scores") else state["scores"]
         iteration = state.get("iteration", 0)
         
-        # 점수 분석 실행
-        logger.info("LLM을 통한 점수 분석 시작...")
-        analysis_result = analyze_chain.invoke({
-            "scores": json.dumps(current_scores, ensure_ascii=False, indent=2),
-            "iteration": iteration
-        })
+        # 직접 스코어 분석으로 개선 계획 생성
+        final_score = current_scores.get("final_score", 0)
+        categories = current_scores.get("categories", [])
         
-        # JSON 파싱 시도 (더 견고한 파싱)
-        analysis_data = None
-        try:
-            analysis_data = json.loads(analysis_result)
-            logger.info("JSON 파싱 성공")
-        except json.JSONDecodeError as json_error:
-            logger.warning(f"JSON 파싱 실패: {json_error}")
-            # 텍스트에서 키워드 추출 시도
-            final_score = current_scores.get("final_score", 0)
-            needs_rewrite = final_score < 20 and iteration < 2
-            analysis_data = {
-                "needs_rewrite": needs_rewrite,
-                "total_score": final_score,
-                "low_score_categories": [],
-                "low_score_items": [],
-                "recommendation": f"텍스트 분석 기반 판단: {'재작성 필요' if needs_rewrite else '재작성 불필요'}"
-            }
-            logger.info(f"Fallback 분석 완료: {analysis_data['recommendation']}")
+        # 낮은 점수 항목들을 직접 추출
+        low_score_items = []
         
-        # 필수 필드 검증 및 기본값 설정
-        analysis_data.setdefault("needs_rewrite", False)
-        analysis_data.setdefault("low_score_items", [])
-        analysis_data.setdefault("total_score", current_scores.get("final_score", 0))
+        for category in categories:
+            category_name = category.get("category", "Unknown")
+            category_total = category.get("total_score", 0)
+            items = category.get("items", [])
+            
+            # 카테고리 총점이 3점 이하이거나 개별 항목이 0점인 경우 개선 필요
+            for item in items:
+                item_name = item.get("item", "Unknown")
+                item_score = item.get("score", 0)
+                item_reason = item.get("reason", "")
+                
+                # 0점 항목은 우선 개선 필요
+                if item_score == 0:
+                    low_score_items.append({
+                        "category": category_name,
+                        "item": item_name,
+                        "current_score": item_score,
+                        "reason": f"현재 0점: {item_reason}",
+                        "improvement_direction": _get_improvement_direction(category_name, item_name)
+                    })
+            
+            # 카테고리 총점이 낮은 경우 추가 분석
+            if category_total <= 3 and len(items) > 0:
+                # 이미 0점 항목으로 추가되지 않은 1점 항목들도 개선 대상으로 포함
+                for item in items:
+                    item_name = item.get("item", "Unknown")
+                    item_score = item.get("score", 0)
+                    item_reason = item.get("reason", "")
+                    
+                    # 1점 항목이고 아직 추가되지 않았다면 추가
+                    if item_score == 1 and not any(
+                        existing["category"] == category_name and existing["item"] == item_name 
+                        for existing in low_score_items
+                    ):
+                        low_score_items.append({
+                            "category": category_name,
+                            "item": item_name,
+                            "current_score": item_score,
+                            "reason": f"카테고리 점수 낮음 ({category_total}/5): {item_reason}",
+                            "improvement_direction": _get_improvement_direction(category_name, item_name)
+                        })
+        
+        # 재작성 필요 여부 결정
+        needs_rewrite = final_score < 20 and iteration < 2 and len(low_score_items) > 0
         
         new_state = state.copy()
-        new_state["needs_rewrite"] = analysis_data["needs_rewrite"]
-        new_state["improvement_plan"] = analysis_data["low_score_items"]
+        new_state["needs_rewrite"] = needs_rewrite
+        new_state["improvement_plan"] = low_score_items
         
-        rewrite_status = "재작성 필요" if new_state["needs_rewrite"] else "재작성 불필요"
-        logger.info(f"✅ 분석 완료 - {rewrite_status} (총점: {analysis_data['total_score']}) [반복: {iteration}]")
+        rewrite_status = "재작성 필요" if needs_rewrite else "재작성 불필요"
+        logger.info(f"✅ 분석 완료 - {rewrite_status} (총점: {final_score}) [반복: {iteration}] [개선항목: {len(low_score_items)}]")
+        
+        # 개선 항목 로깅
+        if low_score_items:
+            logger.info("📋 개선이 필요한 항목들:")
+            for item in low_score_items[:3]:  # 처음 3개만 로깅
+                logger.info(f"  - {item['category']}/{item['item']}: {item['current_score']}점")
         
         return new_state
         
@@ -195,82 +212,70 @@ def analyze_scores(state: FeedbackState) -> FeedbackState:
         logger.warning("에러로 인해 재작성 불필요로 설정합니다.")
         return new_state
 
-def make_plan(state: FeedbackState) -> FeedbackState:
-    """개선 계획을 수립하는 노드"""
-    logger.info("📋 MakePlan 노드 실행중...")
-    
-    try:
-        # 필수 필드 검증
-        required_fields = ["original", "scores", "profile", "improvement_plan"]
-        missing_fields = [field for field in required_fields if field not in state]
-        if missing_fields:
-            logger.error(f"필수 필드가 누락되었습니다: {missing_fields}")
-            new_state = state.copy()
-            new_state["plan_txt"] = "개선 계획 생성 실패: 필요한 데이터가 부족합니다."
-            return new_state
-        
-        original = state["original"]
-        scores = state["scores"]
-        profile = state["profile"]
-        improvement_plan = state["improvement_plan"]
-        
-        # 개선 계획이 비어있는 경우 처리
-        if not improvement_plan:
-            logger.warning("개선 계획 목록이 비어있습니다.")
-            new_state = state.copy()
-            new_state["plan_txt"] = "현재 피드백의 품질이 충분하여 특별한 개선 사항이 없습니다."
-            return new_state
-        
-        # 낮은 점수 항목들을 텍스트로 변환
-        low_score_items_str = ""
-        for item in improvement_plan:
-            category = item.get('category', '알 수 없음')
-            item_name = item.get('item', '알 수 없음')
-            reason = item.get('reason', '개선 필요')
-            low_score_items_str += f"- {category}/{item_name}: {reason}\n"
-        
-        logger.info(f"개선이 필요한 항목 수: {len(improvement_plan)}")
-        
-        # 개선 계획 생성
-        plan_text = plan_chain.invoke({
-            "original_feedback": original,
-            "scores": json.dumps(scores, ensure_ascii=False, indent=2),
-            "profile": json.dumps(profile, ensure_ascii=False, indent=2),
-            "low_score_items": low_score_items_str
-        })
-        
-        # 계획 텍스트 검증
-        if not plan_text or len(plan_text.strip()) < 10:
-            logger.warning("생성된 계획이 너무 짧습니다.")
-            plan_text = f"다음 영역의 개선이 필요합니다:\n{low_score_items_str}"
-        
-        new_state = state.copy()
-        new_state["plan_txt"] = plan_text
-        
-        logger.info("✅ 개선 계획 수립 완료")
-        return new_state
-        
-    except Exception as e:
-        logger.error(f"MakePlan 노드에서 예외 발생: {e}")
-        # 기본 개선 계획 제공
-        new_state = state.copy()
-        new_state["plan_txt"] = "예상치 못한 오류로 인해 기본 개선 전략을 적용합니다: 구체성, 명확성, 향후 지향성을 강화하세요."
-        return new_state
 
-def rewrite_feedback(state: FeedbackState) -> FeedbackState:
-    """피드백을 재작성하는 노드"""
+def _get_improvement_direction(category_name: str, item_name: str) -> str:
+    """카테고리와 항목에 따른 구체적인 개선 방향을 제공합니다."""
+    improvement_map = {
+        # Goal and Outcome Focus
+        ("Goal and Outcome Focus", "Result-Centered Expression"): "구체적인 성과 수치와 결과를 포함하여 성과 중심으로 표현하세요.",
+        ("Goal and Outcome Focus", "Goal Connection"): "피드백 내용을 명확한 목표나 KPI와 연결하여 설명하세요.",
+        ("Goal and Outcome Focus", "Linking Action and Result to Performance Data"): "행동과 결과를 구체적인 성능 데이터로 뒷받침하세요.",
+        ("Goal and Outcome Focus", "Behavior-Oriented Language"): "개인 특성보다는 관찰 가능한 행동에 초점을 맞춰 표현하세요.",
+        ("Goal and Outcome Focus", "Actionable Guidance"): "실행 가능한 구체적인 개선 방안을 제시하세요.",
+        
+        # Tone and Manner  
+        ("Tone and Manner", "Respectful Language"): "존중하고 전문적인 언어를 사용하며 비난을 피하세요.",
+        ("Tone and Manner", "Encouragement/Recognition"): "긍정적인 측면을 인정하고 격려하는 표현을 포함하세요.",
+        ("Tone and Manner", "Cooperative Tone"): "협력적이고 대화를 유도하는 어조를 사용하세요.",
+        ("Tone and Manner", "Easy to Accept Feedback"): "수용하기 쉬운 형태로 피드백을 구성하세요.",
+        ("Tone and Manner", "Fostering Self-Reflection (Nuance)"): "자기 성찰을 유도하는 질문이나 표현을 포함하세요.",
+        
+        # Specificity and Concreteness
+        ("Specificity and Concreteness", "Concrete Examples"): "구체적인 예시와 상황을 포함하여 설명하세요.",
+        ("Specificity and Concreteness", "Improvement Point Specification"): "개선이 필요한 점을 명확하고 구체적으로 제시하세요.",
+        ("Specificity and Concreteness", "Using Specific Figures/Standards"): "구체적인 수치나 기준을 사용하여 객관성을 높이세요.",
+        ("Specificity and Concreteness", "Business Stage Classification"): "업무 단계나 프로젝트 맥락을 고려한 피드백을 제공하세요.",
+        ("Specificity and Concreteness", "Avoiding Vague Statements"): "모호한 표현을 피하고 명확한 언어를 사용하세요.",
+        
+        # Clarity and Structure
+        ("Clarity and Structure", "Easy Language Use"): "이해하기 쉬운 명확한 언어를 사용하세요.",
+        ("Clarity and Structure", "Logical Flow"): "논리적이고 체계적인 구조로 피드백을 구성하세요.",
+        ("Clarity and Structure", "No Overlapping Expression"): "중복되는 표현을 피하고 간결하게 작성하세요.",
+        ("Clarity and Structure", "Double Negation Avoidance"): "이중 부정을 피하고 직접적인 표현을 사용하세요.",
+        ("Clarity and Structure", "Easy-to-Read Lengthy"): "읽기 쉽도록 적절한 길이와 구조를 유지하세요.",
+        
+        # Recipient Adaptation
+        ("Recipient Adaptation", "Recipient's Role Consideration"): "수신자의 역할과 책임을 고려한 맞춤형 피드백을 제공하세요.",
+        ("Recipient Adaptation", "Recipient's Experience Level"): "수신자의 경험 수준에 맞는 언어와 내용을 사용하세요.",
+        ("Recipient Adaptation", "Resource Situation Consideration"): "수신자의 자원 상황(시간, 인력, 예산)을 고려하세요.",
+        ("Recipient Adaptation", "Task Context Reflection"): "현재 수행 중인 업무 맥락을 반영하세요.",
+        ("Recipient Adaptation", "Feedback History Reference"): "과거 피드백 이력을 참고하여 연속성을 유지하세요.",
+        
+        # Future Orientation and Actionability
+        ("Future Orientation and Actionability", "Expression of Expectation"): "미래에 대한 긍정적인 기대를 표현하세요.",
+        ("Future Orientation and Actionability", "Presentation of Improvement Ideas"): "구체적이고 실행 가능한 개선 아이디어를 제시하세요.",
+        ("Future Orientation and Actionability", "Possibility of Execution"): "실제로 실행 가능한 현실적인 제안을 하세요.",
+        ("Future Orientation and Actionability", "Long-term Growth Perspective"): "장기적인 성장 관점에서 피드백을 제공하세요.",
+        ("Future Orientation and Actionability", "Strategic Self-Development"): "자기 주도적 성장을 위한 전략적 방향을 제시하세요."
+    }
+    
+    return improvement_map.get((category_name, item_name), f"{item_name} 항목의 점수를 개선하기 위한 구체적인 조치가 필요합니다.")
+
+
+def rewrite_feedback(state: FeedbackOptimizationState) -> FeedbackOptimizationState:
+    """피드백을 재작성하는 노드 (개선 계획을 활용한 직접 개선)"""
     logger.info("✏️ Rewrite 노드 실행중...")
     
     try:
         # 필수 필드 검증
-        if "original" not in state or "plan_txt" not in state or "profile" not in state:
+        if "original" not in state or "improvement_plan" not in state or "profile" not in state:
             logger.error("재작성에 필요한 필수 데이터가 누락되었습니다.")
             new_state = state.copy()
             new_state["improved"] = state.get("original", "재작성 실패")
             return new_state
         
         original = state["original"]
-        plan_txt = state["plan_txt"]
+        improvement_plan = state["improvement_plan"]
         profile = state["profile"]
         
         # 입력 데이터 검증
@@ -280,13 +285,45 @@ def rewrite_feedback(state: FeedbackState) -> FeedbackState:
             new_state["improved"] = "피드백 내용이 없어 재작성할 수 없습니다."
             return new_state
         
-        logger.info(f"원본 피드백 길이: {len(original)} 문자")
-        logger.info(f"개선 계획 길이: {len(plan_txt)} 문자")
+        # 개선 계획이 비어있는 경우 처리
+        if not improvement_plan:
+            logger.info("개선 계획이 비어있어 원본 피드백을 유지합니다.")
+            new_state = state.copy()
+            new_state["improved"] = original
+            return new_state
         
-        # 피드백 재작성
+        # 새로운 구조의 개선 계획을 텍스트로 변환
+        improvement_details = []
+        
+        logger.info(f"📋 총 {len(improvement_plan)}개의 개선 항목 처리 중...")
+        
+        for item in improvement_plan:
+            category = item.get('category', '알 수 없음')
+            item_name = item.get('item', '알 수 없음')
+            current_score = item.get('current_score', 0)
+            reason = item.get('reason', '개선 필요')
+            improvement_direction = item.get('improvement_direction', '구체적인 개선 방향 필요')
+            
+            improvement_text = f"""
+카테고리: {category}
+항목: {item_name}
+현재 점수: {current_score}점
+문제점: {reason}
+개선 방향: {improvement_direction}
+"""
+            improvement_details.append(improvement_text.strip())
+            
+            logger.info(f"  - {category}/{item_name}: {current_score}점 → 개선 방향 설정됨")
+        
+        improvement_plan_text = "\n\n".join(improvement_details)
+        
+        logger.info(f"원본 피드백 길이: {len(original)} 문자")
+        logger.info(f"개선이 필요한 항목 수: {len(improvement_plan)}")
+        
+        # 피드백 재작성 (구체적인 개선 방향 포함)
         improved_feedback = rewrite_chain.invoke({
             "original_feedback": original,
-            "improvement_plan": plan_txt,
+            "improvement_plan": improvement_plan_text,
             "profile": json.dumps(profile, ensure_ascii=False, indent=2)
         })
         
@@ -296,11 +333,13 @@ def rewrite_feedback(state: FeedbackState) -> FeedbackState:
             improved_feedback = original
         elif improved_feedback.strip() == original.strip():
             logger.info("재작성 결과가 원본과 동일합니다.")
+        else:
+            logger.info(f"✅ 피드백 재작성 완료 - 길이: {len(improved_feedback)} 문자")
         
         new_state = state.copy()
         new_state["improved"] = improved_feedback
         
-        logger.info("✅ 피드백 재작성 완료")
+        logger.info("✅ 피드백 재작성 완료 (스코어 기반 직접 개선 계획 적용)")
         return new_state
         
     except Exception as e:
@@ -310,7 +349,7 @@ def rewrite_feedback(state: FeedbackState) -> FeedbackState:
         new_state["improved"] = state.get("original", "재작성 중 오류 발생")
         return new_state
 
-def rescore_feedback(state: FeedbackState) -> FeedbackState:
+def rescore_feedback(state: FeedbackOptimizationState) -> FeedbackOptimizationState:
     """재작성된 피드백을 재평가하는 노드"""
     logger.info("📊 ReScore 노드 실행중...")
     
@@ -326,7 +365,7 @@ def rescore_feedback(state: FeedbackState) -> FeedbackState:
     logger.info(f"✅ 재평가 완료 - 개선된 총점: {improved_scores_dict.get('final_score', 'N/A')}")
     return new_state
 
-def compare_highlight(state: FeedbackState) -> FeedbackState:
+def compare_highlight(state: FeedbackOptimizationState) -> FeedbackOptimizationState:
     """Before/After 피드백을 비교하여 시각화하는 노드"""
     logger.info("🔄 CompareHighlight 노드 실행중...")
     
@@ -370,26 +409,25 @@ def compare_highlight(state: FeedbackState) -> FeedbackState:
     return new_state
 
 # ===== 조건부 라우팅 함수 =====
-def should_rewrite(state: FeedbackState) -> str:
-    """재작성이 필요한지 판단하는 라우팅 함수"""
+def should_rewrite(state: FeedbackOptimizationState) -> str:
+    """재작성이 필요한지 판단하는 라우팅 함수 (make_plan 노드 제거)"""
     needs_rewrite = state.get("needs_rewrite", False)
     iteration = state.get("iteration", 0)
     
     if needs_rewrite and iteration < 2:
-        return "make_plan"
+        return "rewrite_feedback"  # 바로 rewrite_feedback으로 연결
     else:
         return "compare_highlight"
 
 # ===== 그래프 구성 =====
 def create_optimization_graph():
-    """피드백 최적화 그래프를 생성하는 함수"""
+    """피드백 최적화 그래프를 생성하는 함수 (make_plan 노드 제거)"""
     
-    graph_builder = StateGraph(FeedbackState)
+    graph_builder = StateGraph(FeedbackOptimizationState)
     
-    # 노드 추가
+    # 노드 추가 (make_plan 노드 제거)
     graph_builder.add_node("score_feedback", score_feedback)
     graph_builder.add_node("analyze_scores", analyze_scores)
-    graph_builder.add_node("make_plan", make_plan)
     graph_builder.add_node("rewrite_feedback", rewrite_feedback)
     graph_builder.add_node("rescore_feedback", rescore_feedback)
     graph_builder.add_node("compare_highlight", compare_highlight)
@@ -398,18 +436,17 @@ def create_optimization_graph():
     graph_builder.set_entry_point("score_feedback")
     graph_builder.add_edge("score_feedback", "analyze_scores")
     
-    # 조건부 라우팅: 재작성 필요 여부에 따라 분기
+    # 조건부 라우팅: 재작성 필요 여부에 따라 분기 (make_plan 제거)
     graph_builder.add_conditional_edges(
         "analyze_scores",
         should_rewrite,
         {
-            "make_plan": "make_plan",
+            "rewrite_feedback": "rewrite_feedback",  # 바로 rewrite_feedback으로 연결
             "compare_highlight": "compare_highlight"
         }
     )
     
-    # 재작성 플로우
-    graph_builder.add_edge("make_plan", "rewrite_feedback")
+    # 재작성 플로우 (make_plan 단계 제거)
     graph_builder.add_edge("rewrite_feedback", "rescore_feedback")
     graph_builder.add_edge("rescore_feedback", "analyze_scores")  # 다시 분석으로 돌아가서 반복 여부 확인
     
@@ -424,22 +461,27 @@ feedback_optimization_graph = create_optimization_graph()
 logger.info("🚀 피드백 최적화 LangGraph가 성공적으로 생성되었습니다!")
 
 # ===== 사용 예시 함수 =====
-def optimize_feedback(original_feedback: str, recipient_profile: Dict[str, Any]) -> Dict[str, Any]:
+def optimize_feedback(original_feedback: str, recipient_id: str) -> Dict[str, Any]:
     """
     피드백 최적화를 실행하는 메인 함수
     
     Args:
         original_feedback: 원본 피드백 텍스트
-        recipient_profile: 수용자 프로필 정보
+        recipient_id: 수용자 ID
         
     Returns:
         최적화 결과가 포함된 딕셔너리
     """
-    initial_state = FeedbackState(
-        original=original_feedback,
-        profile=recipient_profile,
-        iteration=0
-    )
+    logger.info(f"'{recipient_id}'에 대한 컨텍스트 조회 중...")
+    context = mock_db_conn.get_user_context(recipient_id)
+    if not context:
+        logger.warning(f"'{recipient_id}'에 대한 컨텍스트를 찾을 수 없습니다. 빈 컨텍스트로 진행합니다.")
+
+    initial_state: FeedbackOptimizationState = {
+        "original": original_feedback,
+        "profile": context,
+        "iteration": 0
+    }
     
     logger.info("🎯 피드백 최적화 프로세스를 시작합니다...")
     result = feedback_optimization_graph.invoke(initial_state)
@@ -454,14 +496,8 @@ if __name__ == "__main__":
     다음에는 더 신경써서 일정을 지켜주세요.
     """
     
-    sample_profile = {
-        "id": "user123",
-        "name": "김개발",
-        "role": "주니어 개발자",
-        "experience": "1년차",
-        "team": "백엔드팀"
-    }
+    sample_recipient_id = "kim_min_seo"
     
     logger.info("🧪 테스트 실행 중...")
-    # result = optimize_feedback(sample_feedback, sample_profile)
-    # print("📄 결과:", json.dumps(result, ensure_ascii=False, indent=2)) 
+    result = optimize_feedback(sample_feedback, sample_recipient_id)
+    print("📄 결과:", json.dumps(result, ensure_ascii=False, indent=2)) 
