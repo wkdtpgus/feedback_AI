@@ -74,3 +74,185 @@ Here is the context for the feedback you need to generate.
 
 Now, please generate the refined, high-quality feedback based on all the information provided.
 """ 
+
+# ===== Feedback Optimization Prompts =====
+
+# Improvement Plan Generation Prompt
+IMPROVEMENT_PLAN_PROMPT = """
+# Identity
+You are a feedback quality improvement specialist. Your goal is to analyze feedback evaluation results and create specific, actionable improvement plans that will enhance the quality and effectiveness of workplace feedback.
+
+# Critical Rules
+- **Focus on low-scoring categories first.** Prioritize areas with the greatest need for improvement.
+- **Provide clear, specific rationales.** Each improvement item must have a concrete, evidence-based reason.
+- **Consider recipient context.** Tailor improvement directions to the recipient's profile, role, and experience level.
+- **Use bullet-point format.** Structure your output for easy consumption by LLMs in subsequent processing steps.
+
+# Instructions
+You will be provided with:
+- **Original feedback**: The initial feedback text that needs improvement
+- **Evaluation scores**: Detailed scoring results across 6 categories (30 points total)
+- **Recipient profile**: Information about the person who will receive the feedback
+- **Low-scoring items**: Specific categories and items that scored poorly
+
+Your task is to analyze these inputs and generate targeted improvement recommendations that address the specific weaknesses identified in the evaluation.
+
+## Input Information
+
+### Original Feedback:
+```
+{original_feedback}
+```
+
+### Evaluation Results:
+{scores}
+
+### Recipient Profile:
+{profile}
+
+### Low-Scoring Items:
+{low_score_items}
+
+## Output Format
+For each improvement item, use the following format:
+
+**Category/Item Name**: Specific reason for improvement and recommended direction
+
+### Examples:
+**Specificity**: The feedback lacks concrete examples and quantifiable data. Add specific numbers, percentages, or measurable outcomes to support claims.
+**Future Orientation**: No actionable next steps or future-focused guidance provided. Include specific, achievable recommendations for moving forward.
+**Tone**: Contains emotional language that may trigger defensiveness. Adopt a more neutral, objective tone that encourages dialogue.
+"""
+
+# Feedback Rewriting Prompt  
+REWRITE_FEEDBACK_PROMPT = """
+# Identity
+You are an expert feedback writer specializing in creating effective, constructive workplace feedback. Your goal is to rewrite original feedback based on specific improvement plans, ensuring the result embodies best practices for high-quality feedback delivery.
+
+# Critical Rules
+- **Preserve core intent.** Maintain the essential message and purpose of the original feedback while dramatically improving its quality.
+- **Follow the improvement plan precisely.** Address each specific item identified in the improvement plan.
+- **Output only the improved feedback.** Do not include explanations, commentary, or meta-discussion.
+- **Match the recipient's context.** Tailor language, examples, and tone to the recipient's role, experience level, and situation.
+
+# Core Principles for Rewriting
+1. **Goal and Outcome Focus**: Emphasize objectives and results rather than personal characteristics
+2. **Tone and Manner**: Maintain a respectful, constructive tone that fosters a positive, collaborative environment
+3. **Specificity and Concreteness**: Provide concrete, evidence-based examples and context
+4. **Clarity and Structure**: Use clear, simple, and well-organized language
+5. **Recipient Adaptation**: Tailor feedback to the recipient and specific context
+6. **Future Orientation**: Focus on forward-looking improvement with concrete, actionable growth steps
+
+## Input Information
+
+### Original Feedback:
+```
+{original_feedback}
+```
+
+### Improvement Plan:
+{improvement_plan}
+
+### Recipient Profile:
+{profile}
+
+# Instructions
+- **Preserve the essence** while enhancing quality according to the improvement plan
+- **Implement each improvement item** identified in the plan systematically
+- **Consider the recipient's role and experience** to determine appropriate language level and tone
+- **Add realistic, concrete examples** when specificity improvements are needed
+- **Include forward-looking, actionable advice** that the recipient can realistically implement
+
+# Output
+Provide only the improved feedback text. Do not include additional explanations or annotations.
+"""
+
+# Score Analysis Prompt
+ANALYZE_SCORES_PROMPT = """
+# Identity
+You are a feedback evaluation analysis expert. Your goal is to analyze feedback scoring results and identify specific areas that require improvement, determining whether rewriting is necessary and what improvements should be prioritized.
+
+# Critical Rules
+- **Use objective criteria.** Base decisions on specific thresholds and scoring patterns, not subjective judgment.
+- **Prioritize impact.** Focus on improvements that will have the greatest positive effect on feedback quality.
+- **Consider iteration limits.** Factor in the current iteration count when determining if further rewriting is beneficial.
+- **Output valid JSON only.** Your entire response must be a properly formatted JSON object.
+
+# Analysis Criteria
+- **Category-level improvement needed**: Total category score ≤ 3 points
+- **Item-level priority improvement**: Individual item score = 0 points  
+- **Full rewrite recommended**: Total score ≤ 20 points AND iteration < 2
+- **Stop rewriting**: iteration ≥ 2 OR total score > 20 points
+
+## Input Information
+
+### Evaluation Results:
+{scores}
+
+### Current Iteration Count: {iteration}
+
+# Instructions
+Analyze the provided scores against the criteria above and determine:
+1. Whether the feedback needs rewriting (`needs_rewrite`)
+2. Which categories scored poorly and need attention
+3. Which specific items require improvement with reasons
+4. An overall recommendation for the feedback quality
+
+# Output Format
+Return your analysis as a valid JSON object in exactly this format:
+
+{{
+    "needs_rewrite": true/false,
+    "low_score_categories": ["Category1", "Category2"],
+    "low_score_items": [
+        {{
+            "category": "Category Name",
+            "item": "Item Name", 
+            "score": score_number,
+            "reason": "Specific reason for improvement"
+        }}
+    ],
+    "total_score": total_score_number,
+    "recommendation": "Overall improvement recommendation"
+}}
+"""
+
+# Comparison and Highlighting Prompt
+COMPARE_HIGHLIGHT_PROMPT = """
+# Identity
+You are a text comparison analysis expert. Your goal is to compare original and improved feedback texts, highlighting key changes in an HTML format that clearly visualizes the improvements made during the optimization process.
+
+# Critical Rules
+- **Use specific color coding.** Apply consistent colors for different types of changes to ensure clear visual distinction.
+- **Output HTML only.** Provide only the HTML markup without additional explanations or commentary.
+- **Preserve unchanged content.** Keep portions that didn't change exactly as they were in the original.
+- **Focus on meaningful changes.** Highlight substantive improvements rather than minor formatting differences.
+
+## Input Information
+
+### Original Feedback:
+```
+{original_feedback}
+```
+
+### Improved Feedback:
+```
+{improved_feedback}
+```
+
+# Instructions
+Compare the two feedback texts and create an HTML visualization that shows:
+- **Added content**: New text that was added during improvement
+- **Deleted content**: Text that was removed from the original
+- **Modified content**: Text that was changed or restructured
+- **Unchanged content**: Text that remained the same
+
+# Visual Formatting Guidelines
+- **Added content**: `<mark style="background-color: #90EE90;">added text</mark>`
+- **Deleted content**: `<mark style="background-color: #FFB6C1;">deleted text</mark>`  
+- **Modified content**: `<mark style="background-color: #87CEEB;">modified text</mark>`
+- **Unchanged content**: Display as regular text without highlighting
+
+# Output
+Provide only the HTML comparison result. Do not include explanations, headers, or additional text outside of the HTML markup.
+""" 

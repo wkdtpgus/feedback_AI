@@ -1,4 +1,4 @@
-from typing import List, NotRequired, Any
+from typing import List, NotRequired, Any, Dict
 from typing_extensions import TypedDict
 from pydantic import BaseModel, Field
 import logging
@@ -46,4 +46,23 @@ class FeedbackGenerationState(TypedDict):
     final_feedback: NotRequired[str]
     generation_logs: NotRequired[List[str]]
     db_conn: NotRequired[Any]
+
+class FeedbackOptimizationState(TypedDict, total=False):
+    """
+    피드백 최적화 프로세스를 위한 상태 관리
+    LangGraph 기반 피드백 개선 워크플로우에서 사용됩니다.
+    """
+    # 필수 입력 필드
+    original: str  # 입력 피드백 원문
+    profile: Dict[str, Any]  # 수용자 정보 (직무/경력/팀 등)
+    
+    # 프로세스 중 생성되는 필드들
+    scores: Dict[str, Any]  # 최초 평가 결과 (30점 만점)
+    improvement_plan: List[Dict[str, str]]  # 낮은 카테고리 목록 + 개선 사유
+    plan_txt: str  # LLM에 전달할 개선 전략 텍스트
+    improved: str  # 개선된 피드백 문장
+    improved_scores: Dict[str, Any]  # 재평가 결과
+    diff_html: str  # Before/After 비교 시각화용 HTML
+    needs_rewrite: bool  # 재작성 필요 여부 판단
+    iteration: int  # 반복 횟수 카운터 (최대 2회)
 
