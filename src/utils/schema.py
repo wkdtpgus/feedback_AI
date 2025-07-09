@@ -1,4 +1,4 @@
-from typing import List, NotRequired, Any, Dict
+from typing import List, NotRequired, Any, Dict, Optional
 from typing_extensions import TypedDict
 from pydantic import BaseModel, Field
 import logging
@@ -7,6 +7,14 @@ import logging
 logger = logging.getLogger("structure")
 
 
+# --- Diff 결과 스키마 ---
+class DiffResult(TypedDict):
+    """텍스트 비교 결과를 나타내는 타입. operation은 'equal', 'insert', 'delete' 중 하나입니다."""
+    operation: str
+    value: str
+
+
+# --- 피드백 평가 스키마 ---
 class BaseItemScore(BaseModel):
     """(공통) 세부 항목 점수 모델"""
 
@@ -61,6 +69,7 @@ class FeedbackOptimizationState(TypedDict):
     
     # 피드백 최적화용 필드들  
     profile: NotRequired[Dict[str, Any]]  # 수용자 정보 (직무/경력/팀 등)
+    current_tasks: Optional[List[Dict[str, Any]]] # 현재 수행 중인 작업 목록
     core_values: NotRequired[List[str]]   # 피드백에 반영할 조직의 핵심가치 리스트
     
     # --- 공통 처리 과정 필드들 ---
@@ -75,7 +84,8 @@ class FeedbackOptimizationState(TypedDict):
     improvement_plan: NotRequired[str]                     # 개선 계획 요약 (스코어러가 생성)
     improved: NotRequired[str]                             # 개선된 피드백 문장 (final_feedback과 유사)
     improved_scores: NotRequired[FeedbackEvaluation]       # 재평가 결과
-    diff_html: NotRequired[str]                            # Before/After 비교 시각화용 HTML
+    # diff_html: NotRequired[str]  # HTML 생성 방식 제거
+    comparison_result: NotRequired[List[DiffResult]] # 구조화된 비교 결과로 대체
     needs_rewrite: NotRequired[bool]                       # 재작성 필요 여부 판단
     iteration: NotRequired[int]                            # 반복 횟수 카운터 (최대 2회)
 

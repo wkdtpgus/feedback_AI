@@ -19,3 +19,7 @@ GEMINI_TEMPERATURE = 0.0  # 일관된 결과를 위해 낮은 온도 설정
 
 # 전체 모델 토큰 제한 (효용성을 위해 유지)
 MAX_TOKENS = 10000 
+
+# 피드백 생성기 (LangGraph Optimizer) 설정
+FEEDBACK_OPTIMIZER_MAX_ITERATIONS = 2
+FEEDBACK_OPTIMIZER_REWRITE_THRESHOLD_SCORE = 20 

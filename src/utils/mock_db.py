@@ -6,6 +6,8 @@ MOCK_CONTEXT_DB = {
             "role": "프로젝트 책임자",
             "experience_level": "5년차",
             "past_feedback_summary": ["지표는 충분히 상승, 추가 실험 제안", "배포 정상 확인"],
+            "use_core_values": False,
+            "core_values": []
         },
         "current_tasks": [
             {
@@ -33,6 +35,7 @@ MOCK_CONTEXT_DB = {
                 "UX 디자이너 피드백 반영 예정",
                 "Latency 크게 줄었음"
             ],
+            "use_core_values": True,
             "core_values": ["성장", "소통", "투명성"]
         },
         "current_tasks": [
@@ -106,10 +109,10 @@ class MockDB:
     테스트 및 개발 목적으로 실제 DB 연결을 모방하는 클래스입니다.
     딕셔너리에서 사용자 컨텍스트 데이터를 조회합니다.
     """
-    def get_user_context(self, recipient_id: str) -> dict:
+    def get_user_context(self, user_id: str) -> dict:
         """
-        주어진 수신자 ID에 대한 컨텍스트 데이터를 반환합니다.
+        주어진 사용자 ID에 대한 컨텍스트 데이터를 반환합니다.
         ID가 존재하지 않으면 빈 딕셔너리를 반환합니다.
         """
-        print(f"모의 DB에서 '{recipient_id}'의 컨텍스트를 조회합니다.")
-        return MOCK_CONTEXT_DB.get(recipient_id, {}) 
+        print(f"모의 DB에서 '{user_id}'의 컨텍스트를 조회합니다.")
+        return MOCK_CONTEXT_DB.get(user_id, {}) 
