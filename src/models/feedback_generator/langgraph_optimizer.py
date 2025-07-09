@@ -18,7 +18,7 @@ from src.config.config import (
     FEEDBACK_OPTIMIZER_REWRITE_THRESHOLD_SCORE
 )
 from src.models.feedback_scorer.feedback_scorer import GeminiFeedbackScorer
-from src.prompts.feedback_rewrite_prompts import REWRITE_FEEDBACK_PROMPT
+from src.prompts.feedback_rewrite_prompts import SYSTEM_INSTRUCTION, HUMAN_TEMPLATE
 
 from src.utils.schema import FeedbackOptimizationState
 from src.utils.mock_db import MockDB
@@ -64,7 +64,10 @@ class FeedbackOptimizer:
             project=os.getenv("GOOGLE_CLOUD_PROJECT"),
             location=os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1"),
         )
-        self.rewrite_chain = ChatPromptTemplate.from_template(REWRITE_FEEDBACK_PROMPT) | self.llm | StrOutputParser()
+        self.rewrite_chain = ChatPromptTemplate.from_messages([
+            ("system", SYSTEM_INSTRUCTION),
+            ("human", HUMAN_TEMPLATE)
+        ]) | self.llm | StrOutputParser()
 
         # 스코어러 (초기화 실패 가능성 처리)
         try:
