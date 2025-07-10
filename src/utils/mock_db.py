@@ -100,6 +100,39 @@ MOCK_CONTEXT_DB = {
             }
         ],
     },
+    "kim_joon_hee": {
+        "recipient_profile": {
+            "name": "김준희",
+            "team": "AI 개발팀",
+            "role": "피드백 최적화 AI 개발",
+            "experience_level": "인턴",
+            "past_feedback_summary": ["코드 컨벤션 준수율 높음", "테스트 코드 작성법 학습 완료"],
+            "use_core_values": False,
+            "core_values": []
+        },
+        "current_tasks": [
+            {
+                "project_name": "피드백 개인화 기능",
+                "task_title": "데이터팀에 사용자 로그 데이터 요청 및 협업",
+                "task_status": "진행중",
+                "priority": "높음",
+                "details": "피드백 수신자의 과거 피드백 반응 데이터를 모델 컨텍스트에 추가하기 위한 데이터 요청",
+                "kpi": "데이터팀으로부터 주간 배치 데이터 수신 완료",
+                "due_date": "2025-07-20",
+                "notes": ["개인정보 비식별화 처리 방안 논의 필요"]
+            },
+            {
+                "project_name": "차세대 피드백 시스템 기획",
+                "task_title": "경영진 및 기획팀과 2분기 로드맵 회의",
+                "task_status": "계획됨",
+                "priority": "가장높음",
+                "details": "동영 이사, 세현 기획자와 함께 다음 분기 피드백 시스템의 핵심 기능과 목표 설정",
+                "kpi": "회의록 작성 및 주요 결정사항 요약",
+                "due_date": "2025-07-22",
+                "notes": ["회의 전 기획 초안 공유 필수"]
+            }
+        ]
+    }
     # 필요에 따라 다른 사용자 컨텍스트 추가 가능
 }
 

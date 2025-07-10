@@ -41,14 +41,8 @@ class GraphNodes(str, Enum):
 
 
 class FeedbackOptimizer:
-    """
-    LangGraph를 사용하여 피드백을 반복적으로 평가하고 개선하는 클래스.
-    """
+
     def __init__(self, save_scores: bool = True, debug_mode: bool = False):
-        """
-        피드백 최적화기 초기화.
-        필요한 서비스와 그래프를 설정합니다.
-        """
         # 공통 서비스
         self.db_conn = MockDB()
         self.debugger = Debugger(debug_mode=debug_mode)
@@ -120,7 +114,9 @@ class FeedbackOptimizer:
         new_state = state.copy()
         new_state["scores"] = scores
         new_state["iteration"] = 0
-        logger.info(f"✅ 평가 완료 - 총점: {scores.final_score}")
+        new_state["best_feedback"] = feedback_text
+        new_state["best_scores"] = scores
+        logger.info(f"✅ 평가 완료 - 총점: {scores.final_score}. 현재 최고 점수 피드백으로 등록.")
         
         self.debugger.log_node_activity(
             GraphNodes.SCORE_FEEDBACK.value, 
@@ -144,9 +140,6 @@ class FeedbackOptimizer:
         
         rewrite_status = "재작성 필요" if needs_rewrite else "재작성 불필요"
         logger.info(f"분석 완료 - {rewrite_status} (총점: {final_score}) [반복: {iteration}]")
-        
-        if needs_rewrite:
-            logger.info(f"개선 계획 요약: {improvement_summary}")
             
         self.debugger.log_node_activity(
             GraphNodes.ANALYZE_SCORES.value,
@@ -161,12 +154,13 @@ class FeedbackOptimizer:
 
     def _rewrite_feedback(self, state: FeedbackOptimizationState) -> FeedbackOptimizationState:
         logger.info("Rewrite 노드 실행중...")
-        original = state["original"]
+        # 원본이 아닌, 현재까지의 최고점 피드백을 기반으로 재작성
+        base_feedback = state["best_feedback"] 
         improvement_plan = state["improvement_plan"]
         profile = state.get("profile", {})
         current_tasks = state.get("current_tasks", [])
 
-        logger.info(f"다음 개선 계획을 바탕으로 재작성을 시작합니다:\n{improvement_plan}")
+        logger.info(f"다음 개선 계획을 바탕으로 재작성을 시작합니다 (기준 피드백 점수: {state['best_scores'].final_score}):\n{improvement_plan}")
 
         # 프롬프트에 삽입할 핵심가치 섹션을 동적으로 생성
         core_values_section = ""
@@ -179,7 +173,7 @@ class FeedbackOptimizer:
 ```"""
 
         improved_feedback = self.rewrite_chain.invoke({
-            "feedback": original,
+            "feedback": base_feedback,
             "profile": json.dumps(profile, ensure_ascii=False, indent=2),
             "current_tasks": json.dumps(current_tasks, ensure_ascii=False, indent=2),
             "improvement_plan": improvement_plan,
@@ -194,7 +188,7 @@ class FeedbackOptimizer:
         self.debugger.log_node_activity(
             GraphNodes.REWRITE_FEEDBACK.value,
             {
-                "input_original": original,
+                "input_original": base_feedback,
                 "input_improvement_plan": improvement_plan,
                 "input_profile": profile,
                 "input_current_tasks": current_tasks,
@@ -216,6 +210,15 @@ class FeedbackOptimizer:
         new_state["improved_scores"] = scores
         logger.info(f"재평가 완료 - 총점: {scores.final_score}")
 
+        #새로 평가된 점수가 현재 최고 점수보다 높은지 확인
+        current_best_score = state.get("best_scores").final_score
+        if scores.final_score > current_best_score:
+            new_state["best_feedback"] = improved_feedback
+            new_state["best_scores"] = scores
+            logger.info(f"최고 점수 교체 - 새로운 최고 점수: {scores.final_score} (이전: {current_best_score})")
+        else:
+            logger.info(f"최고 점수 유지 -현재 점수({scores.final_score})가 최고 점수({current_best_score})보다 높지 않습니다.")
+
         self.debugger.log_node_activity(
             GraphNodes.RESCORE_FEEDBACK.value,
             {"input_feedback": improved_feedback, "output_scores": scores.model_dump()}
@@ -226,23 +229,24 @@ class FeedbackOptimizer:
         """difflib를 사용하여 원본/개선 피드백의 차이점을 구조화된 리스트로 생성합니다."""
         logger.info("GenerateDiff 노드 실행중...")
         original = state.get("original", "")
-        improved = state.get("improved", "")
+        # 마지막 버전이 아닌, 최고 점수의 피드백과 비교
+        best_feedback = state.get("best_feedback", "")
 
         # 개선된 피드백이 없는 경우, 원본 전체를 'equal'로 반환
-        if not improved or original == improved:
+        if not best_feedback or original == best_feedback:
             comparison = [{"operation": "equal", "value": original}]
         else:
             # SequenceMatcher를 사용하여 문자 단위로 비교
-            matcher = difflib.SequenceMatcher(None, original, improved)
+            matcher = difflib.SequenceMatcher(None, original, best_feedback)
             diff_list = []
             for tag, i1, i2, j1, j2 in matcher.get_opcodes():
                 if tag == 'replace':
                     diff_list.append({'operation': 'delete', 'value': original[i1:i2]})
-                    diff_list.append({'operation': 'insert', 'value': improved[j1:j2]})
+                    diff_list.append({'operation': 'insert', 'value': best_feedback[j1:j2]})
                 elif tag == 'delete':
                     diff_list.append({'operation': 'delete', 'value': original[i1:i2]})
                 elif tag == 'insert':
-                    diff_list.append({'operation': 'insert', 'value': improved[j1:j2]})
+                    diff_list.append({'operation': 'insert', 'value': best_feedback[j1:j2]})
                 elif tag == 'equal':
                     diff_list.append({'operation': 'equal', 'value': original[i1:i2]})
             comparison = diff_list
@@ -255,7 +259,7 @@ class FeedbackOptimizer:
             "5_generate_diff",
             {
                 "input_original": original,
-                "input_improved": improved,
+                "input_improved": best_feedback,
                 "output_comparison": comparison
             }
         )
@@ -295,17 +299,7 @@ class FeedbackOptimizer:
 
     # --- Public Method ---
     def run(self, original_feedback: str, user_id: str) -> Dict[str, Any]:
-        """
-        피드백 최적화 그래프를 실행합니다.
-        
-        Args:
-            original_feedback: 원본 피드백 텍스트
-            user_id: 사용자 ID
-            
-        Returns:
-            최적화 결과가 담긴 딕셔너리
-        """
-        logger.info(f"🎯 피드백 최적화 프로세스 시작 (사용자: {user_id})")
+        logger.info(f"피드백 최적화 프로세스 시작 (사용자: {user_id})")
         
         initial_state = self._prepare_initial_state(original_feedback, user_id)
         if not initial_state:
@@ -318,7 +312,7 @@ class FeedbackOptimizer:
             logger.info("피드백 최적화가 완료되었습니다!")
             return {
                 "original": final_state.get("original"),
-                "improved": final_state.get("improved"),
+                "improved": final_state.get("best_feedback"), # 최고 점수 반환
                 "comparison_result": final_state.get("comparison_result", [])
             }
         except Exception as e:

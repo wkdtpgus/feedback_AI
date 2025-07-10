@@ -84,6 +84,11 @@ class FeedbackOptimizationState(TypedDict):
     improvement_plan: NotRequired[str]                     # 개선 계획 요약 (스코어러가 생성)
     improved: NotRequired[str]                             # 개선된 피드백 문장 (final_feedback과 유사)
     improved_scores: NotRequired[FeedbackEvaluation]       # 재평가 결과
+    
+    # 최고 점수 피드백과 점수를 추적하기 위한 필드
+    best_feedback: NotRequired[str]
+    best_scores: NotRequired[FeedbackEvaluation]
+
     # diff_html: NotRequired[str]  # HTML 생성 방식 제거
     comparison_result: NotRequired[List[DiffResult]] # 구조화된 비교 결과로 대체
     needs_rewrite: NotRequired[bool]                       # 재작성 필요 여부 판단
