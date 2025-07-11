@@ -94,7 +94,7 @@ Orblit_AI/
 | :--- | :--- | :--- |
 | **디렉토리** | `snake_case` | `feedback_generator`, `utils` |
 | **Python 파일** | `snake_case.py` | `langgraph_optimizer.py`, `schema.py` |
-| **클래스** | `PascalCase` | `FeedbackOptimizer`, `GeminiFeedbackScorer` |
+| **클래스** | `PascalCase` | `FeedbackOptimizer`, `FeedbackScorer` |
 | **함수/메서드** | `snake_case()` | `run()`, `score_feedback()` |
 | **내부 함수/메서드** | `_`로 시작 | `_create_graph()`, `_prepare_initial_state()` |
 | **상수** | `UPPER_SNAKE_CASE` | `MAX_ITERATIONS`, `GEMINI_MODEL` |

@@ -7,10 +7,9 @@ from unittest.mock import patch
 
 # 임포트 경로 설정 후 임포트
 from src.config.config import GEMINI_MODEL
-from src.models.feedback_scorer.feedback_scorer import ContextualGeminiFeedbackScorer
+from src.models.feedback_scorer.feedback_scorer import FeedbackScorer
 from src.utils.label_translation import translate_category, translate_item
-# 테스트용 목업 데이터 함수 임포트
-from tests.context_data_examples import get_mock_context
+from src.utils.mock_db import MockDB
 
 # .env 파일에서 환경 변수 로드
 load_dotenv()
@@ -68,58 +67,64 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
     total_score_container = st.empty()
     total_score_container.metric("총점", "계산 중...")
 
-    # `_get_context_from_db` 메서드를 테스트용 함수로 교체하여 실행
-    with patch(
-        'src.models.feedback_scorer.feedback_scorer.ContextualGeminiFeedbackScorer._get_context_from_db', 
-        new=get_mock_context
-    ):
+    try:
         with st.spinner("컨텍스트 정보를 포함하여 Gemini 모델이 피드백을 분석 중입니다..."):
-            try:
-                # Contextual 스코어러 초기화 및 분석 실행
-                scorer = ContextualGeminiFeedbackScorer(model_name=model_name)
-                response = scorer.score_feedback(
-                    feedback=processed_feedback,
-                    recipient_id=recipient_id.strip()
-                )
+            # use_context=True로 설정하여 컨텍스트 기반 스코어러 초기화
+            scorer = FeedbackScorer(
+                model_name=model_name,
+                use_context=True
+            )
+            # 목업 DB 인스턴스 생성
+            mock_db = MockDB()
 
-                if response and response.categories:
-                    result = response
-                    final_score = result.final_score
+            response = scorer.score_feedback(
+                feedback=processed_feedback,
+                recipient_id=recipient_id.strip(),
+                db_conn=mock_db  # 목업 DB 객체 전달
+            )
 
-                    st.success("결과 분석이 완료되었습니다.")
+            if response and response.categories:
+                result = response
+                final_score = result.final_score
 
-                    # 애니메이션 효과를 위한 점수 표시
-                    if final_score > 0:
-                        for i in range(final_score + 1):
-                            total_score_container.metric(
-                                "총점",
-                                f"{i}/30",
-                                help="총 30점 만점 중 현재 피드백의 점수입니다.",
-                            )
-                            time.sleep(0.05)
-                    else:
+                st.success("결과 분석이 완료되었습니다.")
+
+                # 애니메이션 효과를 위한 점수 표시
+                if final_score > 0:
+                    for i in range(final_score + 1):
                         total_score_container.metric(
-                            "총점", "0/30", help="총 30점 만점 중 현재 피드백의 점수입니다."
+                            "총점",
+                            f"{i}/30",
+                            help="총 30점 만점 중 현재 피드백의 점수입니다.",
                         )
-                    
-                    # 상세 분석 결과 출력
-                    st.subheader("상세 분석 결과")
-                    for category in result.categories:
-                        category_name = translate_category(category.category)
-                        with st.expander(f"{category_name} ({category.total_score}/5)"):
-                            df_data = {
-                                "평가 항목": [translate_item(item.item) for item in category.items],
-                                "점수": [item.score for item in category.items],
-                                "평가 이유": [item.reason for item in category.items],
-                            }
-                            st.dataframe(pd.DataFrame(df_data), use_container_width=True)
+                        time.sleep(0.05)
                 else:
-                    # 목업 데이터에 해당 ID가 없는 경우
-                    if not get_mock_context(recipient_id.strip()):
-                        st.error(f"ID '{recipient_id.strip()}'에 대한 컨텍스트 데이터를 찾을 수 없습니다. "
-                                 f"'park_ji_hoon'으로 시도해보세요.")
-                    else:
-                        st.error("피드백 분석에 실패했습니다. 모델 응답을 확인해주세요.")
+                    total_score_container.metric(
+                        "총점", "0/30", help="총 30점 만점 중 현재 피드백의 점수입니다."
+                    )
 
-            except Exception as e:
-                st.error(f"오류가 발생했습니다: {e}")
+                # 상세 분석 결과 출력
+                st.subheader("상세 분석 결과")
+                for category in result.categories:
+                    category_name = translate_category(category.category)
+                    # 스키마 변경으로 total_score 필드 제거, len(scores)로 대체
+                    category_total_score = sum(category.scores)
+                    with st.expander(f"{category_name} ({category_total_score}/5)"):
+                        # 스키마 변경으로 items -> scores, reason -> summary
+                        # 간단하게 점수만 표시하도록 변경
+                        df_data = {
+                            "평가 항목": [f"항목 {i + 1}" for i in range(len(category.scores))],
+                            "점수": category.scores,
+                        }
+                        st.dataframe(pd.DataFrame(df_data), use_container_width=True, hide_index=True)
+            else:
+                # 목업 데이터에 해당 ID가 없는 경우
+                mock_db_check = MockDB()
+                if not mock_db_check.get_user_context(recipient_id.strip()):
+                    st.error(f"ID '{recipient_id.strip()}'에 대한 컨텍스트 데이터를 찾을 수 없습니다. "
+                             f"'park_ji_hoon'으로 시도해보세요.")
+                else:
+                    st.error("피드백 분석에 실패했습니다. 모델 응답을 확인해주세요.")
+
+    except Exception as e:
+        st.error(f"오류가 발생했습니다: {e}")

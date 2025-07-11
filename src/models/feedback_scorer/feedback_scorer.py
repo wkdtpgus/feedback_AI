@@ -13,7 +13,7 @@ from vertexai.preview.generative_models import GenerationConfig
 from src.config.config import GEMINI_MODEL, GEMINI_TEMPERATURE, MAX_TOKENS
 from src.prompts import feedback_scorer_prompts as prompts
 from src.utils.utils import setup_save_directory, save_result
-from src.utils.schema import FeedbackEvaluation, BaseCategoryScore, BaseItemScore # BaseCategoryScore, BaseItemScore 추가
+from src.utils.schema import FeedbackEvaluation, SimpleCategoryScore
 
 # MockDB 클래스를 임포트합니다.
 # 순환 참조를 피하기 위해 try-except 블록을 사용할 수 있습니다.
@@ -23,10 +23,10 @@ except ImportError:
     MockDB = None
 
 # 로거 설정
-logger = logging.getLogger("gemini_scorer")
+logger = logging.getLogger("feedback_scorer")
 
-class GeminiFeedbackScorer:
-    """LangChain을 활용한 Gemini 피드백 스코어링 클래스 """
+class FeedbackScorer:
+    """LangChain을 활용한 피드백 스코어링 클래스"""
 
     def __init__(
         self,
@@ -187,7 +187,7 @@ class GeminiFeedbackScorer:
             피드백 스코어링 결과 또는 None (에러 시)
         """
         try:
-            logger.info("Gemini 피드백 평가 시작")
+            logger.info("피드백 평가 시작")
 
             input_data = {"feedback": feedback}
             context_data_str = ""
@@ -214,7 +214,7 @@ class GeminiFeedbackScorer:
             return result
 
         except Exception as e:
-            logger.error(f"Gemini 피드백 평가 오류: {e}")
+            logger.error(f"피드백 평가 오류: {e}")
             return self._create_error_response(feedback, str(e))
 
     def _create_error_response(
@@ -225,10 +225,9 @@ class GeminiFeedbackScorer:
 
         # FeedbackEvaluation 구조로 빈 결과 생성
         empty_categories = [
-            BaseCategoryScore(
+            SimpleCategoryScore(
                 category=name,
-                items=[],  # reason 필드가 제거된 BaseItemScore를 사용하므로 items는 비워둡니다.
-                total_score=0
+                scores=[0, 0, 0, 0, 0],
             )
             for name in [
                 "Goal and Outcome Focus", "Tone and Manner", "Specificity and Concreteness",

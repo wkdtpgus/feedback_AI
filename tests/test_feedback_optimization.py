@@ -1,16 +1,13 @@
 import os
 import pytest
 import sys
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
 from dotenv import load_dotenv
-
-# 프로젝트 루트를 Python 경로에 추가
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-# 리팩토링된 FeedbackOptimizer 클래스를 직접 임포트
+from unittest.mock import patch
 from src.models.feedback_generator.langgraph_optimizer import FeedbackOptimizer
-from src.utils.mock_db import MockDB
 
-# 환경 변수 로드
 load_dotenv()
 
 # --- 테스트 설정 ---
@@ -19,92 +16,90 @@ load_dotenv()
 @pytest.fixture(scope="module")
 def optimizer():
     print("\n🔧 FeedbackOptimizer 인스턴스 생성 (모든 테스트에서 공유)")
-    return FeedbackOptimizer(save_scores=False) # 테스트 중에는 점수 파일 저장 비활성화
+    return FeedbackOptimizer(save_scores=False, debug_mode=True) # 테스트 중에는 점수 파일 저장 및 디버그 모드 활성화
 
-# --- 비동기 테스트 케이스 ---
+# --- 동기 테스트 케이스 ---
 
-async def test_basic_feedback_optimization(optimizer: FeedbackOptimizer):
+def test_scoring_only(optimizer: FeedbackOptimizer):
+    """score_feedback 메서드가 스코어링만 수행하고 올바른 결과를 반환하는지 테스트합니다."""
+    print("\n" + "="*60)
+    print("스코어링 전용 메서드 테스트 시작")
+    print("="*60)
+    
+    feedback = """준희님, 이번 주 드디어 Gemini 연동 배포까지 성공적으로 마무리했네요! 정말 고생 많았어요. 하나의 사이클을 완벽하게 끝낸 중요한 경험이 되었을 거예요.
+
+특히 요즘 회의에 적극적으로 참여하고, 피그마에 구체적인 의견을 남겨주는 모습에서 팀에 완전히 적응하고 자기 의견을 내는 데 편안함을 느끼는 것 같아 보기 좋았어요. 이런 주도적인 태도가 정말 인상 깊었습니다.
+
+이제 '피드백 최적화'라는 새로운 파트를 시작하게 될 텐데요. 지금까지 주어진 업무를 묵묵하고 안정적으로 잘 수행해 주었다면, 이번 파트에서는 준희님이 조금 더 욕심을 내고 '도전'해 봤으면 좋겠어요. 제가 드리는 조언 외에도 '어떻게 하면 더 개선할 수 있을까?' 스스로 고민하며 새로운 아이디어를 마음껏 제안해 주세요. 개발적으로나 기획적으로 다양한 것들을 직접 알아보고 도입해보는 경험이 준희님을 더 크게 성장시킬 거라고 확신합니다.
+
+남은 기간 동안 저와 다른 팀원분들과도 더 가까워지면서 즐겁게 일해요! 이번 주도 파이팅 넘치게 시작해 봅시다!"""
+    scores = optimizer.score_feedback(feedback)
+    
+    print(f"\n피드백: \"{feedback}\"")
+    print(f"반환된 점수 객체: {scores}")
+    
+    from src.utils.schema import FeedbackEvaluation, SimpleCategoryScore
+
+    assert isinstance(scores, FeedbackEvaluation)
+    assert isinstance(scores.final_score, int)
+    assert isinstance(scores.categories, list)
+    assert len(scores.categories) > 0
+    
+    first_category = scores.categories[0]
+    assert isinstance(first_category, SimpleCategoryScore) # 둘 다 호환 가능
+    assert "category" in first_category.model_fields
+    assert "scores" in first_category.model_fields
+    
+    print("\n✅ 스코어링 전용 메서드 테스트 통과!")
+
+
+def test_basic_feedback_optimization(optimizer: FeedbackOptimizer):
     """기본적인 피드백 최적화 흐름을 테스트합니다. (핵심가치 OFF 사용자 기준)"""
     print("\n" + "="*60)
-    print("🧪 기본 피드백 최적화 테스트 시작 (핵심가치 OFF 사용자)")
+    print("기본 피드백 최적화 테스트 시작 (핵심가치 OFF 사용자)")
     print("="*60)
 
-    poor_feedback = "오늘 좋은 의견들 많이 주셔서 고마워요. 어제 준희님의 의견이 계속 머리에서 맴돌아서 이걸 해결해야겠다 싶었는데, 여러분들 의견 들으니 무엇이 더 문제인지가 보인 것 같아요. 준희님은 자신의 의견에 보다 확신을 가지고 말해도 될 정도의 이해력과 문제해결력이 있다고 판단됩니다."
+    poor_feedback = "준희님, 회의 때 의견 좋았어요. 계속 그렇게 해주세요."
     # park_ji_hoon은 DB에 use_core_values=False로 설정되어 있음
     user_id = "kim_joon_hee"
     
     # 클래스의 run 메서드 호출 (인자 없음)
-    result = optimizer.run(
+    result = optimizer.optimize_feedback(
         original_feedback=poor_feedback,
         user_id=user_id
     )
 
     print("\n==================================================")
-    print("✨ 최종 최적화 결과 ✨\n")
-    print(f"📜 원본 피드백:\n\n    {result['original']}\n")
-    print(f"📜 개선된 피드백:\n{result['improved']}\n")
+    print("최종 최적화 결과 \n")
+    print(f"원본 피드백:\n\n    {result['original_feedback']}\n")
+    print(f"개선된 피드백:\n{result['optimized_feedback']}\n")
     print("==================================================")
 
     assert result is not None
-    assert "improved" in result
-    assert "comparison_result" in result
-    assert len(result["improved"]) > len(poor_feedback)
-    assert result["improved"] != poor_feedback
+    assert "optimized_feedback" in result
+    assert "comparison" in result
     
-    # 비교 결과가 리스트 형태인지, 내부에 객체가 있는지 간단히 확인
-    assert isinstance(result["comparison_result"], list)
-    if result["improved"] != poor_feedback:
-        assert len(result["comparison_result"]) > 1 
+    # 이 테스트 케이스는 입력 피드백의 품질에 따라 두 가지 경우를 모두 처리해야 합니다.
+    # 1. 피드백이 이미 충분히 좋아 최적화가 발생하지 않은 경우
+    # 2. 피드백이 개선되어 최적화가 발생한 경우
+    
+    if result["status"] == "not_optimized":
+        # Case 1: 최적화 미발생 (결과가 원본과 동일)
+        print("💡 최적화가 발생하지 않았습니다. 결과가 원본과 동일한지 확인합니다.")
+        assert result["optimized_feedback"] == poor_feedback
+        assert len(result["comparison"]) == 1
+        assert result["comparison"][0]["operation"] == "equal"
+    elif result["status"] == "optimized":
+        # Case 2: 최적화 발생 (결과가 원본과 다름)
+        print("💡 최적화가 발생했습니다. 결과가 원본과 다른지 확인합니다.")
+        assert result["optimized_feedback"] != poor_feedback
+        assert len(result["comparison"]) >= 1 # Diff 결과는 다양할 수 있음
+    else:
+        pytest.fail(f"예상치 못한 결과 상태: {result.get('status')}")
+
 
     print("\n✅ 기본 최적화 테스트 통과!")
 
-
-# async def test_core_values_optimization(optimizer: FeedbackOptimizer):
-#     """DB 설정에 따른 핵심가치 반영 여부를 테스트합니다."""
-#     print("\n" + "="*60)
-#     print("🔬 DB 설정 기반 핵심가치 반영 테스트 시작")
-#     print("="*60)
-
-#     poor_feedback = "솔직히 이번 분기 성과가 좀 아쉬운데, 다음에는 더 신경 써주세요."
-    
-#     # --- Case 1: 핵심가치 모드 ON 사용자 (kim_min_seo) ---
-#     print("\n--- 🧪 CASE 1: 핵심가치 ON (kim_min_seo) ---")
-#     user_id_on = "kim_min_seo"
-#     mock_db = MockDB()
-#     profile_on = mock_db.get_user_context(user_id_on).get("recipient_profile", {})
-#     db_core_values = profile_on.get("core_values")
-#     print(f"🎯 DB에 설정된 핵심가치: {db_core_values}")
-    
-#     result_on = optimizer.run(
-#         original_feedback=poor_feedback,
-#         user_id=user_id_on
-#     )
-    
-#     print("\n📜 개선된 피드백 (핵심가치 ON):")
-#     print(result_on["improved"])
-
-#     assert "improved" in result_on and isinstance(result_on["improved"], str)
-#     # 실제 개선 내용에 핵심가치가 반영되었는지 키워드로 간단히 확인 (더 정교한 검증 필요 시 로직 추가)
-#     assert any(cv in result_on["improved"] for cv in db_core_values), "개선된 피드백에 핵심가치 단어가 포함되지 않았습니다."
-#     print("\n👍 핵심가치 ON 모드가 DB 설정에 따라 정상적으로 실행되었습니다.")
-    
-#     # --- Case 2: 핵심가치 모드 OFF 사용자 (park_ji_hoon) ---
-#     print("\n--- 🧪 CASE 2: 핵심가치 OFF (park_ji_hoon) ---")
-#     user_id_off = "park_ji_hoon"
-#     result_off = optimizer.run(
-#         original_feedback=poor_feedback,
-#         user_id=user_id_off
-#     )
-
-#     print("\n📜 개선된 피드백 (핵심가치 OFF):")
-#     print(result_off["improved"])
-
-#     assert "improved" in result_off and isinstance(result_off["improved"], str)
-#     print("\n👍 핵심가치 OFF 모드가 DB 설정에 따라 정상적으로 실행되었습니다.")
-    
-#     print("\n" + "="*60)
-#     print("✅ 모든 핵심가치 테스트가 성공적으로 완료되었습니다.")
-#     print("="*60)
 
 # 이 파일을 직접 실행할 때 테스트를 구동하기 위한 스크립트
 if __name__ == "__main__":

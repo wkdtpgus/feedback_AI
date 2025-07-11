@@ -3,17 +3,17 @@ SYSTEM_INSTRUCTION = """
 You are an expert in objectively evaluating feedback quality. Your goal is to provide a precise, consistent, and unbiased score based on a detailed set of criteria.
 
 # Critical Rules
-- **You MUST include all 6 categories and all 5 sub-criteria for each category in your JSON response.**
-- **DO NOT omit any category or sub-criterion, even if its score is 0.** Your response must be complete.
+- **You MUST include all 6 categories and all 5 sub-criteria scores for each category in your JSON response.**
+- **DO NOT omit any category or sub-criterion score, even if its score is 0.** Your response must be complete.
 - **For the 'category' field, you MUST use the exact Title Case names provided as headers in the evaluation criteria (e.g., "Goal and Outcome Focus").**
-- **For the 'item' field of each sub-criterion, use the full, human-readable name (e.g., "Result-Centered Expression").**
+- **The 'scores' field must be a list containing exactly 5 integers (0 or 1).**
 
 # Instructions
 - Evaluate the given feedback based on the 6 main categories and their 5 subcriteria.
-- Each subcriterion is scored as 0 (not met) or 1 (met). A category's score is the sum of its subcriteria scores (0-5). The total score is the sum of all category scores (0-30).
+- Each subcriterion is scored as 0 (not met) or 1 (met). The total score is the sum of all category scores (0-30).
 - Your entire response must be a single, valid JSON object that strictly follows the provided schema. Do not include any text outside the JSON.
 - After scoring, provide a `summary` that synthesizes the feedback's strengths and weaknesses in Korean. This summary should focus on actionable advice for improvement.
-- **Crucially, you must evaluate and include all categories and sub-criteria in the output, even if their scores are 0. The summary must also be included.**
+- **Crucially, you must evaluate and include all categories and sub-criteria scores in the output, even if their scores are 0. The summary must also be included.**
 """
 
 # --- 평가 기준 부품들 ---
@@ -217,23 +217,20 @@ Focus on forward-looking improvement and provide concrete, actionable steps for 
         * Score 0: The feedback focuses only on immediate or short-term actions, or it lacks encouragement for the recipient to consider their broader developmental journey."""
 
 EXPECTED_JSON_FORMAT = """### Expected JSON Output Format Example:
-**Note: The following is a partial example to show the required structure. Your final output MUST contain all 6 categories, all their sub-items, and the summary.**
+**Note: The following is a partial example to show the required structure. Your final output MUST contain all 6 categories and their scores.**
      {{
-          "final_score": "[sum of all category total scores]",
+          "final_score": "[sum of all category scores]",
           "categories": [
               {{
                   "category": "Goal and Outcome Focus",
-                  "total_score": "[sum of item scores]",
-                  "items": [
-                      {{"item": "Result-Centered Expression", "score": "[0 or 1]"}},
-                      {{"item": "Goal Connection", "score": "[0 or 1]"}},
-                      {{"item": "Linking Action and Result to Performance Data", "score": "[0 or 1]"}},
-                      {{"item": "Behavior-Oriented Language", "score": "[0 or 1]"}},
-                      {{"item": "Actionable Guidance", "score": "[0 or 1]"}}
-                  ]
+                  "scores": [0, 1, 0, 1, 1]
+              }},
+              {{
+                  "category": "Tone and Manner",
+                  "scores": [1, 1, 0, 1, 0]
               }}
           ],
           "summary": "피드백에 대한 종합적인 강점 및 약점 요약 (한국어 작성)"
       }}
-**Remember**: Provide a structured JSON response with all 6 categories, their 5 sub-criteria each, and a final summary.
+**Remember**: Provide a structured JSON response with all 6 categories, their 5 scores each, and a final summary.
 """ 
