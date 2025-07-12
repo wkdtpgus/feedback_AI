@@ -34,7 +34,7 @@ class FeedbackScorer:
         temperature: Optional[float] = None,
         max_tokens: Optional[int] = None,
         save_results: bool = True,
-        use_context: bool = False, # 컨텍스트 사용 여부 추가
+        use_context: bool = False,
     ):
         # 모델 설정
         self.model_name = model_name or GEMINI_MODEL
@@ -43,59 +43,58 @@ class FeedbackScorer:
         )
         self.max_tokens = max_tokens if max_tokens is not None else MAX_TOKENS
         self.save_results = save_results
-        self.use_context = use_context # use_context 초기화
+        self.use_context = use_context
 
         # 환경 설정
         project_id, _ = self._setup_credentials()
         if not project_id:
             raise RuntimeError("Gemini 인증 설정 실패")
 
-        # LangChain ChatVertexAI 초기화 - 프로젝트 ID 명시적 설정
+        # LangChain ChatVertexAI 초기화
         try:
             self.llm = ChatVertexAI(
                 model_name=self.model_name,
                 temperature=self.temperature,
                 max_output_tokens=self.max_tokens,
-                project=project_id,  # 환경변수에서 가져온 프로젝트 ID 명시적 설정
+                project=project_id,
                 location="us-central1",
             )
 
-            # 프롬프트 구성 (컨텍스트 사용 여부에 따라 RECIPIENT_ADAPTATION 적용)
+            # 프롬프트 구성
             evaluation_criteria_parts = [
                 prompts.GOAL_FOCUS_CRITERIA,
                 prompts.TONE_MANNER_CRITERIA,
                 prompts.SPECIFICITY_CRITERIA,
                 prompts.CLARITY_CRITERIA,
-                prompts.RECIPIENT_ADAPTATION, # 통합된 RECIPIENT_ADAPTATION 사용
+                prompts.RECIPIENT_ADAPTATION,
                 prompts.FUTURE_ACTIONABILITY_CRITERIA,
                 prompts.EXPECTED_JSON_FORMAT
             ]
-            
-            evaluation_criteria = "\n".join(evaluation_criteria_parts)
+            evaluation_criteria = "\\n".join(evaluation_criteria_parts)
 
-            human_template = dedent(f"""\
+            human_template = dedent(f"""\\
                 ### Feedback to evaluate:
                 ```
                 {{feedback}}
                 ```
-
                 {evaluation_criteria}
             """)
+            
             prompt = ChatPromptTemplate.from_messages(
                 [
                     ("system", prompts.SYSTEM_INSTRUCTION),
                     ("human", human_template),
                 ]
-            )
+            ).partial(context_data="") # 항상 context_data 키를 포함하도록 partial 처리
 
-            self.structured_llm_chain = prompt | self.llm.with_structured_output(
+            self.chain = prompt | self.llm.with_structured_output(
                 FeedbackEvaluation
             )
 
             logger.info(
                 f"LangChain Gemini 모델 초기화 완료: {self.model_name}, "
                 f"project={project_id}, max_tokens={self.max_tokens}, temperature={self.temperature}, "
-                f"use_context={self.use_context}" # 로그에 use_context 추가
+                f"use_context={self.use_context}"
             )
         except Exception as e:
             logger.error(f"ChatVertexAI 초기화 실패: {e}")
@@ -172,11 +171,11 @@ class FeedbackScorer:
     def score_feedback(
         self,
         feedback: str,
-        recipient_id: Optional[str] = None, # Optional로 변경
-        db_conn=None # Optional로 변경
+        recipient_id: Optional[str] = None,
+        db_conn=None
     ) -> Optional[FeedbackEvaluation]:
         """
-        피드백을 평가하고 스코어링 결과를 반환
+        피드백을 평가하고 스코어와 요약을 포함한 결과를 반환합니다.
 
         Args:
             feedback: 평가할 피드백 텍스트
@@ -187,7 +186,7 @@ class FeedbackScorer:
             피드백 스코어링 결과 또는 None (에러 시)
         """
         try:
-            logger.info("피드백 평가 시작")
+            logger.info("피드백 평가 시작 (점수 및 요약 포함)")
 
             input_data = {"feedback": feedback}
             context_data_str = ""
@@ -199,15 +198,15 @@ class FeedbackScorer:
                     logger.info(f"컨텍스트 정보를 가져오는 중 (수신자: {recipient_id})")
                     context_data_str = self._get_recipient_context(recipient_id, db_conn)
             
-            input_data["context_data"] = context_data_str # 항상 context_data를 전달
+            input_data["context_data"] = context_data_str
 
             logger.info("LangChain LCEL 체인 호출")
-            raw_result = self.structured_llm_chain.invoke(input_data)
+            raw_result = self.chain.invoke(input_data)
             result = FeedbackEvaluation.model_validate(raw_result)
 
             logger.info("LangChain API 호출 성공 - 구조화된 출력 수신")
 
-            # 결과 저장 (storage_utils에서 자동으로 Claude 형식으로 변환됨)
+            # 결과 저장
             if self.save_results and result:
                 save_result(result, "gemini", self.save_dir, self.model_name, feedback)
 

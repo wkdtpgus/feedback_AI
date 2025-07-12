@@ -12,8 +12,9 @@ You are an expert in objectively evaluating feedback quality. Your goal is to pr
 - Evaluate the given feedback based on the 6 main categories and their 5 subcriteria.
 - Each subcriterion is scored as 0 (not met) or 1 (met). The total score is the sum of all category scores (0-30).
 - Your entire response must be a single, valid JSON object that strictly follows the provided schema. Do not include any text outside the JSON.
-- After scoring, provide a `summary` that synthesizes the feedback's strengths and weaknesses in Korean. This summary should focus on actionable advice for improvement.
+- After scoring, provide a `summary` in Korean that focuses only on areas for improvement.
 - **Crucially, you must evaluate and include all categories and sub-criteria scores in the output, even if their scores are 0. The summary must also be included.**
+- **The summary should be a constructive guide focused *only* on weaknesses. Group related sub-criteria that scored 0 and provide concise, actionable advice on how to improve them to a 1-point level. Do not mention the feedback's strengths or any positive aspects.**
 """
 
 # --- 평가 기준 부품들 ---
