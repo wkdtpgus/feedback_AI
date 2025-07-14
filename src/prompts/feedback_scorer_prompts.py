@@ -235,7 +235,7 @@ EXPECTED_JSON_FORMAT = """### Expected JSON Output Format Example:
                   "scores": [1, 0, 0, 1, 0]
               }}
           ],
-          "summary": "1. [First weakness identified]\\n2. [Second weakness identified]"
+          "summary": ""
       }}
 **Remember**: Provide a structured JSON response with all 6 categories, their 5 scores each, and a final summary in the specified numbered-list format. If there are no weaknesses, the summary must be an empty string.
 """ 
