@@ -141,7 +141,7 @@ MOCK_CONTEXT_DB = {
             "experience_level": "인턴",
             "past_feedback_summary": ["새로운 기술 도입에 적극적", "문제 해결 능력 우수"],
             "use_core_values": True,
-            "core_values": ["주도성", "적극성", "리더십", "도전"]
+            "core_values": ["도전"]
         },
         "current_tasks": [
             {
