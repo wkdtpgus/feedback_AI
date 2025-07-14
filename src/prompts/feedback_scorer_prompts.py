@@ -12,12 +12,16 @@ You are an expert in objectively evaluating feedback quality. Your goal is to pr
 - Evaluate the given feedback based on the 6 main categories and their 5 subcriteria.
 - Each subcriterion is scored as 0 (not met) or 1 (met). The total score is the sum of all category scores (0-30).
 - Your entire response must be a single, valid JSON object that strictly follows the provided schema. Do not include any text outside the JSON.
-- After scoring, provide a `summary` in Korean that focuses only on areas for improvement.
-- **Crucially, you must evaluate and include all categories and sub-criteria scores in the output, even if their scores are 0. The summary must also be included.**
-- **The summary should be a constructive guide focused *only* on weaknesses. Group related sub-criteria that scored 0 and provide concise, actionable advice on how to improve them to a 1-point level. Do not mention the feedback's strengths or any positive aspects.**
+
+# Summary Generation Rules
+- After scoring, you MUST generate a `summary` in Korean.
+- The summary must be a numbered list (e.g., "1. ...", "2. ...") of the key weaknesses found in the feedback.
+- Each item in the list should be a complete sentence that clearly and concisely describes a specific problem.
+- DO NOT mention the feedback's strengths or any positive aspects. Focus only on what needs improvement.
+- If there are no weaknesses to report (i.e., the feedback is of high quality), the summary MUST be an empty string ("").
 """
 
-# --- 평가 기준 부품들 ---
+# --- Evaluation Criteria Components ---
 
 GOAL_FOCUS_CRITERIA = """
 ### "Goal and Outcome Focus"
@@ -196,7 +200,7 @@ Focus on forward-looking improvement and provide concrete, actionable steps for 
         * IMPORTANT: This criterion focuses on projecting future success based on current observations, rather than just general praise for past actions or gentle suggestions for improvement.
 
     2. Presentation of Improvement Ideas:
-        * Does the feedback provide **specific, concrete,일 and realistic suggestions** or alternative ideas for improvement?
+        * Does the feedback provide **specific, concrete, and realistic suggestions** or alternative ideas for improvement?
         * **Does it go beyond identifying a problem to proposing a viable solution or a path forward?**
         * **IMPORTANT: The recipient must know *what to do* after receiving the feedback. "Be more strategic" is not actionable; "Next time, let's outline the project's top 3 risks before starting" is.**
 
@@ -220,18 +224,18 @@ Focus on forward-looking improvement and provide concrete, actionable steps for 
 EXPECTED_JSON_FORMAT = """### Expected JSON Output Format Example:
 **Note: The following is a partial example to show the required structure. Your final output MUST contain all 6 categories and their scores.**
      {{
-          "final_score": "[sum of all category scores]",
+          "final_score": "18",
           "categories": [
               {{
                   "category": "Goal and Outcome Focus",
                   "scores": [0, 1, 0, 1, 1]
               }},
               {{
-                  "category": "Tone and Manner",
-                  "scores": [1, 1, 0, 1, 0]
+                  "category": "Specificity and Concreteness",
+                  "scores": [1, 0, 0, 1, 0]
               }}
           ],
-          "summary": ""
+          "summary": "1. [First weakness identified]\\n2. [Second weakness identified]"
       }}
-**Remember**: Provide a structured JSON response with all 6 categories, their 5 scores each, and a final summary.
+**Remember**: Provide a structured JSON response with all 6 categories, their 5 scores each, and a final summary in the specified numbered-list format. If there are no weaknesses, the summary must be an empty string.
 """ 
