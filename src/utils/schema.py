@@ -23,6 +23,7 @@ class SimpleCategoryScore(BaseModel):
 class FeedbackEvaluation(BaseModel):
     """LLM의 JSON 출력을 파싱하기 위한 Pydantic 중간 모델"""
 
+    feedback_text: str = Field(description="평가 대상이 된 원본 피드백 텍스트")
     final_score: int = Field(description="LLM이 계산한 최종 점수")
     categories: List[SimpleCategoryScore] = Field(description="카테고리별 점수")
     summary: str = Field(description="피드백의 강점과 약점에 대한 종합적인 요약", default="")

@@ -217,7 +217,12 @@ class FeedbackScorer:
 
             logger.info("LangChain LCEL 체인 호출")
             raw_result = chain.invoke(input_data)
+            
+            # Pydantic 모델로 유효성 검사 및 변환
             result = FeedbackEvaluation.model_validate(raw_result)
+
+            # [수정] 결과 객체에 원본 피드백 텍스트 추가
+            result.feedback_text = feedback
 
             logger.info("LangChain API 호출 성공 - 구조화된 출력 수신")
 

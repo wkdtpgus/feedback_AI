@@ -71,7 +71,7 @@ class FeedbackOptimizer:
             self.scorer = None
             
         self.graph = self._create_graph()
-        logger.info("피드백 최적화 LangGraph가 성공적으로 생성되었습니다")
+        logger.info("피드백 최적화 LangGraph가 성공적으로 생성되었습니다.")
 
     def _prepare_initial_state(self, original_feedback: str, user_id: str) -> Optional[FeedbackOptimizationState]:
         """초기 상태를 준비합니다. 사용자 정보를 DB에서 가져와 컨텍스트를 구성합니다."""
@@ -111,11 +111,6 @@ class FeedbackOptimizer:
         iteration = state.get("iteration", 0)
         # 마지막 반복을 제외하고 항상 요약을 생성하도록 조건을 수정합니다.
         with_summary = iteration < self.max_iterations
-
-        # 초기 실행 시(iteration 0) 사전 계산된 점수가 있으면, 이 단계를 건너뜁니다.
-        if iteration == 0 and "scores" in state:
-            logger.info(f"사전 계산된 점수가 있어 스코어링을 건너뜁니다 (iteration: {iteration}).")
-            return state
 
         log_msg = f"ScoreFeedback 노드 실행중 (iteration: {iteration}, with_summary: {with_summary})"
         logger.info(log_msg)
@@ -280,7 +275,10 @@ class FeedbackOptimizer:
         return "rewrite" if needs_rewrite else "end"
 
     def _create_graph(self) -> StateGraph:
-        """피드백 최적화를 위한 LangGraph 그래프를 생성합니다."""
+        """
+        사전 평가된 점수를 바탕으로 분석부터 시작하는 최적화 그래프를 생성합니다.
+        (optimize_feedback 워크플로우용)
+        """
         workflow = StateGraph(FeedbackOptimizationState)
 
         # 노드 추가
@@ -289,9 +287,8 @@ class FeedbackOptimizer:
         workflow.add_node(GraphNodes.REWRITE_FEEDBACK, self._rewrite_feedback)
         workflow.add_node(GraphNodes.GENERATE_DIFF, self._generate_diff)
 
-        # 엣지 연결
-        workflow.set_entry_point(GraphNodes.SCORE_FEEDBACK)
-        workflow.add_edge(GraphNodes.SCORE_FEEDBACK, GraphNodes.ANALYZE_SCORES)
+        # 엣지 연결 (ANALYZE_SCORES에서 시작)
+        workflow.set_entry_point(GraphNodes.ANALYZE_SCORES)
         
         workflow.add_conditional_edges(
             GraphNodes.ANALYZE_SCORES,
@@ -301,10 +298,11 @@ class FeedbackOptimizer:
                 "end": GraphNodes.GENERATE_DIFF
             }
         )
-        # 재작성 후, 다시 평가 노드로 연결하여 루프 생성
+        # 재작성 후에는 다시 평가해야 하므로 루프는 동일하게 유지
         workflow.add_edge(GraphNodes.REWRITE_FEEDBACK, GraphNodes.SCORE_FEEDBACK)
+        workflow.add_edge(GraphNodes.SCORE_FEEDBACK, GraphNodes.ANALYZE_SCORES)
         workflow.add_edge(GraphNodes.GENERATE_DIFF, END)
-        
+
         return workflow.compile()
 
     # --- Public Methods ---
@@ -312,7 +310,7 @@ class FeedbackOptimizer:
     def score_feedback(self, feedback: str) -> FeedbackEvaluation:
         """
         주어진 피드백에 대한 점수와 요약을 계산하여 반환합니다.
-        이 메서드는 최적화 그래프를 실행하지 않습니다.
+        이 메서드는 최적화 그래프를 실행하지 않습니다. (스코어링 워크플로우)
         """
         logger.info(f"피드백 스코어링 요청...")
         if not self.scorer:
@@ -322,55 +320,51 @@ class FeedbackOptimizer:
         logger.info(f"스코어링 완료 - 최종 점수: {scores.final_score}")
         return scores
 
-    def optimize_feedback(self, original_feedback: str, user_id: str, initial_scores: Optional[FeedbackEvaluation] = None) -> Dict[str, Any]:
+    def optimize_feedback(self, user_id: str, initial_scores_obj: FeedbackEvaluation) -> Dict[str, Any]:
         """
-        피드백 점수를 확인하고, 기준점 미만일 경우에만 최적화를 수행합니다.
-        사전에 계산된 점수가 있으면 재사용합니다.
-        """
-        logger.info(f"피드백 최적화 프로세스 시작 (사용자: {user_id})")
+        사전에 계산된 점수가 포함된 FeedbackEvaluation 객체를 바탕으로 피드백 최적화를 수행합니다.
+        (최적화 워크플로우)
 
-        # --- 1. 최적화 필요성 사전 검사 ---
-        # initial_scores가 제공되지 않은 경우에만 새로 스코어링을 실행합니다.
-        if initial_scores is None:
-            logger.info("사전 계산된 점수가 없어 새로 스코어링을 실행합니다.")
-            initial_scores = self.score_feedback(original_feedback)
-        else:
-            logger.info("사전 계산된 점수를 재사용합니다.")
+        Args:
+            user_id (str): 사용자 ID
+            initial_scores_obj (FeedbackEvaluation): score_feedback으로부터 반환된,
+                                                     피드백 원문과 점수가 모두 포함된 객체
+        """
+        logger.info("사전 계산된 점수를 사용하여 최적화 프로세스를 시작합니다.")
+
+        original_feedback = initial_scores_obj.feedback_text
         
-        if initial_scores.final_score >= self.rewrite_threshold_score:
-            logger.info(f"점수({initial_scores.final_score})가 기준점({self.rewrite_threshold_score}) 이상이므로 최적화를 실행하지 않습니다.")
+        # 최적화 그래프를 실행하기 전에 점수 확인
+        if initial_scores_obj.final_score >= self.rewrite_threshold_score:
+            logger.info(f"점수({initial_scores_obj.final_score})가 기준점({self.rewrite_threshold_score}) 이상이므로 최적화를 실행하지 않습니다.")
             return {
                 "original_feedback": original_feedback,
-                "original_scores": initial_scores.model_dump(),
+                "original_scores": initial_scores_obj.model_dump(),
+                "original_score": initial_scores_obj.final_score, # 누락된 부분 추가
                 "optimized_feedback": original_feedback,
-                "optimized_scores": initial_scores.model_dump(),
+                "optimized_scores": initial_scores_obj.model_dump(),
+                "optimized_score": initial_scores_obj.final_score, # 누락된 부분 추가
                 "comparison": [{"operation": "equal", "value": original_feedback}],
                 "iterations": 0,
                 "status": "not_optimized"
             }
 
-        # --- 2. 최적화 그래프 실행 ---
-        logger.info(f"점수({initial_scores.final_score})가 기준 미달이므로 최적화를 시작합니다.")
+        logger.info(f"점수({initial_scores_obj.final_score})가 기준 미달이므로 최적화를 시작합니다.")
         
         initial_state = self._prepare_initial_state(original_feedback, user_id)
         if not initial_state:
             logger.error("초기 상태 준비에 실패하여 최적화를 중단합니다.")
-            return {
-                "error": "Failed to prepare initial state. Check user_id.",
-                "original_feedback": original_feedback,
-                "optimized_feedback": original_feedback,
-                "comparison": [{"operation": "equal", "value": original_feedback}],
-                "status": "error"
-            }
+            return {"error": "Failed to prepare initial state.", "status": "error"}
         
-        # 사전 계산된 점수를 상태에 주입합니다.
-        initial_state["scores"] = initial_scores
+        # 사전 계산된 점수를 상태에 주입
+        initial_state["scores"] = initial_scores_obj
         initial_state["best_feedback"] = original_feedback
-        initial_state["best_scores"] = initial_scores
+        initial_state["best_scores"] = initial_scores_obj
             
+        # 최적화 전용 그래프 실행 (ANALYZE_SCORES 부터 시작)
         final_state = self.graph.invoke(initial_state)
 
-        # --- 3. 최종 결과 반환 ---
+        # 최종 결과 반환
         original_scores_obj = final_state.get("scores")
         optimized_scores_obj = final_state.get("best_scores")
 
@@ -388,3 +382,5 @@ class FeedbackOptimizer:
         
         self.debugger.log_final_result(result)
         return result 
+    
+    
