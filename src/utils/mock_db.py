@@ -132,6 +132,29 @@ MOCK_CONTEXT_DB = {
                 "notes": ["회의 전 기획 초안 공유 필수"]
             }
         ]
+    },
+    "jang_se_hyeon": {
+        "recipient_profile": {
+            "name": "장세현",
+            "team": "AI 개발팀",
+            "role": "AI 엔지니어",
+            "experience_level": "인턴",
+            "past_feedback_summary": ["새로운 기술 도입에 적극적", "문제 해결 능력 우수"],
+            "use_core_values": True,
+            "core_values": ["주도성", "적극성", "리더십", "도전"]
+        },
+        "current_tasks": [
+            {
+                "project_name": "오블릿 기획회의",
+                "task_title": "제품팀 기획회의 시 회의록 작성 제안",
+                "task_status": "완료",
+                "priority": "높음",
+                "details": "문제 분석 및 팀 상황에 맞는 템플릿 제작 및 반영 후 로드맵 제안",
+                "kpi": "회의 후 정리시간 30분 절감",
+                "due_date": "2025-06-31",
+                "notes": ["회의록 제안 배경 자료", "회의록 템플릿"]
+            }
+        ]
     }
     # 필요에 따라 다른 사용자 컨텍스트 추가 가능
 }
