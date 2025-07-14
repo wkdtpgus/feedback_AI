@@ -109,13 +109,16 @@ class FeedbackOptimizer:
     def _score_feedback(self, state: FeedbackOptimizationState) -> FeedbackOptimizationState:
         """피드백을 평가하고 점수를 상태에 추가합니다."""
         iteration = state.get("iteration", 0)
+        # 마지막 반복을 제외하고 항상 요약을 생성하도록 조건을 수정합니다.
+        with_summary = iteration < self.max_iterations
 
         # 초기 실행 시(iteration 0) 사전 계산된 점수가 있으면, 이 단계를 건너뜁니다.
         if iteration == 0 and "scores" in state:
-            logger.info("사전 계산된 점수가 있어 스코어링을 건너뛰고 분석 단계로 바로 진행합니다.")
+            logger.info(f"사전 계산된 점수가 있어 스코어링을 건너뜁니다 (iteration: {iteration}).")
             return state
 
-        logger.info("ScoreFeedback 노드 실행중...")
+        log_msg = f"ScoreFeedback 노드 실행중 (iteration: {iteration}, with_summary: {with_summary})"
+        logger.info(log_msg)
         
         # 첫 번째 반복에서는 원본을, 그 이후에는 개선된 피드백을 평가
         feedback_text = state.get("improved") if iteration > 0 else state["original"]
@@ -124,7 +127,8 @@ class FeedbackOptimizer:
             raise RuntimeError("스코어러가 초기화되지 않았습니다.")
             
         logger.info(f"피드백 평가 (반복: {iteration})")
-        scores = self.scorer.score_feedback(feedback=feedback_text)
+        # 반복 횟수에 따라 요약 포함 여부 결정
+        scores = self.scorer.score_feedback(feedback=feedback_text, with_summary=with_summary)
         
         new_state = state.copy()
 
@@ -150,13 +154,13 @@ class FeedbackOptimizer:
 
         self.debugger.log_node_activity(
             GraphNodes.SCORE_FEEDBACK.value, 
-            {"input_feedback": feedback_text, "output_scores": scores.model_dump(), "iteration": iteration}
+            {"input_feedback": feedback_text, "output_scores": scores.model_dump(), "iteration": iteration, "with_summary": with_summary}
         )
         return new_state
 
     def _analyze_scores(self, state: FeedbackOptimizationState) -> FeedbackOptimizationState:
-        logger.info("AnalyzeScores 노드 실행중...")
         iteration = state.get("iteration", 0)
+        logger.info(f"AnalyzeScores 노드 실행중... (iteration: {iteration})")
         
         # 항상 가장 최근의 점수를 사용 (초기에는 scores, 재평가 후에는 improved_scores)
         current_scores = state.get("improved_scores") or state["scores"]
@@ -185,7 +189,8 @@ class FeedbackOptimizer:
         return new_state
 
     def _rewrite_feedback(self, state: FeedbackOptimizationState) -> FeedbackOptimizationState:
-        logger.info("Rewrite 노드 실행중...")
+        iteration = state.get("iteration", 0)
+        logger.info(f"Rewrite 노드 실행중... (iteration: {iteration})")
         # 원본이 아닌, 현재까지의 최고점 피드백을 기반으로 재작성
         base_feedback = state["best_feedback"] 
         improvement_plan = state["improvement_plan"]
@@ -224,14 +229,16 @@ class FeedbackOptimizer:
                 "input_improvement_plan": improvement_plan,
                 "input_profile": profile,
                 "input_current_tasks": current_tasks,
-                "output_improved_feedback": improved_feedback
+                "output_improved_feedback": improved_feedback,
+                "iteration": iteration
             }
         )
         return new_state
 
     def _generate_diff(self, state: FeedbackOptimizationState) -> FeedbackOptimizationState:
         """difflib를 사용하여 원본/개선 피드백의 차이점을 구조화된 리스트로 생성합니다."""
-        logger.info("GenerateDiff 노드 실행중...")
+        iteration = state.get("iteration", 0)
+        logger.info(f"GenerateDiff 노드 실행중... (iteration: {iteration})")
         original = state.get("original", "")
         # 마지막 버전이 아닌, 최고 점수의 피드백과 비교
         best_feedback = state.get("best_feedback", "")
@@ -259,9 +266,10 @@ class FeedbackOptimizer:
         logger.info("✅ 원본과 개선본의 차이점 생성 완료")
         
         self.debugger.log_node_activity(
-            GraphNodes.GENERATE_DIFF.value,
-            {"input_original": original, "input_best_feedback": best_feedback, "output_comparison": diff_list}
+            GraphNodes.GENERATE_DIFF.value, 
+            {"original": original, "best_feedback": best_feedback, "diff_list": diff_list, "iteration": iteration}
         )
+        
         return new_state
 
     # --- Conditional Edge ---

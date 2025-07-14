@@ -11,7 +11,8 @@ from vertexai.preview.generative_models import GenerationConfig
 
 # 프로젝트 내부 임포트
 from src.config.config import GEMINI_MODEL, GEMINI_TEMPERATURE, MAX_TOKENS
-from src.prompts import feedback_scorer_prompts as prompts
+from src.prompts import feedback_scorer_prompts as prompts_with_summary
+from src.prompts import feedback_scorer_prompts_no_summary as prompts_no_summary
 from src.utils.utils import setup_save_directory, save_result
 from src.utils.schema import FeedbackEvaluation, SimpleCategoryScore
 
@@ -60,36 +61,13 @@ class FeedbackScorer:
                 location="us-central1",
             )
 
-            # 프롬프트 구성
-            evaluation_criteria_parts = [
-                prompts.GOAL_FOCUS_CRITERIA,
-                prompts.TONE_MANNER_CRITERIA,
-                prompts.SPECIFICITY_CRITERIA,
-                prompts.CLARITY_CRITERIA,
-                prompts.RECIPIENT_ADAPTATION,
-                prompts.FUTURE_ACTIONABILITY_CRITERIA,
-                prompts.EXPECTED_JSON_FORMAT
-            ]
-            evaluation_criteria = "\\n".join(evaluation_criteria_parts)
-
-            human_template = dedent(f"""\\
-                ### Feedback to evaluate:
-                ```
-                {{feedback}}
-                ```
-                {evaluation_criteria}
-            """)
+            # --- 두 가지 버전의 프롬프트 및 체인 구성 ---
             
-            prompt = ChatPromptTemplate.from_messages(
-                [
-                    ("system", prompts.SYSTEM_INSTRUCTION),
-                    ("human", human_template),
-                ]
-            ).partial(context_data="") # 항상 context_data 키를 포함하도록 partial 처리
-
-            self.chain = prompt | self.llm.with_structured_output(
-                FeedbackEvaluation
-            )
+            # 1. 요약 포함 체인 (기존 로직)
+            self.chain_with_summary = self._create_chain(prompts_with_summary)
+            
+            # 2. 요약 미포함 체인
+            self.chain_no_summary = self._create_chain(prompts_no_summary)
 
             logger.info(
                 f"LangChain Gemini 모델 초기화 완료: {self.model_name}, "
@@ -104,6 +82,37 @@ class FeedbackScorer:
         if self.save_results:
             self.save_dir = setup_save_directory("gemini")
             logger.info(f"결과 저장 디렉토리 설정: {self.save_dir}")
+
+    def _create_chain(self, prompts_module):
+        """주어진 프롬프트 모듈로 LangChain 실행 체인을 생성합니다."""
+        evaluation_criteria_parts = [
+            prompts_module.GOAL_FOCUS_CRITERIA,
+            prompts_module.TONE_MANNER_CRITERIA,
+            prompts_module.SPECIFICITY_CRITERIA,
+            prompts_module.CLARITY_CRITERIA,
+            prompts_module.RECIPIENT_ADAPTATION,
+            prompts_module.FUTURE_ACTIONABILITY_CRITERIA,
+            prompts_module.EXPECTED_JSON_FORMAT
+        ]
+        evaluation_criteria = "\\n".join(evaluation_criteria_parts)
+
+        human_template = dedent(f"""\\
+            ### Feedback to evaluate:
+            ```
+            {{feedback}}
+            ```
+            {evaluation_criteria}
+        """)
+        
+        prompt = ChatPromptTemplate.from_messages(
+            [
+                ("system", prompts_module.SYSTEM_INSTRUCTION),
+                ("human", human_template),
+            ]
+        ).partial(context_data="")
+
+        return prompt | self.llm.with_structured_output(FeedbackEvaluation)
+
 
     def _setup_credentials(self) -> tuple[Optional[str], Optional[str]]:
         """Gemini 인증 설정"""
@@ -172,7 +181,8 @@ class FeedbackScorer:
         self,
         feedback: str,
         recipient_id: Optional[str] = None,
-        db_conn=None
+        db_conn=None,
+        with_summary: bool = True
     ) -> Optional[FeedbackEvaluation]:
         """
         피드백을 평가하고 스코어와 요약을 포함한 결과를 반환합니다.
@@ -181,12 +191,14 @@ class FeedbackScorer:
             feedback: 평가할 피드백 텍스트
             recipient_id: (선택 사항) 피드백 수신자의 ID. use_context가 True일 때 사용됩니다.
             db_conn: (선택 사항) DB 연결 객체 (MockDB 인스턴스 등). use_context가 True일 때 사용됩니다.
+            with_summary: (선택 사항) True이면 개선 요약을, False이면 요약 없이 점수만 반환합니다.
 
         Returns:
             피드백 스코어링 결과 또는 None (에러 시)
         """
         try:
-            logger.info("피드백 평가 시작 (점수 및 요약 포함)")
+            log_msg = "피드백 평가 시작 (점수 및 요약 포함)" if with_summary else "피드백 평가 시작 (점수만)"
+            logger.info(log_msg)
 
             input_data = {"feedback": feedback}
             context_data_str = ""
@@ -200,8 +212,11 @@ class FeedbackScorer:
             
             input_data["context_data"] = context_data_str
 
+            # with_summary 값에 따라 적절한 체인 선택
+            chain = self.chain_with_summary if with_summary else self.chain_no_summary
+
             logger.info("LangChain LCEL 체인 호출")
-            raw_result = self.chain.invoke(input_data)
+            raw_result = chain.invoke(input_data)
             result = FeedbackEvaluation.model_validate(raw_result)
 
             logger.info("LangChain API 호출 성공 - 구조화된 출력 수신")
