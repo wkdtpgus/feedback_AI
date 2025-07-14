@@ -1,10 +1,6 @@
 from typing import List, NotRequired, Any, Dict, Optional
 from typing_extensions import TypedDict
 from pydantic import BaseModel, Field
-import logging
-
-# 로거 설정
-logger = logging.getLogger("schema_structure")
 
 
 # --- Diff 결과 스키마 ---
@@ -15,7 +11,7 @@ class DiffResult(TypedDict):
 
 
 # --- 피드백 평가 스키마 ---
-class SimpleCategoryScore(BaseModel):
+class BaseItemScore(BaseModel):
     """단순화된 카테고리 점수 모델 (점수 리스트만 포함)"""
     category: str = Field(description="카테고리 이름")
     scores: List[int] = Field(description="항목별 0 또는 1 점수 리스트", min_length=5, max_length=5)
@@ -25,7 +21,7 @@ class FeedbackEvaluation(BaseModel):
 
     feedback_text: str = Field(description="평가 대상이 된 원본 피드백 텍스트")
     final_score: int = Field(description="LLM이 계산한 최종 점수")
-    categories: List[SimpleCategoryScore] = Field(description="카테고리별 점수")
+    categories: List[BaseItemScore] = Field(description="카테고리별 점수")
     summary: str = Field(description="피드백의 강점과 약점에 대한 종합적인 요약", default="")
 
 

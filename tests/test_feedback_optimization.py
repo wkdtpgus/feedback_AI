@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 from dotenv import load_dotenv
 from unittest.mock import patch
 from src.models.feedback_generator.langgraph_optimizer import FeedbackOptimizer
+from src.utils.schema import FeedbackEvaluation
 
 load_dotenv()
 
@@ -17,7 +18,7 @@ load_dotenv()
 @pytest.fixture(scope="module")
 def optimizer():
     print("\n🔧 FeedbackOptimizer 인스턴스 생성 (모든 테스트에서 공유)")
-    return FeedbackOptimizer(save_scores=False, debug_mode=True) # 테스트 중에는 점수 파일 저장 및 디버그 모드 활성화
+    return FeedbackOptimizer(debug_mode=True) # 테스트 중에는 디버그 모드 활성화
 
 # --- 동기 테스트 케이스 ---
 
@@ -36,13 +37,11 @@ def test_full_feedback_workflow(optimizer: FeedbackOptimizer):
     print("\n--- 1단계: score_feedback 호출 ---")
     # 최적화가 필요한 낮은 점수의 피드백 사용
     original_feedback = """
-준희님, 이번 주 드디어 Gemini 연동 배포까지 성공적으로 마무리했네요! 정말 고생 많았어요. 하나의 사이클을 완벽하게 끝낸 중요한 경험이 되었을 거예요.
+내가 한 것에 대해서 '전달'하는 능력은 매우 중요해요. 개인적으로는 '내가 수행한 것에 대한 알맞은 인정과 피드백을 받을 수 있다는 점'에서 중요하고, 팀적으로도 '상황과 이슈를 바로 파악하고 적절한 의견을 줄 수 있다는 점'에서 매우 중요해요. 모든 소통, 즉 협업의 시작점이기도 해요.
 
-특히 요즘 회의에 적극적으로 참여하고, 피그마에 구체적인 의견을 남겨주는 모습에서 팀에 완전히 적응하고 자기 의견을 내는 데 편안함을 느끼는 것 같아 보기 좋았어요. 이런 주도적인 태도가 정말 인상 깊었습니다.
+무언가를 그저 번지르르하게 만들기 위해서 이 능력을 키우는 것은 올바르지 못하지만, 팀의 속도와 정확성을 위해서는 필요해요.
 
-이제 '피드백 최적화'라는 새로운 파트를 시작하게 될 텐데요. 지금까지 주어진 업무를 묵묵하고 안정적으로 잘 수행해 주었다면, 이번 파트에서는 준희님이 조금 더 욕심을 내고 '도전'해 봤으면 좋겠어요. 제가 드리는 조언 외에도 '어떻게 하면 더 개선할 수 있을까?' 스스로 고민하며 새로운 아이디어를 마음껏 제안해 주세요. 개발적으로나 기획적으로 다양한 것들을 직접 알아보고 도입해보는 경험이 준희님을 더 크게 성장시킬 거라고 확신합니다.
-
-남은 기간 동안 저와 다른 팀원분들과도 더 가까워지면서 즐겁게 일해요! 이번 주도 파이팅 넘치게 시작해 봅시다!👏👏👏
+저는 말솜씨가 없고, 말을 많이 더듬기도 해서 항상 이걸 어떻게 전달하는 것이 좋을지도 함께 고민해요. 그리고 내가 전달하기 쉽게 내용을 보기 좋게 정리하려 해요. 준희님도 '어떻게 잘 전달할 것인가'를 고민해보면 어떨까요? 사실, 텍스트를 보면 생각을 정리하는 역량은 아주 좋다고 생각해요. 그렇다면 구두로 전달할 때는 어떤 준비가 좀 더 있으면 좋을지 고민해보면 더 좋겠네요.
 """
     user_id = "kim_joon_hee"
     print(f"테스트용 피드백: \"{original_feedback}\"")
@@ -56,7 +55,6 @@ def test_full_feedback_workflow(optimizer: FeedbackOptimizer):
     assert initial_scores_obj is not None, "초기 스코어링 결과가 None입니다."
     assert initial_scores_obj.feedback_text == original_feedback, "결과 객체에 원본 피드백이 없습니다."
     
-    from src.utils.schema import FeedbackEvaluation, SimpleCategoryScore
     assert isinstance(initial_scores_obj, FeedbackEvaluation)
     assert isinstance(initial_scores_obj.final_score, int)
     assert len(initial_scores_obj.categories) > 0

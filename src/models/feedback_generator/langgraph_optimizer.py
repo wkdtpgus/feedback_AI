@@ -28,7 +28,7 @@ load_dotenv()
 
 # 로거 설정
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("feedback_optimizer")
 
 
 class GraphNodes(str, Enum):
@@ -41,7 +41,7 @@ class GraphNodes(str, Enum):
 
 class FeedbackOptimizer:
 
-    def __init__(self, save_scores: bool = False, debug_mode: bool = False):
+    def __init__(self, debug_mode: bool = False):
         # 공통 서비스
         self.db_conn = MockDB()
         self.debugger = Debugger(enabled=debug_mode)

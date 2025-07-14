@@ -7,21 +7,14 @@ from textwrap import dedent
 # LangChain 관련 임포트
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_google_vertexai import ChatVertexAI
-from vertexai.preview.generative_models import GenerationConfig
 
 # 프로젝트 내부 임포트
 from src.config.config import GEMINI_MODEL, GEMINI_TEMPERATURE, MAX_TOKENS
 from src.prompts import feedback_scorer_prompts as prompts_with_summary
 from src.prompts import feedback_scorer_prompts_no_summary as prompts_no_summary
 from src.utils.utils import setup_save_directory, save_result
-from src.utils.schema import FeedbackEvaluation, SimpleCategoryScore
-
-# MockDB 클래스를 임포트합니다.
-# 순환 참조를 피하기 위해 try-except 블록을 사용할 수 있습니다.
-try:
-    from src.utils.mock_db import MockDB
-except ImportError:
-    MockDB = None
+from src.utils.schema import FeedbackEvaluation, BaseItemScore
+from src.utils.mock_db import MockDB
 
 # 로거 설정
 logger = logging.getLogger("feedback_scorer")
@@ -123,7 +116,7 @@ class FeedbackScorer:
                 logger.error("환경변수가 설정되지 않았습니다.")
                 return None, None
 
-            # 자격 증명 파일 존재 확인 #로그 제거?
+            # 자격 증명 파일 존재 확인
             if not os.path.exists(credentials_path):
                 # 상대 경로인 경우 절대 경로로 변환 시도
                 abs_path = os.path.abspath(credentials_path)
@@ -160,8 +153,8 @@ class FeedbackScorer:
         db_conn이 MockDB 인스턴스인 경우, 해당 목업 DB를 사용합니다.
         """
         context_data = {}
-        # MockDB 인스턴스가 제공되었는지 확인합니다.
-        if MockDB and isinstance(db_conn, MockDB):
+        
+        if isinstance(db_conn, MockDB):
             context_data = db_conn.get_user_context(recipient_id)
         elif db_conn is None:
             logger.warning(f"실제 DB 연결이 구현되지 않았습니다. 수신자 ID '{recipient_id}'에 대해 빈 컨텍스트를 반환합니다.")
@@ -169,7 +162,6 @@ class FeedbackScorer:
         else:
             # TODO: 실제 데이터베이스(예: PostgreSQL) 연결 및 조회 로직 구현
             logger.warning(f"'{type(db_conn).__name__}' 타입의 DB 연결은 아직 지원되지 않습니다.")
-            pass
 
         if not context_data:
             logger.warning(f"수신자 ID '{recipient_id}'에 대한 컨텍스트를 찾을 수 없습니다.")
@@ -244,7 +236,7 @@ class FeedbackScorer:
 
         # FeedbackEvaluation 구조로 빈 결과 생성
         empty_categories = [
-            SimpleCategoryScore(
+            BaseItemScore(
                 category=name,
                 scores=[0, 0, 0, 0, 0],
             )
@@ -260,5 +252,3 @@ class FeedbackScorer:
             categories=empty_categories,
             summary=error_summary
         )
-
-# ContextualGeminiFeedbackScorer 클래스는 제거됩니다.
