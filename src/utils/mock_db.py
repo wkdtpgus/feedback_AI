@@ -141,7 +141,7 @@ MOCK_CONTEXT_DB = {
             "experience_level": "인턴",
             "past_feedback_summary": ["새로운 기술 도입에 적극적", "문제 해결 능력 우수"],
             "use_core_values": True,
-            "core_values": ["도전"]
+            "core_values": ["주도성","리더십"]
         },
         "current_tasks": [
             {
@@ -160,6 +160,9 @@ MOCK_CONTEXT_DB = {
 }
 
 
+DEFAULT_CORE_VALUES = ["주도성", "리더십", "도전", "창의성"]
+
+
 class MockDB:
     """
     테스트 및 개발 목적으로 실제 DB 연결을 모방하는 클래스입니다.
@@ -172,3 +175,5 @@ class MockDB:
         """
         print(f"모의 DB에서 '{user_id}'의 컨텍스트를 조회합니다.")
         return MOCK_CONTEXT_DB.get(user_id, {}) 
+
+PARK_JI_HOON_SAMPLE_TASKS = MOCK_CONTEXT_DB["park_ji_hoon"]["current_tasks"] 
