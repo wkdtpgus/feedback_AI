@@ -3,80 +3,91 @@ import os
 import time
 import pandas as pd
 from dotenv import load_dotenv
+from unittest.mock import patch
 
 # 임포트 경로 설정 후 임포트
-from src.config.config import GEMINI_MODEL, MAX_TOKENS
-from src.models.feedback_scorer.feedback_scorer import GeminiFeedbackScorer
+from src.config.config import GEMINI_MODEL
+from src.models.feedback_scorer.feedback_scorer import FeedbackScorer
 from src.utils.label_translation import translate_category, translate_item
+from src.utils.mock_db import MockDB
 
-# API KEY 정보로드
+# .env 파일에서 환경 변수 로드
 load_dotenv()
 
-# API Key 확인
-if (
-    os.getenv("GOOGLE_APPLICATION_CREDENTIALS") is None
-    or os.getenv("GOOGLE_CLOUD_PROJECT") is None
-):
-    st.error(
-        "GOOGLE_APPLICATION_CREDENTIALS 또는 GOOGLE_CLOUD_PROJECT 환경 변수가 설정되지 않았습니다."
-    )
+# Google Cloud 인증 정보 확인
+if not os.getenv("GOOGLE_API_KEY"):
+    st.error("GOOGLE_API_KEY 환경 변수가 설정되지 않았습니다. .env 파일을 확인해주세요.")
     st.stop()
 
 st.set_page_config(
-    page_title="피드백 스코어링 (Gemini)",
+    page_title="컨텍스트 기반 피드백 스코어링 (Gemini)",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-st.title("피드백 스코어링 (Gemini)")
+st.title("컨텍스트 기반 피드백 스코어링 (Gemini)")
+st.info(
+    "수신자의 역할, 경험, 현재 업무 등 컨텍스트 정보를 반영하여 피드백을 평가합니다. "
+    "테스트를 위해 `park_ji_hoon`을 ID로 입력해보세요."
+)
 
-# 사이드바 생성
+
+# --- 사이드바 설정 ---
 with st.sidebar:
     st.header("설정")
     model_name = st.selectbox(
         "Gemini 모델 선택",
-        [GEMINI_MODEL],  # config에서 가져온 기본 모델
+        [GEMINI_MODEL],
         index=0,
-        disabled=True,  # 현재는 단일 모델만 지원
+        disabled=True,
+    )
+    # 컨텍스트 기반 분석을 위한 수신자 ID 입력 필드 추가
+    recipient_id = st.text_input(
+        "수신자 ID (Recipient ID)", 
+        placeholder="예: park_ji_hoon",
+        help="피드백을 받는 사람의 고유 ID를 입력하세요."
     )
 
-# 피드백 텍스트 입력 받기
-feedback_text = st.text_area("피드백 텍스트를 입력하세요:", height=300)
+# --- 메인 화면 ---
+feedback_text = st.text_area("평가할 피드백 텍스트를 입력하세요:", height=300)
 
-# 분석 버튼
-if st.button("피드백 분석하기", type="primary", disabled=not feedback_text):
+# 분석 버튼 (recipient_id와 feedback_text가 모두 있어야 활성화)
+if st.button("피드백 분석하기", type="primary", disabled=not feedback_text or not recipient_id):
     processed_feedback = feedback_text.strip()
-    if not processed_feedback:
-        st.error(
-            "피드백 텍스트가 제공되지 않았습니다. 평가할 피드백 내용을 입력해 주세요."
-        )
+    
+    # 입력 값 유효성 검사
+    if not processed_feedback or len(processed_feedback) < 10:
+        st.warning("최소 10자 이상의 피드백 텍스트를 입력해주세요.")
         st.stop()
-    elif len(processed_feedback) < 10:
-        st.error("피드백 텍스트가 너무 짧습니다. 최소 10자 이상 입력해 주세요.")
+    if not recipient_id.strip():
+        st.warning("수신자 ID를 입력해주세요.")
         st.stop()
 
     st.subheader("피드백 분석 점수")
     total_score_container = st.empty()
-    total_score_container.metric(
-        "총점", "0/30", help="총 30점 만점 중 현재 피드백의 점수입니다."
-    )
+    total_score_container.metric("총점", "계산 중...")
 
-    with st.spinner("Gemini 모델이 피드백을 분석 중입니다..."):
-        try:
-            # Gemini 스코어러 초기화 및 분석 실행
-            scorer = GeminiFeedbackScorer(model_name=model_name, max_tokens=MAX_TOKENS)
-            response = scorer.score_feedback(feedback_text)
-            is_success = response is not None and response.categories
+    try:
+        with st.spinner("컨텍스트 정보를 포함하여 Gemini 모델이 피드백을 분석 중입니다..."):
+            # use_context=True로 설정하여 컨텍스트 기반 스코어러 초기화
+            scorer = FeedbackScorer(
+                model_name=model_name,
+                use_context=True
+            )
+            # 목업 DB 인스턴스 생성
+            mock_db = MockDB()
 
-            if is_success:
+            response = scorer.score_feedback(
+                feedback=processed_feedback,
+                recipient_id=recipient_id.strip(),
+                db_conn=mock_db  # 목업 DB 객체 전달
+            )
+
+            if response and response.categories:
                 result = response
-                st.session_state.current_result = result
                 final_score = result.final_score
 
-                if hasattr(response, "file_path") and response.file_path:
-                    st.success(f"결과가 저장되었습니다: {response.file_path}")
-                else:
-                    st.success("결과 분석이 완료되었습니다.")
+                st.success("결과 분석이 완료되었습니다.")
 
                 # 애니메이션 효과를 위한 점수 표시
                 if final_score > 0:
@@ -86,47 +97,34 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                             f"{i}/30",
                             help="총 30점 만점 중 현재 피드백의 점수입니다.",
                         )
-                        time.sleep(0.05)  # 딜레이 단축
+                        time.sleep(0.05)
                 else:
                     total_score_container.metric(
                         "총점", "0/30", help="총 30점 만점 중 현재 피드백의 점수입니다."
                     )
 
-                # 각 카테고리별 상세 분석 결과
+                # 상세 분석 결과 출력
                 st.subheader("상세 분석 결과")
-                st.info(f"총 {len(result.categories)}개 카테고리 분석 결과")
-
                 for category in result.categories:
                     category_name = translate_category(category.category)
-                    with st.expander(f"{category_name} ({category.total_score}/5)"):
-                        items = []
-                        item_scores = []
-                        reasons = []
-
-                        for item in category.items:
-                            item_name = translate_item(item.item)
-                            items.append(item_name)
-                            item_scores.append(
-                                item.score if hasattr(item, "score") else 0
-                            )
-                            reasons.append(
-                                item.reason if hasattr(item, "reason") else "-"
-                            )
-
-                        if items:
-                            item_df = pd.DataFrame(
-                                {
-                                    "평가 항목": items,
-                                    "점수": item_scores,
-                                    "평가 이유": reasons,
-                                }
-                            )
-                            st.dataframe(item_df, use_container_width=True)
+                    # 스키마 변경으로 total_score 필드 제거, len(scores)로 대체
+                    category_total_score = sum(category.scores)
+                    with st.expander(f"{category_name} ({category_total_score}/5)"):
+                        # 스키마 변경으로 items -> scores, reason -> summary
+                        # 간단하게 점수만 표시하도록 변경
+                        df_data = {
+                            "평가 항목": [f"항목 {i + 1}" for i in range(len(category.scores))],
+                            "점수": category.scores,
+                        }
+                        st.dataframe(pd.DataFrame(df_data), use_container_width=True, hide_index=True)
             else:
-                error_message = "피드백 분석 실패: 알 수 없는 오류가 발생했습니다."
-                if response and hasattr(response, "error") and response.error:
-                    error_message = f"피드백 분석 실패: {response.error}"
-                st.error(error_message)
+                # 목업 데이터에 해당 ID가 없는 경우
+                mock_db_check = MockDB()
+                if not mock_db_check.get_user_context(recipient_id.strip()):
+                    st.error(f"ID '{recipient_id.strip()}'에 대한 컨텍스트 데이터를 찾을 수 없습니다. "
+                             f"'park_ji_hoon'으로 시도해보세요.")
+                else:
+                    st.error("피드백 분석에 실패했습니다. 모델 응답을 확인해주세요.")
 
-        except Exception as e:
-            st.error(f"오류 발생: {str(e)}")
+    except Exception as e:
+        st.error(f"오류가 발생했습니다: {e}")

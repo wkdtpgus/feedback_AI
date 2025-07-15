@@ -112,6 +112,7 @@ def save_gemini_result(
 
         data = {
             "final_score": result.final_score if hasattr(result, "final_score") else 0,
+            "summary": result.summary if hasattr(result, "summary") else "",
             "categories": [],
             "original_feedback": feedback_text or "",
         }
@@ -125,7 +126,7 @@ def save_gemini_result(
                             {
                                 "item": item.item,
                                 "score": item.score,
-                                "reason": item.reason,
+                                # "reason": item.reason, # reason 필드 제거
                             }
                         )
 

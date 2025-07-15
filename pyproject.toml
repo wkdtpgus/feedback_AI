@@ -1,3 +1,6 @@
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+
 [tool.poetry]
 name = "langchain-kr"
 version = "0.1.1"
@@ -97,7 +100,25 @@ pyyaml = "^6.0.2"
 google-genai = "^1.21.1"
 google-generativeai = "^0.8.5"
 openpyxl = "^3.1.5"
+langchain-cli = "^0.0.36"
 
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.langserve]
+[tool.langserve.app]
+# app의 위치를 지정합니다.
+# "src.feedback_generator.graph:app"은
+# src/feedback_generator/graph.py 파일의 app 객체를 가리킵니다.
+app = "src.feedback_generator.graph:app"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.2.0"
+pytest-asyncio = "^0.23.6"
+black = "^24.4.2"
+ruff = "^0.4.3"
+pre-commit = "^3.7.0"
+mypy = "^1.9.0"
+ipykernel = "^6.29.4"
+ipywidgets = "^8.1.2"
