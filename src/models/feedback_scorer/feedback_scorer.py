@@ -16,6 +16,7 @@ from src.utils.mock_db import MockDB
 
 logger = logging.getLogger("feedback_scorer")
 
+
 class FeedbackScorer:
     """LangChain을 활용한 피드백 스코어링 클래스"""
 
@@ -49,8 +50,19 @@ class FeedbackScorer:
                 thinking_budget=0,  # reasoning 모드 비활성화
             )
 
-            self.chain_with_summary = self._create_chain(prompts_with_summary)
-            self.chain_no_summary = self._create_chain(prompts_no_summary)
+            # --- 두 가지 버전의 프롬프트 및 체인 구성 ---
+
+            # 1. 요약 포함 체인 (기존 로직)
+            self.chain_with_summary = self._create_chain(
+                prompts_with_summary.SYSTEM_INSTRUCTION,
+                prompts_with_summary.EVALUATION_CRITERIA,
+            )
+
+            # 2. 요약 미포함 체인
+            self.chain_no_summary = self._create_chain(
+                prompts_no_summary.SYSTEM_INSTRUCTION,
+                prompts_no_summary.EVALUATION_CRITERIA,
+            )
 
             logger.info(
                 f"LangChain Gemini 모델 초기화 완료: {self.model_name}, "
@@ -66,6 +78,7 @@ class FeedbackScorer:
             logger.info(f"결과 저장 디렉토리 설정: {self.save_dir}")
 
     def _create_chain(self, prompts_module):
+        """주어진 프롬프트 모듈로 LangChain 실행 체인을 생성합니다."""
         evaluation_criteria_parts = [
             prompts_module.GOAL_FOCUS_CRITERIA,
             prompts_module.TONE_MANNER_CRITERIA,
@@ -73,27 +86,28 @@ class FeedbackScorer:
             prompts_module.CLARITY_CRITERIA,
             prompts_module.RECIPIENT_ADAPTATION,
             prompts_module.FUTURE_ACTIONABILITY_CRITERIA,
-            prompts_module.EXPECTED_JSON_FORMAT
+            prompts_module.EXPECTED_JSON_FORMAT,
         ]
         evaluation_criteria = "\\n".join(evaluation_criteria_parts)
 
-        human_template = dedent(f"""\\
+        human_template = dedent(
+            f"""\\
             ### Feedback to evaluate:
             ```
             {{feedback}}
             ```
             {evaluation_criteria}
-        """)
-        
+        """
+        )
+
         prompt = ChatPromptTemplate.from_messages(
             [
-                ("system", prompts_module.SYSTEM_INSTRUCTION),
+                ("system", system_instruction),
                 ("human", human_template),
             ]
         ).partial(context_data="")
 
         return prompt | self.llm.with_structured_output(FeedbackEvaluation)
-
 
     def _setup_credentials(self) -> tuple[Optional[str], Optional[str]]:
         try:
@@ -136,18 +150,24 @@ class FeedbackScorer:
         db_conn이 MockDB 인스턴스인 경우, 해당 목업 DB를 사용합니다.
         """
         context_data = {}
-        
+
         if isinstance(db_conn, MockDB):
             context_data = db_conn.get_user_context(recipient_id)
         elif db_conn is None:
-            logger.warning(f"실제 DB 연결이 구현되지 않았습니다. 수신자 ID '{recipient_id}'에 대해 빈 컨텍스트를 반환합니다.")
+            logger.warning(
+                f"실제 DB 연결이 구현되지 않았습니다. 수신자 ID '{recipient_id}'에 대해 빈 컨텍스트를 반환합니다."
+            )
             return ""
         else:
             # TODO: 실제 데이터베이스(예: PostgreSQL) 연결 및 조회 로직 구현
-            logger.warning(f"'{type(db_conn).__name__}' 타입의 DB 연결은 아직 지원되지 않습니다.")
+            logger.warning(
+                f"'{type(db_conn).__name__}' 타입의 DB 연결은 아직 지원되지 않습니다."
+            )
 
         if not context_data:
-            logger.warning(f"수신자 ID '{recipient_id}'에 대한 컨텍스트를 찾을 수 없습니다.")
+            logger.warning(
+                f"수신자 ID '{recipient_id}'에 대한 컨텍스트를 찾을 수 없습니다."
+            )
             return ""
 
         return json.dumps(context_data, ensure_ascii=False, indent=2)
@@ -157,7 +177,7 @@ class FeedbackScorer:
         feedback: str,
         recipient_id: Optional[str] = None,
         db_conn=None,
-        with_summary: bool = True
+        with_summary: bool = True,
     ) -> Optional[FeedbackEvaluation]:
         """
         피드백을 평가하고 스코어와 요약을 포함한 결과를 반환합니다.
@@ -172,7 +192,11 @@ class FeedbackScorer:
             피드백 스코어링 결과 또는 None (에러 시)
         """
         try:
-            log_msg = "피드백 평가 시작 (점수 및 요약 포함)" if with_summary else "피드백 평가 시작 (점수만)"
+            log_msg = (
+                "피드백 평가 시작 (점수 및 요약 포함)"
+                if with_summary
+                else "피드백 평가 시작 (점수만)"
+            )
             logger.info(log_msg)
 
             input_data = {"feedback": feedback}
@@ -180,11 +204,15 @@ class FeedbackScorer:
 
             if self.use_context:
                 if recipient_id is None or db_conn is None:
-                    logger.warning("use_context가 True이지만 recipient_id 또는 db_conn이 제공되지 않았습니다. 컨텍스트 없이 평가를 진행합니다.")
+                    logger.warning(
+                        "use_context가 True이지만 recipient_id 또는 db_conn이 제공되지 않았습니다. 컨텍스트 없이 평가를 진행합니다."
+                    )
                 else:
                     logger.info(f"컨텍스트 정보를 가져오는 중 (수신자: {recipient_id})")
-                    context_data_str = self._get_recipient_context(recipient_id, db_conn)
-            
+                    context_data_str = self._get_recipient_context(
+                        recipient_id, db_conn
+                    )
+
             input_data["context_data"] = context_data_str
 
             # with_summary 값에 따라 적절한 체인 선택
@@ -192,7 +220,7 @@ class FeedbackScorer:
 
             logger.info("LangChain LCEL 체인 호출")
             raw_result = chain.invoke(input_data)
-            
+
             # Pydantic 모델로 유효성 검사 및 변환
             result = FeedbackEvaluation.model_validate(raw_result)
 
@@ -224,8 +252,12 @@ class FeedbackScorer:
                 scores=[0, 0, 0, 0, 0],
             )
             for name in [
-                "Goal and Outcome Focus", "Tone and Manner", "Specificity and Concreteness",
-                "Clarity and Structure", "Recipient Adaptation", "Future Orientation and Actionability"
+                "Goal and Outcome Focus",
+                "Tone and Manner",
+                "Specificity and Concreteness",
+                "Clarity and Structure",
+                "Recipient Adaptation",
+                "Future Orientation and Actionability",
             ]
         ]
 
@@ -233,5 +265,6 @@ class FeedbackScorer:
         return FeedbackEvaluation(
             final_score=0,
             categories=empty_categories,
-            summary=error_summary
+            summary=error_summary,
+            feedback_text=feedback,
         )
