@@ -160,6 +160,8 @@ MOCK_CONTEXT_DB = {
 }
 
 
+DEFAULT_CORE_VALUES = ["주도성", "리더십", "도전", "창의성"]
+
 class MockDB:
     """
     테스트 및 개발 목적으로 실제 DB 연결을 모방하는 클래스입니다.
