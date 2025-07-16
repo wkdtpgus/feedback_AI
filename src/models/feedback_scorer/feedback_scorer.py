@@ -77,18 +77,10 @@ class FeedbackScorer:
             self.save_dir = setup_save_directory("gemini")
             logger.info(f"결과 저장 디렉토리 설정: {self.save_dir}")
 
-    def _create_chain(self, prompts_module):
-        """주어진 프롬프트 모듈로 LangChain 실행 체인을 생성합니다."""
-        evaluation_criteria_parts = [
-            prompts_module.GOAL_FOCUS_CRITERIA,
-            prompts_module.TONE_MANNER_CRITERIA,
-            prompts_module.SPECIFICITY_CRITERIA,
-            prompts_module.CLARITY_CRITERIA,
-            prompts_module.RECIPIENT_ADAPTATION,
-            prompts_module.FUTURE_ACTIONABILITY_CRITERIA,
-            prompts_module.EXPECTED_JSON_FORMAT,
-        ]
-        evaluation_criteria = "\\n".join(evaluation_criteria_parts)
+    def _create_chain(self, system_instruction, evaluation_criteria):
+        """주어진 시스템 지시문과 평가 기준으로 LangChain 실행 체인을 생성합니다."""
+        # 이전 방식에서는 여기서 evaluation_criteria를 조합했지만,
+        # 이제는 이미 조합된 evaluation_criteria를 직접 받습니다.
 
         human_template = dedent(
             f"""\\
