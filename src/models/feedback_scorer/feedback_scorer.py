@@ -57,10 +57,10 @@ class FeedbackScorer:
             # --- 두 가지 버전의 프롬프트 및 체인 구성 ---
             
             # 1. 요약 포함 체인 (기존 로직)
-            self.chain_with_summary = self._create_chain(prompts_with_summary)
+            self.chain_with_summary = self._create_chain(prompts_with_summary.SYSTEM_INSTRUCTION, prompts_with_summary.EVALUATION_CRITERIA)
             
             # 2. 요약 미포함 체인
-            self.chain_no_summary = self._create_chain(prompts_no_summary)
+            self.chain_no_summary = self._create_chain(prompts_no_summary.SYSTEM_INSTRUCTION, prompts_no_summary.EVALUATION_CRITERIA)
 
             logger.info(
                 f"LangChain Gemini 모델 초기화 완료: {self.model_name}, "
@@ -76,30 +76,20 @@ class FeedbackScorer:
             self.save_dir = setup_save_directory("gemini")
             logger.info(f"결과 저장 디렉토리 설정: {self.save_dir}")
 
-    def _create_chain(self, prompts_module):
+    def _create_chain(self, system_instruction, evaluation_criteria):
         """주어진 프롬프트 모듈로 LangChain 실행 체인을 생성합니다."""
-        evaluation_criteria_parts = [
-            prompts_module.GOAL_FOCUS_CRITERIA,
-            prompts_module.TONE_MANNER_CRITERIA,
-            prompts_module.SPECIFICITY_CRITERIA,
-            prompts_module.CLARITY_CRITERIA,
-            prompts_module.RECIPIENT_ADAPTATION,
-            prompts_module.FUTURE_ACTIONABILITY_CRITERIA,
-            prompts_module.EXPECTED_JSON_FORMAT
-        ]
-        evaluation_criteria = "\\n".join(evaluation_criteria_parts)
-
         human_template = dedent(f"""\\
             ### Feedback to evaluate:
             ```
             {{feedback}}
             ```
             {evaluation_criteria}
-        """)
+        """
+        )
         
         prompt = ChatPromptTemplate.from_messages(
             [
-                ("system", prompts_module.SYSTEM_INSTRUCTION),
+                ("system", system_instruction),
                 ("human", human_template),
             ]
         ).partial(context_data="")
@@ -250,5 +240,6 @@ class FeedbackScorer:
         return FeedbackEvaluation(
             final_score=0,
             categories=empty_categories,
-            summary=error_summary
+            summary=error_summary,
+            feedback_text=feedback
         )
