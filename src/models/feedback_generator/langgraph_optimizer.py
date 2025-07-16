@@ -6,10 +6,10 @@ from enum import Enum
 from typing import TypedDict, List, Dict, Any, Optional
 
 from dotenv import load_dotenv
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_google_vertexai import ChatVertexAI
-from langgraph.graph import END, StateGraph
+from langchain.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+from langchain_google_vertexai import ChatVertexAI
+from langgraph.graph import END, START, StateGraph
 
 from src.config.config import (
     GEMINI_MODEL,
@@ -34,7 +34,6 @@ logger = logging.getLogger("feedback_optimizer")
 
 class GraphNodes(str, Enum):
     SCORE_FEEDBACK = "score_feedback"
-    ANALYZE_SCORES = "analyze_scores"
     REWRITE_FEEDBACK = "rewrite_feedback"
     GENERATE_DIFF = "generate_diff"
     EXECUTE_SCORING = "execute_scoring"
@@ -153,7 +152,7 @@ class FeedbackOptimizer:
     def _score_feedback(
         self, state: FeedbackOptimizationState
     ) -> FeedbackOptimizationState:
-        """피드백을 평가하고 점수를 상태에 추가합니다."""
+        """피드백을 평가하고 점수를 상태에 추가합니다. 또한 점수를 분석하여 재작성 필요 여부를 결정합니다."""
         iteration = state.get("iteration", 0)
         # 마지막 반복을 제외하고 항상 요약을 생성하도록 조건을 수정
         with_summary = iteration < self.max_iterations
@@ -200,30 +199,10 @@ class FeedbackOptimizer:
                 logger.info(
                     f"최고 점수 유지 - 현재 점수({scores.final_score})가 최고 점수({current_best_score})보다 높지 않습니다."
                 )
-
-        self.debugger.log_node_activity(
-            GraphNodes.SCORE_FEEDBACK.value,
-            {
-                "input_feedback": feedback_text,
-                "output_scores": scores.model_dump(),
-                "iteration": iteration,
-                "with_summary": with_summary,
-            },
-        )
-        return new_state
-
-    # 레이턴시가 생기니까 없애도 되지 않을까? 어처피 최적화를 하고 싶은 사람만 누르니까
-    # 25점 이상이면 최적화 버튼이 아얘 안보이게? 프론트에서..
-
-    def _analyze_scores(
-        self, state: FeedbackOptimizationState
-    ) -> FeedbackOptimizationState:
-        iteration = state.get("iteration", 0)
-        logger.info(f"AnalyzeScores 노드 실행중... (iteration: {iteration})")
-
+        
+        # --- _analyze_scores 로직 통합 시작 ---
         # 항상 가장 최근의 점수를 사용 (초기에는 scores, 재평가 후에는 improved_scores)
-        current_scores = state.get("improved_scores") or state["scores"]
-
+        current_scores = new_state.get("improved_scores") or new_state["scores"]
         final_score = current_scores.final_score
         improvement_summary = current_scores.summary
 
@@ -232,7 +211,6 @@ class FeedbackOptimizer:
             and iteration < self.max_iterations
         )
 
-        new_state = state.copy()
         new_state["needs_rewrite"] = needs_rewrite
         new_state["improvement_plan"] = improvement_summary if needs_rewrite else ""
 
@@ -240,17 +218,23 @@ class FeedbackOptimizer:
         logger.info(
             f"분석 완료 - {rewrite_status} (총점: {final_score}) [반복: {iteration}]"
         )
+        # --- _analyze_scores 로직 통합 끝 ---
 
+        # 디버깅 로그 통합
         self.debugger.log_node_activity(
-            GraphNodes.ANALYZE_SCORES.value,
+            GraphNodes.SCORE_FEEDBACK.value,
             {
-                "input_scores": current_scores.model_dump(),
+                "input_feedback": feedback_text,
+                "output_scores": scores.model_dump(),
                 "iteration": iteration,
-                "output_needs_rewrite": needs_rewrite,
-                "output_improvement_plan": improvement_summary if needs_rewrite else "",
+                "with_summary": with_summary,
+                "needs_rewrite": needs_rewrite,
+                "improvement_plan": new_state["improvement_plan"],
             },
         )
         return new_state
+
+    # _analyze_scores 메서드는 _score_feedback 메서드로 통합되었습니다.
 
     def _rewrite_feedback(
         self, state: FeedbackOptimizationState
@@ -364,28 +348,28 @@ class FeedbackOptimizer:
 
     def _create_graph(self) -> StateGraph:
         """
-        사전 평가된 점수를 바탕으로 분석부터 시작하는 최적화 그래프를 생성합니다.
+        사전 평가된 점수를 바탕으로 최적화 그래프를 생성합니다.
         (optimize_feedback 워크플로우용)
         """
         workflow = StateGraph(FeedbackOptimizationState)
 
         # 노드 추가
         workflow.add_node(GraphNodes.SCORE_FEEDBACK, self._score_feedback)
-        workflow.add_node(GraphNodes.ANALYZE_SCORES, self._analyze_scores)
         workflow.add_node(GraphNodes.REWRITE_FEEDBACK, self._rewrite_feedback)
         workflow.add_node(GraphNodes.GENERATE_DIFF, self._generate_diff)
 
-        # 엣지 연결 (ANALYZE_SCORES에서 시작)
-        workflow.set_entry_point(GraphNodes.ANALYZE_SCORES)
+        # 엣지 연결 - 시작점을 REWRITE_FEEDBACK으로 직접 설정
+        # 사용자가 명시적으로 최적화를 요청했으므로 항상 재작성을 시도
+        workflow.add_edge(START, GraphNodes.REWRITE_FEEDBACK)
 
+        # SCORE_FEEDBACK 노드에서 직접 분기
         workflow.add_conditional_edges(
-            GraphNodes.ANALYZE_SCORES,
+            GraphNodes.SCORE_FEEDBACK,
             self._should_rewrite,
             {"rewrite": GraphNodes.REWRITE_FEEDBACK, "end": GraphNodes.GENERATE_DIFF},
         )
         # 재작성 후에는 다시 평가해야 하므로 루프는 동일하게 유지
         workflow.add_edge(GraphNodes.REWRITE_FEEDBACK, GraphNodes.SCORE_FEEDBACK)
-        workflow.add_edge(GraphNodes.SCORE_FEEDBACK, GraphNodes.ANALYZE_SCORES)
         workflow.add_edge(GraphNodes.GENERATE_DIFF, END)
 
         return workflow.compile()
@@ -469,8 +453,20 @@ class FeedbackOptimizer:
         initial_state["scores"] = scores_obj
         initial_state["best_feedback"] = original_feedback
         initial_state["best_scores"] = scores_obj
+        
+        # 초기 상태에 needs_rewrite 값 설정 (사용자가 명시적으로 최적화를 요청했으므로 항상 True)
+        # 이후 반복에서는 _score_feedback 메서드에서 점수에 따라 needs_rewrite 값을 결정
+        initial_state["needs_rewrite"] = True
+        initial_state["improvement_plan"] = scores_obj.summary
+        logger.info(f"사용자 요청에 따라 피드백 최적화를 시작합니다. 현재 점수: {final_score}")
+        
+        # 로그에 점수와 기준점 정보 추가
+        if final_score >= self.rewrite_threshold_score:
+            logger.info(f"참고: 초기 점수({final_score})는 이미 기준점({self.rewrite_threshold_score}) 이상입니다.")
+        else:
+            logger.info(f"참고: 초기 점수({final_score})는 기준점({self.rewrite_threshold_score}) 미만입니다.")
 
-        # 최적화 전용 그래프 실행 (ANALYZE_SCORES 부터 시작)
+        # 최적화 전용 그래프 실행 (이미 수행된 스코어링 결과를 사용)
         final_state = self.graph.invoke(initial_state)
 
         # 최종 결과 반환
