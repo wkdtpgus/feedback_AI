@@ -47,4 +47,7 @@ class FeedbackOptimizationState(TypedDict):
     comparison_result: NotRequired[List[DiffResult]] # 원본과 최종본의 비교 결과
     needs_rewrite: NotRequired[bool]              # 재작성 필요 여부
     iteration: NotRequired[int]                   # 현재 반복 횟수
+    status: NotRequired[str]                      # 워크플로우 현재 상태 (e.g., 'initialized', 'completed')
+    result: NotRequired[Dict[str, Any]]           # 스코어링 워크플로우의 최종 결과
+    workflow_type: NotRequired[str]               # 실행된 워크플로우 타입 (e.g., 'scoring')
 

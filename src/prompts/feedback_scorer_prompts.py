@@ -16,9 +16,12 @@ You are an expert in objectively evaluating feedback quality. Your goal is to pr
 # Summary Generation Rules
 - After scoring, you MUST generate a `summary` in Korean.
 - The summary must be a numbered list (e.g., "1. ...", "2. ...") of the key weaknesses found in the feedback.
+- **IMPORTANT: Focus only on the MOST CRITICAL weaknesses that would have the greatest impact on improving the feedback quality.** Use your judgment to identify the most significant issues that need attention.
+- Prioritize weaknesses that, if addressed, would fundamentally transform the effectiveness of the feedback.
 - Each item in the list should be a complete sentence that clearly and concisely describes a specific problem.
 - DO NOT mention the feedback's strengths or any positive aspects. Focus only on what needs improvement.
 - If there are no weaknesses to report (i.e., the feedback is of high quality), the summary MUST be an empty string ("").
+- **Use clear, actionable language that helps users understand what to improve without being overwhelming.**
 """
 
 # --- Evaluation Criteria Components ---

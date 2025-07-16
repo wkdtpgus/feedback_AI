@@ -4,11 +4,9 @@ import json
 from typing import Optional
 from textwrap import dedent
 
-# LangChain 관련 임포트
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_google_vertexai import ChatVertexAI
 
-# 프로젝트 내부 임포트
 from src.config.config import GEMINI_MODEL, GEMINI_TEMPERATURE, MAX_TOKENS
 from src.prompts import feedback_scorer_prompts as prompts_with_summary
 from src.prompts import feedback_scorer_prompts_no_summary as prompts_no_summary
@@ -16,7 +14,6 @@ from src.utils.utils import setup_save_directory, save_result
 from src.utils.schema import FeedbackEvaluation, BaseItemScore
 from src.utils.mock_db import MockDB
 
-# 로거 설정
 logger = logging.getLogger("feedback_scorer")
 
 class FeedbackScorer:
@@ -30,7 +27,6 @@ class FeedbackScorer:
         save_results: bool = True,
         use_context: bool = False,
     ):
-        # 모델 설정
         self.model_name = model_name or GEMINI_MODEL
         self.temperature = (
             temperature if temperature is not None else GEMINI_TEMPERATURE
@@ -39,12 +35,10 @@ class FeedbackScorer:
         self.save_results = save_results
         self.use_context = use_context
 
-        # 환경 설정
         project_id, _ = self._setup_credentials()
         if not project_id:
             raise RuntimeError("Gemini 인증 설정 실패")
 
-        # LangChain ChatVertexAI 초기화
         try:
             self.llm = ChatVertexAI(
                 model_name=self.model_name,
@@ -52,14 +46,10 @@ class FeedbackScorer:
                 max_output_tokens=self.max_tokens,
                 project=project_id,
                 location="us-central1",
+                thinking_budget=0,  # reasoning 모드 비활성화
             )
 
-            # --- 두 가지 버전의 프롬프트 및 체인 구성 ---
-            
-            # 1. 요약 포함 체인 (기존 로직)
             self.chain_with_summary = self._create_chain(prompts_with_summary)
-            
-            # 2. 요약 미포함 체인
             self.chain_no_summary = self._create_chain(prompts_no_summary)
 
             logger.info(
@@ -71,13 +61,11 @@ class FeedbackScorer:
             logger.error(f"ChatVertexAI 초기화 실패: {e}")
             raise RuntimeError(f"Gemini 모델 초기화 실패: {e}")
 
-        # 저장 경로 설정
         if self.save_results:
             self.save_dir = setup_save_directory("gemini")
             logger.info(f"결과 저장 디렉토리 설정: {self.save_dir}")
 
     def _create_chain(self, prompts_module):
-        """주어진 프롬프트 모듈로 LangChain 실행 체인을 생성합니다."""
         evaluation_criteria_parts = [
             prompts_module.GOAL_FOCUS_CRITERIA,
             prompts_module.TONE_MANNER_CRITERIA,
@@ -108,17 +96,13 @@ class FeedbackScorer:
 
 
     def _setup_credentials(self) -> tuple[Optional[str], Optional[str]]:
-        """Gemini 인증 설정"""
         try:
-            # Google Application Credentials 확인
             credentials_path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
             if not credentials_path:
                 logger.error("환경변수가 설정되지 않았습니다.")
                 return None, None
 
-            # 자격 증명 파일 존재 확인
             if not os.path.exists(credentials_path):
-                # 상대 경로인 경우 절대 경로로 변환 시도
                 abs_path = os.path.abspath(credentials_path)
                 if os.path.exists(abs_path):
                     credentials_path = abs_path
@@ -132,7 +116,6 @@ class FeedbackScorer:
                     )
                     return None, None
 
-            # Google Cloud Project ID 확인
             project_id = os.getenv("GOOGLE_CLOUD_PROJECT")
             if not project_id:
                 logger.error("환경변수가 설정되지 않았습니다.")

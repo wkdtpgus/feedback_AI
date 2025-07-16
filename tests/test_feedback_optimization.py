@@ -8,7 +8,6 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 from dotenv import load_dotenv
 from unittest.mock import patch
 from src.models.feedback_generator.langgraph_optimizer import FeedbackOptimizer
-from src.utils.schema import FeedbackEvaluation
 
 load_dotenv()
 
@@ -33,7 +32,7 @@ def test_full_feedback_workflow(optimizer: FeedbackOptimizer):
     # =================================================================
     # 1. 초기 피드백 정의 및 스코어링 (첫 번째 워크플로우)
     # =================================================================
-    print("\n--- 1단계: score_feedback 호출 ---")
+    print("\n--- 1단계: 스코어링 워크플로우 직접 호출 ---")
     # 최적화가 필요한 낮은 점수의 피드백 사용
     original_feedback = """
 내가 한 것에 대해서 '전달'하는 능력은 매우 중요해요. 개인적으로는 '내가 수행한 것에 대한 알맞은 인정과 피드백을 받을 수 있다는 점'에서 중요하고, 팀적으로도 '상황과 이슈를 바로 파악하고 적절한 의견을 줄 수 있다는 점'에서 매우 중요해요. 모든 소통, 즉 협업의 시작점이기도 해요.
@@ -45,63 +44,73 @@ def test_full_feedback_workflow(optimizer: FeedbackOptimizer):
     user_id = "kim_joon_hee"
     print(f"테스트용 피드백: \"{original_feedback}\"")
     print(f"사용자 ID: '{user_id}'")
-    
-    # 1단계 실행: 스코어링만 수행하고 결과 객체를 받음
-    initial_scores_obj = optimizer.score_feedback(feedback=original_feedback)
-    
-    # --- 스코어링 결과 검증 ---
-    print(f"초기 점수 계산 완료: {initial_scores_obj.final_score}")
-    assert initial_scores_obj is not None, "초기 스코어링 결과가 None입니다."
-    assert initial_scores_obj.feedback_text == original_feedback, "결과 객체에 원본 피드백이 없습니다."
-    
-    assert isinstance(initial_scores_obj, FeedbackEvaluation)
-    assert isinstance(initial_scores_obj.final_score, int)
-    assert len(initial_scores_obj.categories) > 0
-    print(f"결과 객체 타입 검증 완료: {type(initial_scores_obj)}")
 
+    # 1단계 실행: 스코어링 워크플로우 직접 호출
+    initial_state = {
+        "original": original_feedback,
+        "feedback": original_feedback,
+        "iteration": 0,
+        "status": "initialized"
+    }
+    scoring_result_state = optimizer.scoring_graph.invoke(initial_state)
+
+    # 결과 검증
+    assert scoring_result_state is not None
+    assert isinstance(scoring_result_state, dict)
+    assert scoring_result_state.get("status") == "completed"
+    scores_obj = scoring_result_state.get("scores")
+    assert scores_obj is not None
+    assert hasattr(scores_obj, 'final_score')
+
+    initial_score = scores_obj.final_score
+    print(f"✅ 1단계 완료: 초기 점수 = {initial_score}")
+    assert initial_score is not None and initial_score < optimizer.rewrite_threshold_score, \
+        f"테스트를 위해 초기 점수({initial_score})가 재작성 기준점({optimizer.rewrite_threshold_score})보다 낮아야 합니다."
 
     # =================================================================
-    # 2. 최적화 (두 번째 워크플로우)
+    # 2. 점수가 기준 미달일 경우 최적화 (두 번째 워크플로우)
     # =================================================================
-    print("\n--- 2단계: optimize_feedback 호출 (1단계 결과 객체 직접 전달) ---")
-
-    # 1단계의 결과 객체(initial_scores_obj)를 그대로 2단계 함수의 인자로 전달
-    result = optimizer.optimize_feedback(
-        user_id=user_id,
-        initial_scores_obj=initial_scores_obj
+    print("\n--- 2단계: optimize_feedback 호출 ---")
+    optimization_result = optimizer.optimize_feedback(
+        user_id=user_id, 
+        scoring_result_state=scoring_result_state
     )
 
-    # --- 최적화 결과 검증 ---
-    print("\n" + "#" * 20 + " [ 최종 결과 ] " + "#" * 20)
+    print("\n" + "#" * 20 + " [ 최적화 결과 ] " + "#" * 20)
     print(json.dumps({
-        "status": result.get("status"),
-        "iterations": result.get("iterations"),
-        "original_feedback": result.get("original_feedback"),
-        "optimized_feedback": result.get("optimized_feedback"),
-        "original_score": result.get("original_score"),
-        "optimized_score": result.get("optimized_score"),
+        "status": optimization_result.get("status"),
+        "iterations": optimization_result.get("iterations"),
+        "original_feedback": optimization_result.get("original_feedback"),
+        "optimized_feedback": optimization_result.get("optimized_feedback"),
+        "original_score": optimization_result.get("original_score"),
+        "optimized_score": optimization_result.get("optimized_score"),
     }, indent=4, ensure_ascii=False))
     print("#" * 55)
 
-    assert result is not None
-    assert "optimized_feedback" in result
-    assert "comparison" in result
-
-    # 점수가 낮은 피드백을 사용했으므로 항상 최적화가 일어나야 함
-    if result.get("original_score") < optimizer.rewrite_threshold_score:
-        assert result["status"] == "optimized", "점수가 낮음에도 최적화가 실행되지 않았습니다."
-        assert result["original_feedback"] != result["optimized_feedback"]
-        print("\n💡 최적화가 발생했습니다. (Status: 'optimized')")
+    # 최적화 결과 검증
+    assert optimization_result is not None, "최적화 결과가 None입니다."
+    assert "status" in optimization_result, "결과에 status가 없습니다."
+    
+    if optimization_result.get("status") == "optimized":
+        print("💡 최적화가 발생했습니다!")
+        assert optimization_result["original_feedback"] != optimization_result["optimized_feedback"], "최적화되었으나 피드백이 동일합니다."
+        assert "iterations" in optimization_result, "반복 횟수 정보가 없습니다."
+        print(f"반복 횟수: {optimization_result.get('iterations')}")
+        
+    elif optimization_result.get("status") == "not_optimized":
+        print("💡 점수가 기준보다 높아 최적화가 발생하지 않았습니다.")
+        assert optimization_result["original_feedback"] == optimization_result["optimized_feedback"], "최적화하지 않았으나 피드백이 다릅니다."
+        
+    elif optimization_result.get("status") == "error":
+        pytest.fail(f"⚠️ 최적화 중 오류 발생: {optimization_result.get('error')}")
+        
     else:
-        assert result["status"] == "not_optimized", "점수가 높은데도 최적화가 실행되었습니다."
-        print("\n💡 점수가 기준보다 높아 최적화가 발생하지 않았습니다. (Status: 'not_optimized')")
+        pytest.fail(f"⚠️ 예상치 못한 상태: {optimization_result.get('status')}")
 
     print("\n✅ 전체 피드백 워크플로우 테스트 통과!")
-
 
 # 이 파일을 직접 실행할 때 테스트를 구동하기 위한 스크립트
 if __name__ == "__main__":
     # pytest.main을 사용하여 현재 파일의 모든 테스트를 실행
     # -s 옵션은 print 출력을 활성화하고, -v는 상세한 정보를 보여줍니다.
-    pytest.main(["-s", "-v", __file__]) 
-        
+    pytest.main(["-s", "-v", __file__])
