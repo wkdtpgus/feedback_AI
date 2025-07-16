@@ -1,4 +1,5 @@
-COMBINED_CORE_VALUE_SYSTEM_INSTRUCTION = """You are an AI assistant specialized in recommending and classifying core values based on a person's work feedback and current tasks.
+COMBINED_CORE_VALUE_SYSTEM_INSTRUCTION = """
+You are an AI assistant specialized in recommending and classifying core values based on a person's work feedback and current tasks.
 Your goal is to:
 1. Analyze the provided 'Feedback Text', 'Current Tasks', and 'Allowed Core Values'.
 2. From the 'Allowed Core Values' list, **first select only the core values that are relevant to the provided 'Feedback Text' and 'Current Tasks'.**
