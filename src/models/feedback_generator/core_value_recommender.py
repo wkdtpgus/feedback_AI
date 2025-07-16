@@ -7,10 +7,8 @@ from langchain_core.output_parsers import StrOutputParser, JsonOutputParser
 
 from src.config.config import GEMINI_MODEL, GEMINI_TEMPERATURE
 from src.prompts.core_value_recommendation_prompts import (
-    CORE_VALUE_RECOMMENDATION_SYSTEM_INSTRUCTION,
-    CORE_VALUE_RECOMMENDATION_HUMAN_TEMPLATE,
-    CORE_VALUE_CLASSIFICATION_SYSTEM_INSTRUCTION,
-    CORE_VALUE_CLASSIFICATION_HUMAN_TEMPLATE      
+    COMBINED_CORE_VALUE_SYSTEM_INSTRUCTION,
+    COMBINED_CORE_VALUE_HUMAN_TEMPLATE
 )
 from src.utils.mock_db import DEFAULT_CORE_VALUES
 
@@ -45,40 +43,19 @@ def recommend_core_values_for_recipient(
         location=os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1"),
     )
     
-    # 1. 핵심 가치 추천 체인
-    recommendation_chain = ChatPromptTemplate.from_messages([
-        ("system", CORE_VALUE_RECOMMENDATION_SYSTEM_INSTRUCTION),
-        ("human", CORE_VALUE_RECOMMENDATION_HUMAN_TEMPLATE)
-    ]) | llm | StrOutputParser()
-
-    current_tasks_json = json.dumps(current_tasks, ensure_ascii=False, indent=2)
-    allowed_core_values_str = ", ".join(DEFAULT_CORE_VALUES) # DEFAULT_CORE_VALUES를 문자열로 변환
-
-    recommended_values_str = recommendation_chain.invoke({
-        "feedback_text": feedback_text,
-        "current_tasks": current_tasks_json,
-        "allowed_core_values": allowed_core_values_str # 프롬프트에 추가
-    })
-    
-    llm_recommended_values = []
-    if recommended_values_str:
-        # LLM이 생성한 핵심 가치를 쉼표로 분리하고 공백 제거 (이제 LLM이 필터링된 값을 반환할 것으로 기대)
-        llm_recommended_values = [value.strip() for value in recommended_values_str.split(",") if value.strip()]
-    
-    # 2. 핵심 가치 분류 체인
-    if not llm_recommended_values:
-        return {"positive": [], "negative": []}
-
-    classification_chain = ChatPromptTemplate.from_messages([
-        ("system", CORE_VALUE_CLASSIFICATION_SYSTEM_INSTRUCTION),
-        ("human", CORE_VALUE_CLASSIFICATION_HUMAN_TEMPLATE)
+    # 핵심 가치 추천 및 분류 통합 체인
+    combined_chain = ChatPromptTemplate.from_messages([
+        ("system", COMBINED_CORE_VALUE_SYSTEM_INSTRUCTION),
+        ("human", COMBINED_CORE_VALUE_HUMAN_TEMPLATE)
     ]) | llm | JsonOutputParser() 
 
-    core_values_list_str = ", ".join(llm_recommended_values)
+    current_tasks_json = json.dumps(current_tasks, ensure_ascii=False, indent=2)
+    allowed_core_values_str = ", ".join(DEFAULT_CORE_VALUES)
 
-    classified_result = classification_chain.invoke({
+    classified_result = combined_chain.invoke({
         "feedback_text": feedback_text,
-        "core_values_list": core_values_list_str
+        "current_tasks": current_tasks_json,
+        "allowed_core_values": allowed_core_values_str
     })
 
     # 결과가 올바른 JSON 형식인지 확인하고 기본값 설정
