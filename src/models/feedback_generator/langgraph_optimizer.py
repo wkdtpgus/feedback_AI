@@ -53,7 +53,7 @@ class FeedbackOptimizer:
             temperature=GEMINI_TEMPERATURE,
             project=os.getenv("GOOGLE_CLOUD_PROJECT"),
             location=os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1"),
-            # thinking_budget=0,
+            thinking_budget=0,
         )
         self.rewrite_chain = (
             ChatPromptTemplate.from_messages(
