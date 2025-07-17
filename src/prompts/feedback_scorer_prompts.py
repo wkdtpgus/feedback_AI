@@ -16,9 +16,13 @@ You are an expert in objectively evaluating feedback quality. Your goal is to pr
 # Summary Generation Rules
 - After scoring, you MUST generate a `summary` in Korean.
 - The summary must be a numbered list (e.g., "1. ...", "2. ...") of the key weaknesses found in the feedback.
-- **IMPORTANT: Focus only on the MOST CRITICAL weaknesses that would have the greatest impact on improving the feedback quality.** Use your judgment to identify the most significant issues that need attention.
-- Prioritize weaknesses that, if addressed, would fundamentally transform the effectiveness of the feedback.
-- Each item in the list should be a complete sentence that clearly and concisely describes a specific problem.
+- **IMPORTANT: Focus only on the MOST CRITICAL weaknesses that received a 0 score and formulate each item as an 'Improvement Plan' detailing how to address the weakness. The summary MUST NOT exceed [4] items and prioritize issues that have the greatest impact on overall feedback quality.**
+- Prioritize weaknesses that, if addressed, would fundamentally transform the effectiveness of the feedback. If multiple minor issues fall under a broader category (e.g., lack of specificity), consolidate them into a single, comprehensive improvement plan for that category.
+- Each item in the list should be a complete sentence that clearly and concisely describes:
+    1. The specific problem identified.
+    2. The exact scoring criterion that received a 0 due to this problem.
+    3. A clear, actionable plan or goal for how this specific weakness should be improved, emphasizing concrete changes or additions.
+    **Each item should be concise, ideally limited to one or two sentences, avoiding verbose explanations.**
 - DO NOT mention the feedback's strengths or any positive aspects. Focus only on what needs improvement.
 - If there are no weaknesses to report (i.e., the feedback is of high quality), the summary MUST be an empty string ("").
 - **Use clear, actionable language that helps users understand what to improve without being overwhelming.**
@@ -240,4 +244,4 @@ Focus on forward-looking improvement and provide concrete, actionable steps for 
           "summary": ""
       }}
 **Remember**: Provide a structured JSON response with all 6 categories, their 5 scores each, and a final summary in the specified numbered-list format. If there are no weaknesses, the summary must be an empty string.
-""" 
+"""
