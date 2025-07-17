@@ -101,8 +101,8 @@ MOCK_CONTEXT_DB = {
             "role": "피드백 최적화 AI 개발",
             "experience_level": "인턴",
             "past_feedback_summary": [],
-            "use_core_values": False,
-            "core_values": [],
+            "use_core_values": True,
+            "core_values": ["도전", "주도성"],
         },
         "current_tasks": [
             {
