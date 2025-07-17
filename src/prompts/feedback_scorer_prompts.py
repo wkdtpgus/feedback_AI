@@ -22,7 +22,6 @@ You are an expert in objectively evaluating feedback quality. Your goal is to pr
 - Each item in the list should be a complete sentence that clearly and concisely describes:
     1. The specific problem identified.
     2. The exact scoring criterion that received a 0 due to this problem.
-    3. A clear, actionable plan or goal for how this specific weakness should be improved, emphasizing concrete changes or additions.
     **Each item should be concise, ideally limited to one or two sentences, avoiding verbose explanations.**
 - DO NOT mention the feedback's strengths or any positive aspects. Focus only on what needs improvement.
 - If there are no weaknesses to report (i.e., the feedback is of high quality), the summary MUST be an empty string ("").
