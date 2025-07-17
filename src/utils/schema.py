@@ -12,16 +12,26 @@ class DiffResult(TypedDict):
 
 # --- 피드백 평가 스키마 ---
 class BaseItemScore(BaseModel):
-    """단순화된 카테고리 점수 모델 (점수 리스트만 포함)"""
+    """피드백 항목별 점수 모델"""
+    item: str = Field(description="평가 항목 이름")
+    score: int = Field(description="항목 점수 (0 또는 1)")
+    comment: str = Field(description="항목에 대한 코멘트")
+    reason: str = Field(description="항목 점수 판단 기준에 대한 설명")
+
+
+class CategoryScores(BaseModel):
+    """카테고리별 총점 및 항목별 점수를 포함하는 모델"""
     category: str = Field(description="카테고리 이름")
-    scores: List[int] = Field(description="항목별 0 또는 1 점수 리스트", min_length=5, max_length=5)
+    total_score: int = Field(description="카테고리별 총점")
+    items: List[BaseItemScore] = Field(description="카테고리 내 세부 항목별 점수")
+
 
 class FeedbackEvaluation(BaseModel):
     """LLM의 JSON 출력을 파싱하기 위한 Pydantic 중간 모델"""
 
     feedback_text: str = Field(description="평가 대상이 된 원본 피드백 텍스트")
     final_score: int = Field(description="LLM이 계산한 최종 점수")
-    categories: List[BaseItemScore] = Field(description="카테고리별 점수")
+    categories: List[CategoryScores] = Field(description="카테고리별 점수")
     summary: str = Field(description="피드백의 강점과 약점에 대한 종합적인 요약", default="")
 
 

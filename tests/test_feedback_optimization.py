@@ -41,7 +41,7 @@ def test_full_feedback_workflow(optimizer: FeedbackOptimizer):
 
 저는 말솜씨가 없고, 말을 많이 더듬기도 해서 항상 이걸 어떻게 전달하는 것이 좋을지도 함께 고민해요. 그리고 내가 전달하기 쉽게 내용을 보기 좋게 정리하려 해요. 준희님도 '어떻게 잘 전달할 것인가'를 고민해보면 어떨까요? 사실, 텍스트를 보면 생각을 정리하는 역량은 아주 좋다고 생각해요. 그렇다면 구두로 전달할 때는 어떤 준비가 좀 더 있으면 좋을지 고민해보면 더 좋겠네요.
 """
-    user_id = "kim_joon_hee"
+    user_id = "jang_se_hyeon"
     print(f"테스트용 피드백: \"{original_feedback}\"")
     print(f"사용자 ID: '{user_id}'")
 

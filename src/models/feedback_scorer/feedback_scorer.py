@@ -11,7 +11,7 @@ from src.config.config import GEMINI_MODEL, GEMINI_TEMPERATURE, MAX_TOKENS
 from src.prompts import feedback_scorer_prompts as prompts_with_summary
 from src.prompts import feedback_scorer_prompts_no_summary as prompts_no_summary
 from src.utils.utils import setup_save_directory, save_result
-from src.utils.schema import FeedbackEvaluation, BaseItemScore
+from src.utils.schema import FeedbackEvaluation, BaseItemScore, CategoryScores
 from src.utils.mock_db import MockDB
 
 logger = logging.getLogger("feedback_scorer")
@@ -239,9 +239,17 @@ class FeedbackScorer:
 
         # FeedbackEvaluation 구조로 빈 결과 생성
         empty_categories = [
-            BaseItemScore(
+            CategoryScores(
                 category=name,
-                scores=[0, 0, 0, 0, 0],
+                total_score=0,
+                items=[
+                    BaseItemScore(
+                        item="N/A",
+                        score=0,
+                        comment="Error during scoring",
+                        reason="Error during scoring: " + error_message
+                    )
+                ]
             )
             for name in [
                 "Goal and Outcome Focus",

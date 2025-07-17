@@ -213,20 +213,22 @@ Focus on forward-looking improvement and provide concrete, actionable steps for 
         * Score 0: The feedback focuses only on immediate or short-term actions, or it lacks encouragement for the recipient to consider their broader developmental journey.
 
 ## Expected JSON Output Format Example:
-**Note: The following is a partial example to show the required structure. Your final output MUST contain all 6 categories and their scores.**
+**Note: The following is a partial example to show the required structure. Your final output MUST contain all 6 categories and all of their sub-items as specified in the rules.**
      {{
-          "final_score": "[sum of all category scores]",
+          "final_score": [sum of all category total scores],
           "categories": [
               {{
                   "category": "Goal and Outcome Focus",
-                  "scores": [0, 1, 0, 1, 1]
-              }},
-              {{
-                  "category": "Tone and Manner",
-                  "scores": [1, 1, 0, 1, 0]
+                  "total_score": [sum of item scores],
+                  "items": [
+                      {{"item": "Result-Centered Expression", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Goal Connection", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Objective Data Utilization", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Behavior-Oriented Language", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}},
+                      {{"item": "Inducing Change and Action", "score": [0 or 1], "reason": "Evaluation reason written in Korean"}}
+                  ]
               }}
-          ],
-          "summary": ""
+          ]
       }}
 **Remember**: Provide a structured JSON response with all 6 categories, their 5 scores each, and a final summary that is an empty string.
 """ 
