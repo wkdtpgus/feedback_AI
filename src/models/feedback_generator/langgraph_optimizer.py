@@ -53,6 +53,7 @@ class FeedbackOptimizer:
             temperature=GEMINI_TEMPERATURE,
             project=os.getenv("GOOGLE_CLOUD_PROJECT"),
             location=os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1"),
+            # thinking_budget=0,
         )
         self.rewrite_chain = (
             ChatPromptTemplate.from_messages(
@@ -199,7 +200,7 @@ class FeedbackOptimizer:
                 logger.info(
                     f"최고 점수 유지 - 현재 점수({scores.final_score})가 최고 점수({current_best_score})보다 높지 않습니다."
                 )
-        
+
         # --- _analyze_scores 로직 통합 시작 ---
         # 항상 가장 최근의 점수를 사용 (초기에는 scores, 재평가 후에는 improved_scores)
         current_scores = new_state.get("improved_scores") or new_state["scores"]
@@ -453,18 +454,24 @@ class FeedbackOptimizer:
         initial_state["scores"] = scores_obj
         initial_state["best_feedback"] = original_feedback
         initial_state["best_scores"] = scores_obj
-        
+
         # 초기 상태에 needs_rewrite 값 설정 (사용자가 명시적으로 최적화를 요청했으므로 항상 True)
         # 이후 반복에서는 _score_feedback 메서드에서 점수에 따라 needs_rewrite 값을 결정
         initial_state["needs_rewrite"] = True
         initial_state["improvement_plan"] = scores_obj.summary
-        logger.info(f"사용자 요청에 따라 피드백 최적화를 시작합니다. 현재 점수: {final_score}")
-        
+        logger.info(
+            f"사용자 요청에 따라 피드백 최적화를 시작합니다. 현재 점수: {final_score}"
+        )
+
         # 로그에 점수와 기준점 정보 추가
         if final_score >= self.rewrite_threshold_score:
-            logger.info(f"참고: 초기 점수({final_score})는 이미 기준점({self.rewrite_threshold_score}) 이상입니다.")
+            logger.info(
+                f"참고: 초기 점수({final_score})는 이미 기준점({self.rewrite_threshold_score}) 이상입니다."
+            )
         else:
-            logger.info(f"참고: 초기 점수({final_score})는 기준점({self.rewrite_threshold_score}) 미만입니다.")
+            logger.info(
+                f"참고: 초기 점수({final_score})는 기준점({self.rewrite_threshold_score}) 미만입니다."
+            )
 
         # 최적화 전용 그래프 실행 (이미 수행된 스코어링 결과를 사용)
         final_state = self.graph.invoke(initial_state)
