@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 # 임포트 경로 설정 후 임포트
 from src.config.config import GEMINI_MODEL
-from src.models.feedback_scorer.feedback_scorer import FeedbackScorer
+from src.models.feedback_generator.langgraph_optimizer import FeedbackOptimizer
 from src.utils.label_translation import translate_category, translate_item
 from src.utils.mock_db import MockDB
 
@@ -68,26 +68,28 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
     total_score_container.metric("총점", "계산 중...")
 
     try:
-        with st.spinner("컨텍스트 정보를 포함하여 Gemini 모델이 피드백을 분석 중입니다..."):
-            # use_context=True로 설정하여 컨텍스트 기반 스코어러 초기화
-            scorer = FeedbackScorer(
-                model_name=model_name,
-                use_context=True
-            )
-            # 목업 DB 인스턴스 생성
-            mock_db = MockDB()
+        with st.spinner("피드백을 LangGraph 워크플로우로 분석 중입니다..."):
+            # FeedbackOptimizer 초기화 (debug_mode는 선택사항)
+            optimizer = FeedbackOptimizer(debug_mode=False)
+            
+            # LangGraph 워크플로우를 직접 호출하기 위한 초기 상태 준비
+            initial_state = {
+                "original": processed_feedback,
+                "feedback": processed_feedback,
+                "iteration": 0,
+                "status": "initialized"
+            }
+            
+            # 스코어링 워크플로우 직접 실행
+            response = optimizer.scoring_graph.invoke(initial_state)
 
-            response = scorer.score_feedback(
-                feedback=processed_feedback,
-                recipient_id=recipient_id.strip(),
-                db_conn=mock_db  # 목업 DB 객체 전달
-            )
+            if response and response.get("status") == "completed":
+                # 새로운 워크플로우 결과 형식 처리
+                scores_obj = response.get("scores")  # FeedbackEvaluation 객체
+                final_score = response.get("final_score", 0)
+                summary = response.get("summary", "")
 
-            if response and response.categories:
-                result = response
-                final_score = result.final_score
-
-                st.success("결과 분석이 완료되었습니다.")
+                st.success("LangGraph 워크플로우 분석이 완료되었습니다.")
 
                 # 애니메이션 효과를 위한 점수 표시
                 if final_score > 0:
@@ -103,20 +105,48 @@ if st.button("피드백 분석하기", type="primary", disabled=not feedback_tex
                         "총점", "0/30", help="총 30점 만점 중 현재 피드백의 점수입니다."
                     )
 
+                # 서머리 표시 (있는 경우)
+                if summary and summary.strip():
+                    st.subheader("🔍 개선 포인트")
+                    st.info("피드백을 더 효과적으로 만들기 위한 주요 개선사항입니다:")
+                    
+                    # 서머리 파싱 및 표시
+                    summary_lines = summary.strip().split('\n')
+                    improvement_points = []
+                    
+                    for line in summary_lines:
+                        line = line.strip()
+                        if line and (line.startswith(tuple(f"{i}. " for i in range(1, 11))) or line.startswith("- ")):
+                            # 번호 제거 후 내용만 추출
+                            if '. ' in line:
+                                content = line.split('. ', 1)[1] if len(line.split('. ', 1)) > 1 else line
+                            elif line.startswith("- "):
+                                content = line[2:]
+                            else:
+                                content = line
+                            improvement_points.append(content)
+                    
+                    # 개선 포인트들을 보기 좋게 표시
+                    for i, point in enumerate(improvement_points, 1):
+                        st.markdown(f"**{i}.** {point}")
+
                 # 상세 분석 결과 출력
                 st.subheader("상세 분석 결과")
-                for category in result.categories:
-                    category_name = translate_category(category.category)
-                    # 스키마 변경으로 total_score 필드 제거, len(scores)로 대체
-                    category_total_score = sum(category.scores)
-                    with st.expander(f"{category_name} ({category_total_score}/5)"):
-                        # 스키마 변경으로 items -> scores, reason -> summary
-                        # 간단하게 점수만 표시하도록 변경
-                        df_data = {
-                            "평가 항목": [f"항목 {i + 1}" for i in range(len(category.scores))],
-                            "점수": category.scores,
-                        }
-                        st.dataframe(pd.DataFrame(df_data), use_container_width=True, hide_index=True)
+                
+                if scores_obj and hasattr(scores_obj, 'categories'):
+                    for category in scores_obj.categories:
+                        category_name = translate_category(category.category)
+                        category_scores = category.scores
+                        category_total_score = sum(category_scores)
+                        
+                        with st.expander(f"{category_name} ({category_total_score}/5)"):
+                            df_data = {
+                                "평가 항목": [f"항목 {i + 1}" for i in range(len(category_scores))],
+                                "점수": category_scores,
+                            }
+                            st.dataframe(pd.DataFrame(df_data), use_container_width=True, hide_index=True)
+                else:
+                    st.warning("카테고리별 상세 점수 정보를 찾을 수 없습니다.")
             else:
                 # 목업 데이터에 해당 ID가 없는 경우
                 mock_db_check = MockDB()
