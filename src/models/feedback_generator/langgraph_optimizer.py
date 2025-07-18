@@ -2,14 +2,16 @@ import os
 import json
 import logging
 import difflib
+import asyncio
 from enum import Enum
-from typing import TypedDict, List, Dict, Any, Optional
+from typing import TypedDict, List, Dict, Any, Optional, AsyncIterator, Union
 
 from dotenv import load_dotenv
 from langchain.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_google_vertexai import ChatVertexAI
 from langgraph.graph import END, START, StateGraph
+from langgraph.prebuilt import ToolNode
 
 from src.config.config import (
     GEMINI_MODEL,
@@ -54,6 +56,7 @@ class FeedbackOptimizer:
             project=os.getenv("GOOGLE_CLOUD_PROJECT"),
             location=os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1"),
             thinking_budget=0,
+            streaming=True,  # 스트리밍 옵션 활성화
         )
         self.rewrite_chain = (
             ChatPromptTemplate.from_messages(
@@ -237,9 +240,82 @@ class FeedbackOptimizer:
 
     # _analyze_scores 메서드는 _score_feedback 메서드로 통합되었습니다.
 
+    async def _rewrite_feedback_async(
+        self, state: FeedbackOptimizationState
+    ) -> AsyncIterator[FeedbackOptimizationState]:
+        """비동기적으로 피드백을 재작성하고 스트리밍 결과를 yield합니다."""
+        iteration = state.get("iteration", 0)
+        logger.info(f"Rewrite 노드 실행중... (iteration: {iteration})")
+        # 원본이 아닌, 현재까지의 최고점 피드백을 기반으로 재작성
+        base_feedback = state["best_feedback"]
+        improvement_plan = state["improvement_plan"]
+        profile = state.get("profile", {})
+        current_tasks = state.get("current_tasks", [])
+
+        logger.info(
+            f"다음 개선 계획을 바탕으로 재작성을 시작합니다 (기준 피드백 점수: {state['best_scores'].final_score}):\n{improvement_plan}"
+        )
+
+        # 프롬프트에 삽입할 핵심가치 섹션을 동적으로 생성
+        core_values_section = ""
+        core_values = state.get("core_values")
+        if core_values:
+            values_list = "\\n".join([f"- {val}" for val in core_values])
+            core_values_section = f"""### Core Values to Reflect:
+```
+{values_list}
+```"""
+
+        # 프롬프트 준비
+        prompt_args = {
+            "feedback": base_feedback,
+            "profile": json.dumps(profile, ensure_ascii=False, indent=2),
+            "current_tasks": json.dumps(current_tasks, ensure_ascii=False, indent=2),
+            "improvement_plan": improvement_plan,
+            "core_values_section": core_values_section,
+        }
+
+        # 비동기 스트리밍 처리
+        improved_feedback_chunks = []
+        async for chunk in await self.rewrite_chain.astream(prompt_args):
+            improved_feedback_chunks.append(chunk)
+            
+            # 현재까지의 누적 결과로 state를 업데이트하여 yield
+            current_result = "".join(improved_feedback_chunks)
+            new_state = state.copy()
+            new_state["improved"] = current_result
+            new_state["iteration"] = state.get("iteration", 0) + 1
+            new_state["streaming_in_progress"] = True
+            
+            yield new_state
+        
+        # 스트리밍이 완료된 최종 결과
+        final_improved_feedback = "".join(improved_feedback_chunks)
+        
+        final_state = state.copy()
+        final_state["improved"] = final_improved_feedback
+        final_state["iteration"] = state.get("iteration", 0) + 1
+        final_state["streaming_in_progress"] = False
+        logger.info("재작성 완료!")
+
+        self.debugger.log_node_activity(
+            GraphNodes.REWRITE_FEEDBACK.value,
+            {
+                "input_original": base_feedback,
+                "input_improvement_plan": improvement_plan,
+                "input_profile": profile,
+                "input_current_tasks": current_tasks,
+                "output_improved_feedback": final_improved_feedback,
+                "iteration": iteration,
+            },
+        )
+        
+        yield final_state
+        
     def _rewrite_feedback(
         self, state: FeedbackOptimizationState
     ) -> FeedbackOptimizationState:
+        """동기적 버전의 피드백 재작성 메서드 - 기존 호환성 유지"""
         iteration = state.get("iteration", 0)
         logger.info(f"Rewrite 노드 실행중... (iteration: {iteration})")
         # 원본이 아닌, 현재까지의 최고점 피드백을 기반으로 재작성
@@ -356,7 +432,14 @@ class FeedbackOptimizer:
 
         # 노드 추가
         workflow.add_node(GraphNodes.SCORE_FEEDBACK, self._score_feedback)
+        
+        # 기본적으로는 동기식 재작성 함수 사용
         workflow.add_node(GraphNodes.REWRITE_FEEDBACK, self._rewrite_feedback)
+        
+        # 스트리밍이 필요한 경우 아래 비동기 노드를 사용
+        # rewrite_async_node = ToolNode(self._rewrite_feedback_async)
+        # workflow.add_node(GraphNodes.REWRITE_FEEDBACK, rewrite_async_node)
+        
         workflow.add_node(GraphNodes.GENERATE_DIFF, self._generate_diff)
 
         # 엣지 연결 - 시작점을 REWRITE_FEEDBACK으로 직접 설정
@@ -393,8 +476,9 @@ class FeedbackOptimizer:
 
     # --- Public Methods ---
     def optimize_feedback(
-        self, user_id: str, scoring_result_state: FeedbackOptimizationState
-    ) -> Dict[str, Any]:
+        self, user_id: str, scoring_result_state: FeedbackOptimizationState,
+        stream: bool = False
+    ) -> Union[Dict[str, Any], AsyncIterator[Dict[str, Any]]]:
         """
         스코어링 워크플로우 결과 상태(state)를 바탕으로 피드백 최적화를 수행합니다.
         (최적화 워크플로우)
@@ -474,7 +558,13 @@ class FeedbackOptimizer:
             )
 
         # 최적화 전용 그래프 실행 (이미 수행된 스코어링 결과를 사용)
-        final_state = self.graph.invoke(initial_state)
+        if stream:
+            # 비동기 스트리밍 모드에서는 _stream_optimization_results의 비동기 이터레이터를 직접 반환
+            # 호출하는 쪽에서 async for 루프로 결과를 처리할 수 있게 함
+            # 비동기 제너레이터 함수는 await 없이 직접 반환해야 함
+            return self._stream_optimization_results(initial_state)
+        else:
+            final_state = self.graph.invoke(initial_state)
 
         # 최종 결과 반환
         original_scores_obj = final_state.get("scores")
@@ -502,3 +592,169 @@ class FeedbackOptimizer:
 
         self.debugger.log_final_result(result)
         return result
+        
+    async def _stream_optimization_results(self, initial_state: FeedbackOptimizationState) -> AsyncIterator[Dict[str, Any]]:
+        """피드백 최적화 과정을 스트리밍 방식으로 실행합니다.
+        여러 번의 반복(iteration)을 통해 피드백을 점진적으로 개선하고,
+        각 반복마다 중간 결과를 스트리밍합니다.
+        """
+        logger.info("스트리밍 모드로 피드백 최적화 시작")
+        
+        try:
+            # 상태 초기화 및 복사
+            state = initial_state.copy()
+            iteration = 0
+            max_iterations = self.max_iterations
+            
+            # 반복문을 통한 점진적 최적화 과정
+            while iteration < max_iterations and state.get("needs_rewrite", True):
+                iteration += 1
+                state["iteration"] = iteration
+                logger.info(f"[스트리밍] 반복 {iteration}/{max_iterations} 시작")
+                
+                # 리라이트 반복 번호 표시
+                yield {
+                    "status": "iteration_start",
+                    "iteration": iteration,
+                    "max_iterations": max_iterations,
+                    "message": f"리라이트 반복 {iteration}/{max_iterations} 시작"
+                }
+                
+                # 1. 비동기 스트리밍을 위한 리라이트 체인 생성
+                rewrite_prompt = ChatPromptTemplate.from_messages(
+                    [("system", SYSTEM_INSTRUCTION), ("human", HUMAN_TEMPLATE)]
+                )
+                
+                # 2. 현재 반복에 필요한 프롬프트 준비
+                base_feedback = state["best_feedback"] 
+                improvement_plan = state.get("improvement_plan", "")
+                profile = state.get("profile", {})
+                current_tasks = state.get("current_tasks", [])
+                
+                core_values_section = ""
+                core_values = state.get("core_values")
+                if core_values:
+                    values_list = "\n".join([f"- {val}" for val in core_values])
+                    core_values_section = f"""### Core Values to Reflect:
+```
+{values_list}
+```"""
+                
+                prompt_args = {
+                    "feedback": base_feedback,
+                    "profile": json.dumps(profile, ensure_ascii=False, indent=2),
+                    "current_tasks": json.dumps(current_tasks, ensure_ascii=False, indent=2),
+                    "improvement_plan": improvement_plan,
+                    "core_values_section": core_values_section,
+                }
+                
+                # 3. 메시지 생성 및 스트리밍 응답 처리
+                messages = await rewrite_prompt.aformat_messages(**prompt_args)
+                improved_feedback_chunks = []
+                
+                # 4. LLM에 astream 메서드 호출하여 스트리밍 응답 얻기
+                stream = self.llm.astream(messages)
+                async for chunk in stream:
+                    if hasattr(chunk, 'content') and chunk.content:
+                        text_chunk = chunk.content
+                        improved_feedback_chunks.append(text_chunk)
+                        
+                        # 현재까지의 누적 결과
+                        current_result = "".join(improved_feedback_chunks)
+                        
+                        # 스트리밍 중간 결과 반환
+                        yield {
+                            "status": "streaming",
+                            "iteration": iteration,
+                            "original_feedback": state["original"],
+                            "optimized_feedback_chunk": text_chunk,
+                            "optimized_feedback_current": current_result,
+                            "progress": "in_progress",
+                        }
+                
+                # 5. 현재 반복의 최종 결과 처리
+                final_iter_feedback = "".join(improved_feedback_chunks)
+                
+                # 6. 개선된 피드백 저장
+                state["improved"] = final_iter_feedback
+                
+                # 7. 반복 결과를 반환하고 피드백 점수 평가
+                yield {
+                    "status": "iteration_complete",
+                    "iteration": iteration,
+                    "improved_feedback": final_iter_feedback,
+                    "progress": "iteration_completed",
+                }
+                
+                # 8. 현재 점수와 기존 점수 비교
+                # 점수를 평가하여 포인트가 더 높으면 최고 피드백 업데이트
+                try:
+                    # 현재 반복에서 생성된 피드백 점수 평가
+                    score_state = {
+                        "feedback": final_iter_feedback,
+                        "original": state["original"],
+                        "user_id": state.get("user_id", "")
+                    }
+                    
+                    # 점수 평가 결과 반환
+                    score_result = self._score_feedback(score_state)
+                    current_scores = score_result.get("scores")
+                    
+                    if current_scores:
+                        # 이전 최고 점수와 비교
+                        best_scores = state.get("best_scores")
+                        if best_scores and current_scores.final_score > best_scores.final_score:
+                            state["best_feedback"] = final_iter_feedback
+                            state["best_scores"] = current_scores
+                            state["improvement_plan"] = current_scores.summary
+                            
+                            # 점수 개선 알림 추가
+                            yield {
+                                "status": "score_improved",
+                                "iteration": iteration,
+                                "previous_score": best_scores.final_score,
+                                "new_score": current_scores.final_score,
+                                "improved_feedback": final_iter_feedback,
+                            }
+                        elif not best_scores:  # 첫 번째 반복인 경우
+                            # 초기 설정
+                            state["best_feedback"] = final_iter_feedback
+                            state["best_scores"] = current_scores
+                            state["improvement_plan"] = current_scores.summary
+                            
+                        # 점수가 임계점 이상이면 반복 중단
+                        if current_scores.final_score >= self.rewrite_threshold_score:
+                            state["needs_rewrite"] = False
+                            logger.info(f"[스트리밍] 점수 {current_scores.final_score}가 기준점 {self.rewrite_threshold_score} 이상으로 리라이트 중단")
+                            
+                            yield {
+                                "status": "threshold_reached",
+                                "iteration": iteration,
+                                "score": current_scores.final_score,
+                                "threshold": self.rewrite_threshold_score,
+                                "message": f"점수 {current_scores.final_score:.2f}가 기준점 {self.rewrite_threshold_score} 이상에 도달"
+                            }
+                
+                except Exception as score_err:
+                    logger.error(f"[스트리밍] 점수 평가 중 오류 발생: {str(score_err)}")
+            
+            # 9. 최종 결과 반환
+            best_feedback = state.get("best_feedback", "")
+            best_scores = state.get("best_scores")
+            
+            # 최종 결과와 메타데이터 함께 반환
+            yield {
+                "status": "optimized",
+                "original_feedback": state["original"],
+                "optimized_feedback": best_feedback,
+                "final_score": best_scores.final_score if best_scores else None,
+                "iterations_completed": iteration,
+                "progress": "completed",
+            }
+        except Exception as e:
+            logger.error(f"스트리밍 최적화 중 오류 발생: {str(e)}")
+            yield {
+                "status": "error",
+                "error": str(e),
+                "original_feedback": initial_state.get("original", ""),
+            }
