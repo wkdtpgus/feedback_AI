@@ -648,16 +648,13 @@ class FeedbackOptimizer:
                     "core_values_section": core_values_section,
                 }
                 
-                # 3. 메시지 생성 및 스트리밍 응답 처리
-                messages = await rewrite_prompt.aformat_messages(**prompt_args)
+                # 3. 스트리밍 리라이트 체인 사용
                 improved_feedback_chunks = []
                 
-                # 4. LLM에 astream 메서드 호출하여 스트리밍 응답 얻기
-                stream = self.llm.astream(messages)
-                async for chunk in stream:
-                    if hasattr(chunk, 'content') and chunk.content:
-                        text_chunk = chunk.content
-                        improved_feedback_chunks.append(text_chunk)
+                # 4. 기존 rewrite_chain을 사용하여 스트리밍 처리
+                async for chunk in self.rewrite_chain.astream(prompt_args):
+                    if chunk:  # chunk가 비어있지 않은 경우에만 처리
+                        improved_feedback_chunks.append(chunk)
                         
                         # 현재까지의 누적 결과
                         current_result = "".join(improved_feedback_chunks)
@@ -667,7 +664,7 @@ class FeedbackOptimizer:
                             "status": "streaming",
                             "iteration": iteration,
                             "original_feedback": state["original"],
-                            "optimized_feedback_chunk": text_chunk,
+                            "optimized_feedback_chunk": chunk,
                             "optimized_feedback_current": current_result,
                             "progress": "in_progress",
                         }
@@ -689,16 +686,14 @@ class FeedbackOptimizer:
                 # 8. 현재 점수와 기존 점수 비교
                 # 점수를 평가하여 포인트가 더 높으면 최고 피드백 업데이트
                 try:
-                    # 현재 반복에서 생성된 피드백 점수 평가
-                    score_state = {
-                        "feedback": final_iter_feedback,
-                        "original": state["original"],
-                        "user_id": state.get("user_id", "")
-                    }
+                    # 스코어 평가를 위한 상태 생성 - 필요한 모든 필드 포함
+                    score_state = state.copy()
+                    score_state["improved"] = final_iter_feedback
+                    score_state["iteration"] = iteration
                     
-                    # 점수 평가 결과 반환
+                    # 점수 평가 실행
                     score_result = self._score_feedback(score_state)
-                    current_scores = score_result.get("scores")
+                    current_scores = score_result.get("improved_scores") or score_result.get("scores")
                     
                     if current_scores:
                         # 이전 최고 점수와 비교
@@ -734,6 +729,10 @@ class FeedbackOptimizer:
                                 "threshold": self.rewrite_threshold_score,
                                 "message": f"점수 {current_scores.final_score:.2f}가 기준점 {self.rewrite_threshold_score} 이상에 도달"
                             }
+                        else:
+                            # 재작성 필요 여부 업데이트
+                            state["needs_rewrite"] = True
+                            state["improvement_plan"] = current_scores.summary if current_scores.summary else improvement_plan
                 
                 except Exception as score_err:
                     logger.error(f"[스트리밍] 점수 평가 중 오류 발생: {str(score_err)}")

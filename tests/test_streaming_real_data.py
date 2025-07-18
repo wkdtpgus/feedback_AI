@@ -61,6 +61,10 @@ async def test_streaming_optimization_with_real_data():
         "current_tasks": current_tasks,
         "core_values": core_values,
         "scores": score_result,  # FeedbackEvaluation 객체 전체 전달
+        "best_feedback": SAMPLE_FEEDBACK,
+        "best_scores": score_result,
+        "needs_rewrite": True,
+        "improvement_plan": score_result.summary if hasattr(score_result, 'summary') else "",
         "iteration": 0,
         "status": "initialized",
     }
@@ -81,8 +85,10 @@ async def test_streaming_optimization_with_real_data():
             print(f"\n[반복 {iteration}/{max_iterations} 시작]")
             
         elif status == "streaming":
-            # 스트리밍 중에는 계속 진행 표시만
-            print(".", end="", flush=True)
+            # 실제 토큰을 출력
+            chunk = event.get("optimized_feedback_chunk", "")
+            if chunk:
+                print(chunk, end="", flush=True)
             
         elif status == "score_improved":
             iteration = event.get("iteration", 0)
