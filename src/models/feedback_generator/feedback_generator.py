@@ -1,4 +1,5 @@
 import json
+import os
 import logging
 from dotenv import load_dotenv
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
@@ -7,7 +8,8 @@ from src.prompts import feedback_rewrite_prompts
 from src.prompts import feedback_scorer_prompts_no_summary
 from src.config.config import (
     GEMINI_MODEL,
-    GEMINI_TEMPERATURE
+    GEMINI_TEMPERATURE,
+    MAX_TOKENS
 )
 from src.utils.schema import FeedbackOptimizationState
 
@@ -16,14 +18,14 @@ logger = logging.getLogger(__name__)
 load_dotenv()
 
 # Project configuration
-PROJECT_ID = "thetimecollabo"
-LOCATION = "us-central1"
+PROJECT_ID = os.getenv("GOOGLE_CLOUD_PROJECT")
+LOCATION = os.getenv("GOOGLE_CLOUD_LOCATION")
 
 # Initialize models
 feedback_generator = ChatVertexAI(
     model_name=GEMINI_MODEL,
     temperature=GEMINI_TEMPERATURE,
-    max_output_tokens=10000,
+    max_output_tokens=MAX_TOKENS,
     project=PROJECT_ID, 
     location=LOCATION,
     thinking_budget=0
@@ -32,7 +34,7 @@ feedback_generator = ChatVertexAI(
 feedback_scorer = ChatVertexAI(
     model_name=GEMINI_MODEL,
     temperature=GEMINI_TEMPERATURE,
-    max_output_tokens=10000,
+    max_output_tokens=MAX_TOKENS,
     project=PROJECT_ID, 
     location=LOCATION,
     thinking_budget=1000

@@ -6,7 +6,6 @@ from src.utils.schema import FeedbackOptimizationState
 
 logger = logging.getLogger(__name__)
 
-
 async def start_node(state: FeedbackOptimizationState) -> dict:
     """Initial node that prepares the state"""
     return {
