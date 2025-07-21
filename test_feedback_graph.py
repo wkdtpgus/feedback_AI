@@ -1,6 +1,6 @@
 import asyncio
 import json
-from src.models.feedback_generator.feedback_graph import feedback_graph
+from src.models.feedback_generator.feedback_graph import optimization_graph
 from src.utils.schema import FeedbackOptimizationState
 import logging
 from langchain_teddynote.messages import astream_graph
@@ -79,12 +79,12 @@ async def test_feedback_workflow_streaming():
         logger.info("🔄 Starting workflow stream...\n")
         
         # Stream the workflow using astream_graph
-        await astream_graph(feedback_graph, initial_state, config)
+        await astream_graph(optimization_graph, initial_state, config)
            
         logger.info("\n✅ Workflow stream completed!")
         
         # Get the final state
-        final_state = await feedback_graph.aget_state(config)
+        final_state = await optimization_graph.aget_state(config)
         result = final_state.values
         
         logger.info("\n=== FINAL RESULTS ===")

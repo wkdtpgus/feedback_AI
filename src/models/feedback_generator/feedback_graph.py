@@ -1,4 +1,5 @@
 import logging
+import functools
 from langgraph.graph import StateGraph, END
 from langgraph.checkpoint.memory import MemorySaver
 from src.models.feedback_generator.feedback_generator import (
@@ -25,15 +26,17 @@ async def start_node(state: FeedbackOptimizationState) -> dict:
     }
 
 
-def create_feedback_workflow():
-    """Create the feedback processing workflow graph"""
+def create_optimization_workflow():
+    """Create the feedback OPTIMIZATION workflow graph"""
     
-    # Create the state graph
     workflow = StateGraph(FeedbackOptimizationState)
+    
+    # functools.partial을 사용하여 최적화 전용 노드를 생성합니다.
+    optimization_scoring_node = functools.partial(scoring_feedback, is_optimization_step=True)
     
     # Add nodes
     workflow.add_node("start", start_node)
-    workflow.add_node("scoring_feedback", scoring_feedback)
+    workflow.add_node("scoring_feedback", optimization_scoring_node)
     workflow.add_node("rewrite_feedback", rewrite_feedback)
     workflow.add_node("generate_diff", generate_diff) # generate_diff 노드 추가
     
@@ -59,12 +62,32 @@ def create_feedback_workflow():
     # After generating diff, end the workflow
     workflow.add_edge("generate_diff", END)
     
-    # Compile the graph with memory
-    memory = MemorySaver() # 없어도됨
+    # Compile the graph with a checkpointer for streaming
+    memory = MemorySaver()
     graph = workflow.compile(checkpointer=memory)
     
     return graph
 
+def create_scoring_workflow():
+    """Create a simple feedback SCORING workflow graph"""
+    workflow = StateGraph(FeedbackOptimizationState)
+    
+    # functools.partial을 사용하여 단순 채점 전용 노드를 생성합니다.
+    simple_scoring_node = functools.partial(scoring_feedback, is_optimization_step=False)
+    
+    # Add a single node for scoring
+    workflow.add_node("simple_scoring", simple_scoring_node)
+    
+    # Set entry and end point
+    workflow.set_entry_point("simple_scoring")
+    workflow.add_edge("simple_scoring", END)
+    
+    # Compile the graph
+    graph = workflow.compile()
+    
+    return graph
 
-# Create the compiled graph
-feedback_graph = create_feedback_workflow()
+
+# Create the compiled graphs
+optimization_graph = create_optimization_workflow()
+scoring_graph = create_scoring_workflow()

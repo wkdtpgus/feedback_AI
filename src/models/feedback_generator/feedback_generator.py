@@ -72,13 +72,20 @@ async def rewrite_feedback(state: FeedbackOptimizationState) -> dict:
         "improved": response.content
     }
 
-async def scoring_feedback(state: FeedbackOptimizationState) -> dict:
-    # Use improved feedback if available, otherwise use original
-    feedback_to_score = state.get("improved", state.get("original", ""))
+async def scoring_feedback(state: FeedbackOptimizationState, is_optimization_step: bool = False) -> dict:
+    """
+    Scores the feedback. Based on the `is_optimization_step` flag, it can either
+    act as a simple scorer or as a part of the optimization loop.
+    """
+    # 최적화 단계에서는 개선된 피드백을, 단순 채점에서는 원본 피드백을 평가합니다.
+    if is_optimization_step:
+        feedback_to_score = state.get("improved", state.get("original", ""))
+    else:
+        feedback_to_score = state.get("original", "")
+
     profile = state.get("profile", {})
     current_tasks = state.get("current_tasks", [])
     
-    # Format context data from profile and current_tasks
     context_data = ""
     if profile:
         context_data += f"Profile: {json.dumps(profile, ensure_ascii=False)}\n"
@@ -100,70 +107,70 @@ async def scoring_feedback(state: FeedbackOptimizationState) -> dict:
     ]
     
     response = await feedback_scorer.ainvoke(messages)
-
     
     try:
-        # Strip markdown code blocks if present
         content = response.content.strip()
         if content.startswith("```json"):
-            content = content[7:]  # Remove ```json
+            content = content[7:]
         if content.startswith("```"):
-            content = content[3:]  # Remove ```
+            content = content[3:]
         if content.endswith("```"):
-            content = content[:-3]  # Remove trailing ```
+            content = content[:-3]
         content = content.strip()
         
         score_data = json.loads(content)
-        final_score = score_data.get("final_score", 0)
-        summary = score_data.get("summary", "") # summary 추출
-        iteration = state.get("iteration", 0)
+        summary = score_data.get("summary", "")
         
-        logger.info(f"Score: {final_score}/30")
-        logger.info(f"Improvement plan (summary) generated: {'Yes' if summary else 'No'}")
-        logger.info(f"Current iteration: {iteration}")
-        
-        # 이전 최고 점수와 현재 점수를 비교하여 최고 점수 피드백을 업데이트합니다.
-        best_scores = state.get("best_scores", {"final_score": 0})
         current_scores = {
             "feedback_text": feedback_to_score,
-            "final_score": int(final_score),
+            "final_score": int(score_data.get("final_score", 0)),
             "categories": score_data.get("categories", [])
         }
+        
+        logger.info(f"Scoring complete. Score: {current_scores['final_score']}/30. Mode: {'Optimization' if is_optimization_step else 'Simple'}")
 
-        new_best_feedback = state.get("best_feedback", state.get("original", ""))
-        new_best_scores = best_scores
+        # 최적화 단계일 경우에만 추가 로직을 수행합니다.
+        if is_optimization_step:
+            iteration = state.get("iteration", 0)
+            best_scores = state.get("best_scores", {"final_score": 0})
+            new_best_feedback = state.get("best_feedback", state.get("original", ""))
+            new_best_scores = best_scores
 
-        if current_scores["final_score"] > best_scores.get("final_score", 0):
-            logger.info(f"New best score found: {current_scores['final_score']} (previous: {best_scores.get('final_score', 0)})")
-            new_best_feedback = feedback_to_score
-            new_best_scores = current_scores
+            if current_scores["final_score"] > best_scores.get("final_score", 0):
+                logger.info(f"New best score found: {current_scores['final_score']} (previous: {best_scores.get('final_score', 0)})")
+                new_best_feedback = feedback_to_score
+                new_best_scores = current_scores
+            else:
+                logger.info(f"Score {current_scores['final_score']} is not better than the best score {best_scores.get('final_score', 0)}. Keeping previous best.")
+
+            return {
+                "scores": current_scores,
+                "best_feedback": new_best_feedback,
+                "best_scores": new_best_scores,
+                "improvement_plan": summary,
+                "iteration": iteration + 1,
+            }
         else:
-            logger.info(f"Score {current_scores['final_score']} is not better than the best score {best_scores.get('final_score', 0)}. Keeping previous best.")
+            # 단순 채점 모드일 경우, 점수와 개선 계획만 반환합니다.
+            return {
+                "scores": current_scores,
+                "improvement_plan": summary
+            }
 
-        return {
-            "scores": current_scores,
-            "best_feedback": new_best_feedback,
-            "best_scores": new_best_scores,
-            "improvement_plan": summary, # improvement_plan에 summary 추가
-            "iteration": iteration + 1,
-        }
     except json.JSONDecodeError as e:
         logger.error(f"Failed to parse scoring response: {e}")
         logger.error(f"Response content was: {response.content}")
         return {
-            "scores": {
-                "feedback_text": feedback_to_score,
-                "final_score": 0,
-                "categories": []
-            },
-            "best_feedback": state.get("best_feedback", state.get("original", "")),
-            "best_scores": state.get("best_scores", {}),
-            "improvement_plan": "", # 에러 발생 시 빈 improvement_plan 추가
-            "iteration": state.get("iteration", 0) + 1,
+            "scores": { "feedback_text": feedback_to_score, "final_score": 0, "categories": [] },
+            "improvement_plan": "",
+            # 최적화 모드일 때 필요한 필드들을 안전하게 추가해줍니다.
+            "best_feedback": state.get("best_feedback", state.get("original", "")) if is_optimization_step else None,
+            "best_scores": state.get("best_scores", {}) if is_optimization_step else None,
+            "iteration": state.get("iteration", 0) + 1 if is_optimization_step else None,
         }
 
 
-async def generate_diff(state: FeedbackOptimizationState) -> dict:
+def generate_diff(state: FeedbackOptimizationState) -> dict:
     """difflib를 사용하여 원본/개선 피드백의 차이점을 구조화된 리스트로 생성합니다."""
     logger.info("Generating diff between original and best feedback...")
     original = state.get("original", "")
