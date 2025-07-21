@@ -61,10 +61,12 @@ async def test_feedback_workflow_streaming():
     # Initial state
     initial_state: FeedbackOptimizationState = {
         "original": original_feedback.strip(),
+        "best_feedback": original_feedback.strip(), # best_feedback 초기화
+        "iteration": 0, # iteration 초기화
         "profile": profile,
         "current_tasks": current_tasks,
         "core_values": core_values,
-        "use_core_values": use_core_values,
+        "use_core_values": True, # use_core_values 플래그 추가
         "improvement_plan": improvement_plan.strip()
     }
     
