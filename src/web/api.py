@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, FileResponse
 from pydantic import BaseModel, Field
 from typing import Dict, Any, List, AsyncIterator
 import json
@@ -34,7 +34,12 @@ async def stream_json_generator(iterator: AsyncIterator[Dict[str, Any]]):
             item['scores'] = item['scores'].model_dump()
         if 'best_scores' in item and hasattr(item['best_scores'], 'model_dump'):
             item['best_scores'] = item['best_scores'].model_dump()
-        yield json.dumps(item, ensure_ascii=False) + "\\n"
+        yield json.dumps(item, ensure_ascii=False) + "\n"
+
+@app.get("/streaming-test", include_in_schema=False)
+async def get_streaming_test_page():
+    """스트리밍 테스트를 위한 HTML 페이지를 반환합니다."""
+    return FileResponse("src/web/streaming_test.html")
 
 @app.post("/score", response_model=ScoreResponse, summary="피드백 점수 평가")
 async def score_feedback(request: FeedbackRequest):

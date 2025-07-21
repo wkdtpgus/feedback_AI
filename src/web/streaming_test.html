@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스트리밍 API 테스트</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.6; padding: 20px; max-width: 800px; margin: 0 auto; }
+        h1, h2 { color: #333; }
+        textarea { width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; font-size: 16px; }
+        input[type="text"] { width: 50%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; font-size: 16px; margin-bottom: 10px; }
+        button { background-color: #007bff; color: white; padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #0056b3; }
+        #output {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            min-height: 100px;
+            max-height: 400px; /* 최대 높이 설정 */
+            overflow-y: auto;   /* 내용이 넘칠 경우 세로 스크롤 자동 생성 */
+        }
+        .chunk {
+            display: inline-block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <h1>피드백 최적화 스트리밍 테스트</h1>
+    <p><strong>참고:</strong> 테스트를 시작하기 전에 브라우저의 개발자 도구(F12 또는 Cmd+Option+I)를 열고 'Console' 탭을 확인해주세요.</p>
+    <div>
+        <label for="user_id">User ID:</label><br>
+        <input type="text" id="user_id" value="kim_joon_hee">
+    </div>
+    <div>
+        <label for="feedback">Feedback Text:</label><br>
+        <textarea id="feedback" rows="5">피드백이 너무 짧아서 개선이 필요해 보여요.</textarea>
+    </div>
+    <button onclick="startStreaming()">스트리밍 시작</button>
+
+    <h2>실시간 응답:</h2>
+    <div id="output"></div>
+
+    <script>
+        async function startStreaming() {
+            const userId = document.getElementById('user_id').value;
+            const feedbackText = document.getElementById('feedback').value;
+            const outputDiv = document.getElementById('output');
+            
+            outputDiv.innerHTML = ''; // 이전 결과 초기화
+
+            if (!userId || !feedbackText) {
+                outputDiv.textContent = 'User ID와 Feedback Text를 모두 입력해주세요.';
+                return;
+            }
+
+            try {
+                const response = await fetch('/optimize?stream=true', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId, feedback: feedbackText }),
+                });
+
+                if (!response.body) {
+                    outputDiv.textContent = 'ReadableStream을 지원하지 않는 브라우저입니다.';
+                    return;
+                }
+
+                const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+                let buffer = '';
+
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    
+                    buffer += value;
+                    let boundary;
+
+                    // 버퍼에서 완전한 줄(JSON)을 찾아 처리
+                    while ((boundary = buffer.indexOf('\n')) !== -1) {
+                        const jsonString = buffer.substring(0, boundary);
+                        buffer = buffer.substring(boundary + 1);
+
+                        if (jsonString.trim()) {
+                            try {
+                                const data = JSON.parse(jsonString);
+                                
+                                // UI 업데이트 로직
+                                if (data.status === 'iteration_start') {
+                                    outputDiv.innerHTML = '';
+                                    const title = document.createElement('h3');
+                                    title.style.margin = '0';
+                                    title.textContent = `반복 ${data.iteration}/${data.max_iterations} 생성 중...`;
+                                    outputDiv.appendChild(title);
+                                    const contentDiv = document.createElement('div');
+                                    outputDiv.appendChild(contentDiv);
+                                }
+                                
+                                const contentDiv = outputDiv.querySelector('div');
+
+                                if (data.status === 'streaming' && data.optimized_feedback_chunk) {
+                                    const chunkSpan = document.createElement('span');
+                                    chunkSpan.className = 'chunk';
+                                    chunkSpan.textContent = data.optimized_feedback_chunk;
+                                    if(contentDiv) contentDiv.appendChild(chunkSpan);
+                                } else if (data.status === 'score_improved') {
+                                    const infoP = document.createElement('p');
+                                    infoP.style.color = 'green';
+                                    infoP.style.fontWeight = 'bold';
+                                    infoP.textContent = `\n[점수 향상] ${data.previous_score} -> ${data.new_score}`;
+                                    if(contentDiv) outputDiv.appendChild(infoP); // 점수 향상은 타이틀 아래에 표시
+                                } else if (data.status === 'optimized') {
+                                    if (contentDiv) {
+                                        contentDiv.innerHTML = '';
+                                        const finalFeedback = document.createElement('p');
+                                        finalFeedback.textContent = data.optimized_feedback;
+                                        contentDiv.appendChild(finalFeedback);
+                                    }
+                                    const finalP = document.createElement('p');
+                                    finalP.style.color = 'blue';
+                                    finalP.style.fontWeight = 'bold';
+                                    finalP.textContent = `\n[최적화 완료] 최종 점수: ${data.final_score}`;
+                                    outputDiv.appendChild(finalP);
+                                }
+
+                                outputDiv.scrollTop = outputDiv.scrollHeight;
+
+                            } catch (e) {
+                                console.error('JSON 파싱 오류:', e, '원본 문자열:', jsonString);
+                            }
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('스트리밍 중 오류 발생:', error);
+                outputDiv.textContent = '오류가 발생했습니다: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html> 
