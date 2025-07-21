@@ -48,8 +48,13 @@ async def rewrite_feedback(state: FeedbackOptimizationState) -> dict:
     improve_plan = state.get("improvement_plan", "")
     profile = state.get("profile", {})
     current_tasks = state.get("current_tasks", [])
+    
+    core_values_section = ""
+    use_core_values = state.get("use_core_values", False)
     core_values = state.get("core_values", [])
-    core_values_section = "\n".join(core_values) if core_values else ""
+    # use_core_values 플래그에 따라 핵심가치 사용 여부 결정
+    if use_core_values and core_values:
+        core_values_section = "\n".join(core_values)
     
     logger.debug(f"Rewriting feedback with improvement plan: {improve_plan[:100]}...")
 
@@ -85,12 +90,15 @@ async def scoring_feedback(state: FeedbackOptimizationState, is_optimization_ste
 
     profile = state.get("profile", {})
     current_tasks = state.get("current_tasks", [])
+    core_values = state.get("core_values", [])
     
     context_data = ""
     if profile:
         context_data += f"Profile: {json.dumps(profile, ensure_ascii=False)}\n"
     if current_tasks:
-        context_data += f"Current Tasks: {json.dumps(current_tasks, ensure_ascii=False)}"
+        context_data += f"Current Tasks: {json.dumps(current_tasks, ensure_ascii=False)}\n"
+    if core_values:
+        context_data += f"Core Values: {json.dumps(core_values, ensure_ascii=False)}"
     
     human_content = f"""Please evaluate the following feedback:
 

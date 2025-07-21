@@ -32,6 +32,7 @@ class FeedbackOptimizationState(TypedDict):
     profile: NotRequired[Dict[str, Any]]          # 수용자 정보 (직무/경력/팀 등)
     current_tasks: Optional[List[Dict[str, Any]]] # 현재 수행 중인 작업 목록
     core_values: NotRequired[List[str]]           # 피드백에 반영할 조직의 핵심가치 리스트
+    use_core_values: NotRequired[bool]            # 피드백 최적화에 핵심가치 사용 여부
     
     # --- 평가 및 개선 계획 ---
     scores: NotRequired[FeedbackEvaluation]       # 현재 피드백 평가 결과

@@ -26,7 +26,13 @@ async def test_feedback_workflow_streaming():
         "name": "장세현",
         "team": "기획팀",
         "role": "주니어 기획자",
-        "experience_level": "junior"
+        "experience_level": "junior",
+        "past_feedback_summary": [
+            "회의록 도입으로 인한 효율성 향상",
+            "주도적 도전과 체계적 실행 가치 강조",
+            "다음 단계로 발전할 수 있는 구체적인 방향 제시",
+            "주니어 기획자로서의 성장 포인트 강조"
+        ],
     }
     
     # Mock current tasks
@@ -41,12 +47,9 @@ async def test_feedback_workflow_streaming():
     ]
     
     # Mock core values
-    core_values = [
-        "주도적 도전",
-        "체계적 실행",
-        "팀워크"
-    ]
+    core_values = ["도전"]
     
+    use_core_values = True
     # Mock improvement plan
     improvement_plan = """
     1. 구체적인 성과 지표 추가: 회의록 도입으로 인한 효율성 향상 정도를 수치화
@@ -61,6 +64,7 @@ async def test_feedback_workflow_streaming():
         "profile": profile,
         "current_tasks": current_tasks,
         "core_values": core_values,
+        "use_core_values": use_core_values,
         "improvement_plan": improvement_plan.strip()
     }
     
