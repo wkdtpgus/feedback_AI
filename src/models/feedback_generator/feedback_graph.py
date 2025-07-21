@@ -1,7 +1,6 @@
 import logging
 import functools
 from langgraph.graph import StateGraph, END
-from langgraph.checkpoint.memory import MemorySaver
 from src.models.feedback_generator.feedback_generator import (
     scoring_feedback, 
     rewrite_feedback, 
@@ -46,9 +45,8 @@ def create_optimization_workflow():
     # After generating diff, end the workflow
     workflow.add_edge("generate_diff", END)
     
-    # astream_graph와 aget_state를 사용하려면 checkpointer가 필요합니다.
-    memory = MemorySaver()
-    graph = workflow.compile(checkpointer=memory)
+    # checkpointer 없이 그래프를 컴파일합니다.
+    graph = workflow.compile()
     
     return graph
 

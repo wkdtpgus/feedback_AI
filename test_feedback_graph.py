@@ -3,7 +3,7 @@ import json
 from src.models.feedback_generator.feedback_graph import optimization_graph
 from src.utils.schema import FeedbackOptimizationState
 import logging
-from langchain_teddynote.messages import astream_graph
+# from langchain_teddynote.messages import astream_graph # 더 이상 사용하지 않음
 
 
 # Configure logging
@@ -79,19 +79,33 @@ async def test_feedback_workflow_streaming():
     logger.info("\n" + "="*50 + "\n")
     
     # Run the workflow with streaming
-    config = {"configurable": {"thread_id": "test_thread_001"}}
+    config = {} # thread_id는 더 이상 필요하지 않습니다.
     
     try:
         logger.info("🔄 Starting workflow stream...\n")
         
-        # Stream the workflow using astream_graph
-        await astream_graph(optimization_graph, initial_state, config)
-           
+        # astream_events를 사용하여 토큰 단위 스트리밍을 처리합니다.
+        final_state = None
+        async for event in optimization_graph.astream_events(initial_state, config=config, version="v2"):
+            kind = event["event"]
+            if kind == "on_chat_model_stream":
+                content = event["data"]["chunk"].content
+                if content:
+                    # 생성되는 토큰을 실시간으로 출력합니다.
+                    print(content, end="", flush=True)
+            elif kind == "on_tool_end":
+                # 각 노드 실행 완료 후 로그를 출력합니다.
+                print()  # 스트리밍 출력 후 줄바꿈
+                logger.info(f"--- Node '{event['name']}' finished ---")
+            elif kind == "end" and event["name"] == "LangGraph":
+                # 그래프 실행이 끝나면 최종 상태를 저장합니다.
+                if event["data"]["output"]:
+                    final_state = event["data"]["output"][-1]
+
         logger.info("\n✅ Workflow stream completed!")
         
-        # Get the final state
-        final_state = await optimization_graph.aget_state(config)
-        result = final_state.values
+        # 최종 상태에서 결과를 추출합니다.
+        result = final_state
         
         logger.info("\n=== FINAL RESULTS ===")
         logger.info(f"Total iterations: {result.get('iteration', 0)}")
