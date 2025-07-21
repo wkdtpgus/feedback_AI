@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 
-from src.models.feedback_generator.streaming_langgraph_optimizer import StreamingFeedbackOptimizer
+from src.models.feedback_generator.langgraph_optimizer import FeedbackOptimizer
 from src.models.feedback_scorer.feedback_scorer import FeedbackScorer
 from src.utils.mock_db import MockDB
 
@@ -35,12 +35,11 @@ SAMPLE_FEEDBACK = """
 USER_ID = "kim_joon_hee"
 
 async def test_streaming_optimization_with_real_data():
-    """실제 데이터를 사용한 StreamingFeedbackOptimizer 테스트"""
-    print("==== 실제 데이터를 사용한 StreamingFeedbackOptimizer 테스트 시작 ====")
+    """실제 데이터를 사용한 FeedbackOptimizer 스트리밍 테스트"""
+    print("==== 실제 데이터를 사용한 FeedbackOptimizer 스트리밍 테스트 시작 ====")
     
-    # 최적화기 및 스코러 초기화
-    scorer = FeedbackScorer()
-    optimizer = StreamingFeedbackOptimizer(scoring_engine=scorer, debug_mode=True)
+    # 최적화기 초기화 (내부적으로 스코어러 포함)
+    optimizer = FeedbackOptimizer(debug_mode=True)
     
     # MockDB에서 사용자 컨텍스트 가져오기
     mock_db = MockDB()
@@ -51,28 +50,32 @@ async def test_streaming_optimization_with_real_data():
     current_tasks = user_context.get("current_tasks", [])
     core_values = profile.get("core_values", [])
     
-    # 초기 피드백 점수 평가
-    score_result = scorer.score_feedback(SAMPLE_FEEDBACK)
-    
-    # 초기 상태 구성
-    state = {
+    # 1. 스코어링 워크플로우를 위한 초기 상태 구성
+    # FeedbackOptimizer의 _prepare_initial_state와 유사하게 상태 구성
+    scoring_initial_state = {
         "original": SAMPLE_FEEDBACK,
         "profile": profile,
         "current_tasks": current_tasks,
         "core_values": core_values,
-        "scores": score_result,  # FeedbackEvaluation 객체 전체 전달
-        "best_feedback": SAMPLE_FEEDBACK,
-        "best_scores": score_result,
-        "needs_rewrite": True,
-        "improvement_plan": score_result.summary if hasattr(score_result, 'summary') else "",
         "iteration": 0,
-        "status": "initialized",
     }
-    
-    print(f"초기 피드백 점수: {score_result.final_score:.2f}")
-    
+
+    # 2. 스코어링 워크플로우 직접 실행
+    scoring_result_state = optimizer.scoring_graph.invoke(scoring_initial_state)
+
+    if not scoring_result_state or "scores" not in scoring_result_state:
+        print("스코어링 실패 또는 결과에 'scores' 객체가 없습니다.")
+        assert False, "스코어링 워크플로우 실행에 실패했습니다."
+
+    final_score = scoring_result_state["scores"].final_score
+    print(f"초기 피드백 점수: {final_score:.2f}")
+
     # 스트리밍 최적화 실행
-    stream = optimizer.optimize_feedback(state, stream=True)
+    stream = optimizer.optimize_feedback(
+        user_id=USER_ID,
+        scoring_result_state=scoring_result_state, 
+        stream=True
+    )
     
     # 스트리밍 이벤트 처리
     iteration_scores = {}
