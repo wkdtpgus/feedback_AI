@@ -135,11 +135,7 @@ class FeedbackOptimizer:
         logger.info("스코어링 결과 포맷팅 중...")
         formatted_result = {
             "feedback": feedback,
-            "scores": scores,  # 원본 FeedbackEvaluation 객체 보존
-            "final_score": (
-                scores.final_score if hasattr(scores, "final_score") else None
-            ),
-            "summary": getattr(scores, "summary", None),
+            "scores": scores,  # 원본 FeedbackEvaluation 객체 보존 (final_score, summary 포함)
             "status": "completed",
             "workflow_type": "scoring",
         }
