@@ -66,7 +66,7 @@ async def test_feedback_workflow_streaming():
         "profile": profile,
         "current_tasks": current_tasks,
         "core_values": core_values,
-        "use_core_values": True, # use_core_values 플래그 추가
+        "use_core_values": use_core_values, # use_core_values 플래그 추가
         "improvement_plan": improvement_plan.strip()
     }
     
@@ -79,7 +79,7 @@ async def test_feedback_workflow_streaming():
     logger.info("\n" + "="*50 + "\n")
     
     # Run the workflow with streaming
-    config = {} # thread_id는 더 이상 필요하지 않습니다.
+    config = {} 
     
     try:
         logger.info("🔄 Starting workflow stream...\n")
@@ -97,10 +97,14 @@ async def test_feedback_workflow_streaming():
                 # 각 노드 실행 완료 후 로그를 출력합니다.
                 print()  # 스트리밍 출력 후 줄바꿈
                 logger.info(f"--- Node '{event['name']}' finished ---")
-            elif kind == "end" and event["name"] == "LangGraph":
-                # 그래프 실행이 끝나면 최종 상태를 저장합니다.
-                if event["data"]["output"]:
+            
+            # 'end' 이벤트에 의존하는 대신, 'output'이 포함된 모든 이벤트에서 마지막 상태를 추적합니다.
+            if "data" in event and "output" in event["data"] and event["data"]["output"]:
+                # output이 리스트 형태일 수 있으므로 마지막 요소를 가져옵니다.
+                if isinstance(event["data"]["output"], list):
                     final_state = event["data"]["output"][-1]
+                else:
+                    final_state = event["data"]["output"]
 
         logger.info("\n✅ Workflow stream completed!")
         
