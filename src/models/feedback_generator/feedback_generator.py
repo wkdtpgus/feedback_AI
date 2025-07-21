@@ -5,13 +5,15 @@ from dotenv import load_dotenv
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 from langchain_google_vertexai import ChatVertexAI
 from src.prompts import feedback_rewrite_prompts
-from src.prompts import feedback_scorer_prompts_no_summary
+from src.prompts import feedback_scorer_prompts as feedback_scorer_prompts_with_summary
 from src.config.config import (
     GEMINI_MODEL,
     GEMINI_TEMPERATURE,
     MAX_TOKENS
 )
-from src.utils.schema import FeedbackOptimizationState
+from src.utils.schema import FeedbackOptimizationState, DiffResult
+import difflib
+from typing import List
 
 logger = logging.getLogger(__name__)
 
@@ -37,11 +39,12 @@ feedback_scorer = ChatVertexAI(
     max_output_tokens=MAX_TOKENS,
     project=PROJECT_ID, 
     location=LOCATION,
-    thinking_budget=1000
+    thinking_budget=0
 )
 
 async def rewrite_feedback(state: FeedbackOptimizationState) -> dict:
-    feedback = state.get("original", "")
+    # 원본이 아닌, 현재까지 가장 점수가 높은 피드백을 기반으로 재작성합니다.
+    feedback = state.get("best_feedback", state.get("original", ""))
     improve_plan = state.get("improvement_plan", "")
     profile = state.get("profile", {})
     current_tasks = state.get("current_tasks", [])
@@ -71,7 +74,7 @@ async def rewrite_feedback(state: FeedbackOptimizationState) -> dict:
 
 async def scoring_feedback(state: FeedbackOptimizationState) -> dict:
     # Use improved feedback if available, otherwise use original
-    feedback = state.get("improved", state.get("original", ""))
+    feedback_to_score = state.get("improved", state.get("original", ""))
     profile = state.get("profile", {})
     current_tasks = state.get("current_tasks", [])
     
@@ -85,14 +88,14 @@ async def scoring_feedback(state: FeedbackOptimizationState) -> dict:
     human_content = f"""Please evaluate the following feedback:
 
 ### Feedback to Evaluate:
-{feedback}
+{feedback_to_score}
 
 ### Evaluation Criteria:
-{feedback_scorer_prompts_no_summary.EVALUATION_CRITERIA.format(context_data=context_data)}
+{feedback_scorer_prompts_with_summary.EVALUATION_CRITERIA.format(context_data=context_data)}
 """
     
     messages = [
-        SystemMessage(content=feedback_scorer_prompts_no_summary.SYSTEM_INSTRUCTION),
+        SystemMessage(content=feedback_scorer_prompts_with_summary.SYSTEM_INSTRUCTION),
         HumanMessage(content=human_content)
     ]
     
@@ -111,29 +114,99 @@ async def scoring_feedback(state: FeedbackOptimizationState) -> dict:
         content = content.strip()
         
         score_data = json.loads(content)
-        final_score = score_data.get("final_score", "0")
+        final_score = score_data.get("final_score", 0)
+        summary = score_data.get("summary", "") # summary 추출
         iteration = state.get("iteration", 0)
         
         logger.info(f"Score: {final_score}/30")
+        logger.info(f"Improvement plan (summary) generated: {'Yes' if summary else 'No'}")
         logger.info(f"Current iteration: {iteration}")
         
+        # 이전 최고 점수와 현재 점수를 비교하여 최고 점수 피드백을 업데이트합니다.
+        best_scores = state.get("best_scores", {"final_score": 0})
+        current_scores = {
+            "feedback_text": feedback_to_score,
+            "final_score": int(final_score),
+            "categories": score_data.get("categories", [])
+        }
+
+        new_best_feedback = state.get("best_feedback", state.get("original", ""))
+        new_best_scores = best_scores
+
+        if current_scores["final_score"] > best_scores.get("final_score", 0):
+            logger.info(f"New best score found: {current_scores['final_score']} (previous: {best_scores.get('final_score', 0)})")
+            new_best_feedback = feedback_to_score
+            new_best_scores = current_scores
+        else:
+            logger.info(f"Score {current_scores['final_score']} is not better than the best score {best_scores.get('final_score', 0)}. Keeping previous best.")
+
         return {
-            "scores": {
-                "feedback_text": feedback,
-                "final_score": int(final_score),
-                "categories": score_data.get("categories", [])
-            },
-            "iteration": iteration + 1
+            "scores": current_scores,
+            "best_feedback": new_best_feedback,
+            "best_scores": new_best_scores,
+            "improvement_plan": summary, # improvement_plan에 summary 추가
+            "iteration": iteration + 1,
         }
     except json.JSONDecodeError as e:
         logger.error(f"Failed to parse scoring response: {e}")
         logger.error(f"Response content was: {response.content}")
         return {
             "scores": {
-                "feedback_text": feedback,
+                "feedback_text": feedback_to_score,
                 "final_score": 0,
                 "categories": []
             },
-            "iteration": state.get("iteration", 0) + 1
+            "best_feedback": state.get("best_feedback", state.get("original", "")),
+            "best_scores": state.get("best_scores", {}),
+            "improvement_plan": "", # 에러 발생 시 빈 improvement_plan 추가
+            "iteration": state.get("iteration", 0) + 1,
         }
+
+
+async def generate_diff(state: FeedbackOptimizationState) -> dict:
+    """difflib를 사용하여 원본/개선 피드백의 차이점을 구조화된 리스트로 생성합니다."""
+    logger.info("Generating diff between original and best feedback...")
+    original = state.get("original", "")
+    best_feedback = state.get("best_feedback", "")
+
+    comparison_result: List[DiffResult] = []
+    if not best_feedback or original == best_feedback:
+        comparison_result.append({"operation": "equal", "value": original})
+    else:
+        matcher = difflib.SequenceMatcher(None, original, best_feedback)
+        for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+            if tag == 'replace':
+                comparison_result.append({"operation": "delete", "value": original[i1:i2]})
+                comparison_result.append({"operation": "insert", "value": best_feedback[j1:j2]})
+            elif tag == 'delete':
+                comparison_result.append({"operation": "delete", "value": original[i1:i2]})
+            elif tag == 'insert':
+                comparison_result.append({"operation": "insert", "value": best_feedback[j1:j2]})
+            elif tag == 'equal':
+                comparison_result.append({"operation": "equal", "value": original[i1:i2]})
+    
+    logger.info("Diff generation complete.")
+    return {"comparison_result": comparison_result}
+
+
+def should_continue(state: FeedbackOptimizationState) -> str:
+    """
+    Determine if the workflow should continue or end.
+    
+    Returns:
+        - "rewrite_feedback": if score < 25 and iterations < 2
+        - "generate_diff": if score >= 25 or iterations >= 2
+    """
+    scores = state.get("best_scores", {}) # best_scores를 사용
+    final_score = scores.get("final_score", 0)
+    iteration = state.get("iteration", 0)
+    
+    logger.info(f"Conditional edge check - Best Score: {final_score}/30, Iteration: {iteration}/2")
+    
+    if final_score >= 25 or iteration >= 2:
+        logger.info(f"Condition met to end rewriting. Proceeding to generate diff.")
+        return "generate_diff"
+    
+    logger.info(f"Score {final_score} is below threshold and iterations are not maxed out. Continuing to rewrite.")
+    return "rewrite_feedback"
     
