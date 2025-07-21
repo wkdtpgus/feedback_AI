@@ -1,22 +1,14 @@
 from fastapi import FastAPI
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from typing import Dict, Any
+from typing import Dict, Any, List, AsyncIterator
+import json
 
 from src.models.feedback_generator.langgraph_optimizer import FeedbackOptimizer
+from src.utils.schema import FeedbackRequest, ScoreResponse, OptimizationResponse
 
-# --- Pydantic 모델 정의 ---
+# --- Pydantic 모델 정의 --- (schema.py에서 임포트하므로 삭제)
 
-class FeedbackRequest(BaseModel):
-    """피드백 분석 요청 모델"""
-    user_id: str = Field(..., description="피드백 수신자의 고유 ID", example="park_ji_hoon")
-    feedback: str = Field(..., description="분석할 피드백 원문", example="준희님, 이번 주 드디어 Gemini 연동 배포까지 성공적으로 마무리했네요! 정말 고생 많았어요.")
-
-class ScoreResponse(BaseModel):
-    """피드백 점수 응답 모델"""
-    feedback: str
-    scores: Dict[str, Any] # final_score와 summary는 이 안에 포함됩니다.
-    status: str
-    workflow_type: str
 
 app = FastAPI(
     title="Feedback Optimization API",
@@ -33,6 +25,16 @@ async def read_root():
     API 서버의 상태를 확인하는 기본 엔드포인트입니다.
     """
     return {"message": "Welcome to the Feedback Optimization API"}
+
+async def stream_json_generator(iterator: AsyncIterator[Dict[str, Any]]):
+    """스트리밍 응답을 위한 비동기 제너레이터"""
+    async for item in iterator:
+        # FeedbackEvaluation 객체가 있다면 직렬화
+        if 'scores' in item and hasattr(item['scores'], 'model_dump'):
+            item['scores'] = item['scores'].model_dump()
+        if 'best_scores' in item and hasattr(item['best_scores'], 'model_dump'):
+            item['best_scores'] = item['best_scores'].model_dump()
+        yield json.dumps(item, ensure_ascii=False) + "\\n"
 
 @app.post("/score", response_model=ScoreResponse, summary="피드백 점수 평가")
 async def score_feedback(request: FeedbackRequest):
@@ -70,3 +72,43 @@ async def score_feedback(request: FeedbackRequest):
              final_result['scores'] = scores_obj.model_dump()
         
     return final_result 
+
+@app.post("/optimize", summary="피드백 최적화")
+async def optimize_feedback(request: FeedbackRequest, stream: bool = False):
+    """
+    주어진 피드백을 평가하고, 점수가 기준 미만일 경우 최적화를 수행합니다.
+    `stream: true`로 설정하면 최적화 과정을 스트리밍으로 반환합니다.
+    """
+    optimizer = FeedbackOptimizer()
+    
+    # 1. 스코어링 워크플로우를 먼저 실행
+    scoring_initial_state = { "original": request.feedback }
+    user_context = optimizer.db_conn.get_user_context(request.user_id)
+    if user_context:
+        scoring_initial_state.update({
+            "profile": user_context.get("recipient_profile", {}),
+            "current_tasks": user_context.get("current_tasks", []),
+            "core_values": user_context.get("recipient_profile", {}).get("core_values", []),
+        })
+    
+    scoring_result_state = optimizer.scoring_graph.invoke(scoring_initial_state)
+
+    if scoring_result_state.get("status") != "completed":
+        return {"error": "Scoring failed, cannot proceed to optimization."}
+
+    # 2. 스코어링 결과를 바탕으로 최적화 워크플로우 실행
+    optimization_result_or_stream = optimizer.optimize_feedback(
+        user_id=request.user_id,
+        scoring_result_state=scoring_result_state,
+        stream=stream
+    )
+
+    if stream:
+        # 스트리밍 응답 반환
+        return StreamingResponse(
+            stream_json_generator(optimization_result_or_stream),
+            media_type="application/x-ndjson"
+        )
+    else:
+        # 최종 결과 반환 (non-streaming)
+        return optimization_result_or_stream 

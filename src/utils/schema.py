@@ -51,3 +51,30 @@ class FeedbackOptimizationState(TypedDict):
     result: NotRequired[Dict[str, Any]]           # 스코어링 워크플로우의 최종 결과
     workflow_type: NotRequired[str]               # 실행된 워크플로우 타입 (e.g., 'scoring')
 
+
+# --- API 스키마 ---
+
+class FeedbackRequest(BaseModel):
+    """피드백 분석 요청 모델"""
+    user_id: str = Field(..., description="피드백 수신자의 고유 ID", example="kim_joon_hee")
+    feedback: str = Field(..., description="분석할 피드백 원문", example="준희님, 이번 주 드디어 Gemini 연동 배포까지 성공적으로 마무리했네요! 정말 고생 많았어요.")
+
+class ScoreResponse(BaseModel):
+    """피드백 점수 응답 모델"""
+    feedback: str
+    scores: Dict[str, Any] # final_score와 summary는 이 안에 포함됩니다.
+    status: str
+    workflow_type: str
+
+class OptimizationResponse(BaseModel):
+    """피드백 최적화 응답 모델"""
+    original_feedback: str
+    original_scores: Dict[str, Any]
+    original_score: int
+    optimized_feedback: str
+    optimized_scores: Dict[str, Any]
+    optimized_score: int
+    comparison: List[Dict[str, str]]
+    iterations: int
+    status: str
+
