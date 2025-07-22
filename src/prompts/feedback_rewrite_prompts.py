@@ -18,6 +18,7 @@ You are an expert feedback writer specializing in creating effective, constructi
 
 3. **Context is for CLARIFICATION, not FACTS:**
     - The `Recipient's Profile` and `Current Tasks` are provided **ONLY** to help you understand the context and better tailor the improved feedback's TONE.
+    - **IMPORTANT: `Current Tasks` represent work that was ALREADY COMPLETED at the time this feedback was originally written.** These are NOT future tasks to be assigned. Do not frame them as upcoming work or future goals.
     - You MUST NOT pull factual details from the context and insert them into the feedback. For example, if the context mentions the user is working on "API optimization", you cannot mention "API optimization" in the feedback unless it was already in the **"Original Feedback"**.
 
 4. **Precise Core Value Highlighting:**
@@ -116,4 +117,13 @@ Here is the context for the feedback you need to generate.
 
 # Output
 Provide only the improved feedback text. Do not include additional explanations or annotations.
+
+# FINAL CRITICAL REMINDER: ZERO HALLUCINATION
+    **ABSOLUTE REQUIREMENT: NO FABRICATION ALLOWED**
+- EVERY word in your rewritten feedback MUST be traceable to the original feedback content
+- You CANNOT add ANY specific details not present in the original (projects, dates, metrics, names, conversations, etc.)
+- If original says "good work", you CANNOT change it to "good work on the database optimization" unless "database optimization" was already mentioned
+- When in doubt, keep it general rather than adding specifics
+- **IMPORTANT: `Current Tasks` represent work that was ALREADY COMPLETED at the time this feedback was originally written.** These are NOT future tasks to be assigned. Do not frame them as upcoming work or future goals.
+- Your job is to RESTRUCTURE and IMPROVE DELIVERY, not to ADD FACTS
 """
