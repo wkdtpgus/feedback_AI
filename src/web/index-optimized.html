@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>피드백 최적화 시스템</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="optimized-style.css">
+</head>
+<body>
+    <div class="main-container">
+        <!-- 왼쪽 패널: 피드백 보내기 -->
+        <div class="feedback-panel">
+            <div class="panel-header">
+                <h1>피드백 보내기</h1>
+            </div>
+
+            <!-- 피드백 대상자 선택 -->
+            <div class="form-group">
+                <label class="form-label">
+                    피드백 대상자<span class="required">*</span>
+                </label>
+                <select id="recipientSelect" class="select-input">
+                    <option value="">Pick one</option>
+                    <option value="양양빈">양양빈님</option>
+                    <option value="김민수">김민수님</option>
+                    <option value="이영희">이영희님</option>
+                    <option value="박철수">박철수님</option>
+                </select>
+            </div>
+
+            <!-- 피드백 내용 -->
+            <div class="form-group">
+                <div class="feedback-content-area">
+                    <div class="textarea-container">
+                        <textarea id="feedbackContent" placeholder="유진님 홈페이지 디자인을 하시느라고 고생 많으셨습니다! 
+홈페이지의 레이아웃이 매우 직관적이고 사용자 친화적입니다. 
+특히 중요한 정보가 눈에 잘 띄도록 시각적 계층구조를 잘 설정하셨네요. 
+사용자가 원하는 정보를 쉽게 찾을 수 있을 것 같습니다.
+
+보완하자면, 홈페이지의 색상 대비가 부족해 일부 텍스트의 가독성이 떨어집니다. 특히 연한 회색 배경에 흰색 글씨는 읽기 어렵습니다. 
+텍스트 색상을 더 진하게 하거나 배경색을 조정하면 좋겠습니다. 
+또한, 사용자가 회원가입 과정에서 많은 단계를 거쳐야 해서 이탈률이
+높을 수 있습니다. 필수 정보만 요청하고 단계를 줄이면 사용자 경험이
+개선될 것 같습니다."></textarea>
+                    </div>
+                    
+                    <!-- 피드백 액션 버튼 -->
+                    <div class="feedback-actions">
+                        <button class="btn-primary" id="scoreBtn">
+                            피드백 점수 확인
+                        </button>
+                        <button class="btn-secondary" id="aiOptimizeBtn">
+                            AI 최적화
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 핵심가치 선택 -->
+            <div class="form-group">
+                <div class="values-section">
+                    <div class="section-header">
+                        <label class="form-label">핵심가치 선택</label>
+                    </div>
+
+                    <!-- 대상자 강점 질문 -->
+                    <div class="question-section">
+                        <h4>대상자의 강점은 무엇인가요? <span class="subtitle">(복수선택 가능)</span></h4>
+                        <div class="options-row">
+                            <label class="option-item">
+                                <input type="radio" name="strength" value="도전">
+                                <span class="option-text">도전</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="radio" name="strength" value="배려심">
+                                <span class="option-text">배려심</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="radio" name="strength" value="리더십">
+                                <span class="option-text">리더십</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 개선 필요 부분 질문 -->
+                    <div class="question-section">
+                        <h4>개선이 필요해 보이는 부분은 <span class="subtitle">(복수선택 가능)</span></h4>
+                        <div class="options-row">
+                            <label class="option-item">
+                                <input type="radio" name="improvement" value="도전">
+                                <span class="option-text">도전</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="radio" name="improvement" value="협동">
+                                <span class="option-text">협동</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="radio" name="improvement" value="배려심">
+                                <span class="option-text">배려심</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI 최적화 설정 -->
+            <div class="form-group">
+                <div class="ai-toggle-section">
+                    <div class="toggle-container">
+                        <input type="checkbox" id="aiToggle" class="toggle-input" checked>
+                        <label for="aiToggle" class="toggle-label">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <span class="toggle-text">AI 최적화 시 선택한 핵심가치 반영</span>
+                    <div class="help-icon-container">
+                        <div class="help-icon">?</div>
+                        <div class="tooltip">이 옵션을 켜면 AI가 피드백을 최적화할 때 선택한 핵심가치를 반영합니다.</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 점수 상세 진단 탭 (피드백 보내기와 업무내역 사이) -->
+        <div class="score-analysis-tab" id="scoreAnalysisTab">
+            <div class="analysis-header">
+                <h3>점수 상세 진단</h3>
+                <button class="close-tab-btn" id="closeTabBtn">×</button>
+            </div>
+            
+            <div class="analysis-controls">
+                <div class="category-info">
+                    <span class="category-label">점수 분포 카테고리</span>
+                </div>
+                <div class="total-score-badge">
+                    <span class="total-score">총점: 20점</span>
+                </div>
+            </div>
+
+            <div class="analysis-content">
+                <!-- 점수 분포 차트 -->
+                <div class="score-chart">
+                    <div class="score-item">
+                        <div class="score-item-header">
+                            <span class="score-item-name">목표 및 결과 중심성</span>
+                            <span class="score-item-value">1/5</span>
+                        </div>
+                        <div class="score-progress">
+                            <div class="score-bar" data-score="1" data-max="5" style="--progress: 20%; --color: #fa5252;"></div>
+                        </div>
+                    </div>
+
+                    <div class="score-item">
+                        <div class="score-item-header">
+                            <span class="score-item-name">표현의 톤과 자세</span>
+                            <span class="score-item-value">4/5</span>
+                        </div>
+                        <div class="score-progress">
+                            <div class="score-bar" data-score="4" data-max="5" style="--progress: 80%; --color: #51cf66;"></div>
+                        </div>
+                    </div>
+
+                    <div class="score-item">
+                        <div class="score-item-header">
+                            <span class="score-item-name">실행가능성</span>
+                            <span class="score-item-value">1/5</span>
+                        </div>
+                        <div class="score-progress">
+                            <div class="score-bar" data-score="1" data-max="5" style="--progress: 20%; --color: #fa5252;"></div>
+                        </div>
+                    </div>
+
+                    <div class="score-item">
+                        <div class="score-item-header">
+                            <span class="score-item-name">감정적 태도</span>
+                            <span class="score-item-value">5/5</span>
+                        </div>
+                        <div class="score-progress">
+                            <div class="score-bar" data-score="5" data-max="5" style="--progress: 100%; --color: #51cf66;"></div>
+                        </div>
+                    </div>
+
+                    <div class="score-item">
+                        <div class="score-item-header">
+                            <span class="score-item-name">수용적 입장성</span>
+                            <span class="score-item-value">0/5</span>
+                        </div>
+                        <div class="score-progress">
+                            <div class="score-bar" data-score="0" data-max="5" style="--progress: 0%; --color: #868e96;"></div>
+                        </div>
+                    </div>
+
+                    <div class="score-item">
+                        <div class="score-item-header">
+                            <span class="score-item-name">미래지향성</span>
+                            <span class="score-item-value">2/5</span>
+                        </div>
+                        <div class="score-progress">
+                            <div class="score-bar" data-score="2" data-max="5" style="--progress: 40%; --color: #fa5252;"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="scoring-policy">
+                    <a href="#" class="policy-link" target="_blank">
+                        📋 스코어링 정책 자세히 보기
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 오른쪽 패널: 업무내역 -->
+        <div class="tasks-panel">
+            <div class="panel-header">
+                <div class="header-content">
+                    <h2 id="taskPanelTitle">양양빈님의 업무내역</h2>
+                    <p class="header-subtitle">피드백 받고싶은 업무를 추가해보세요.</p>
+                </div>
+                
+                <div class="panel-controls">
+                    <div class="segmented-control">
+                        <button class="segment active" data-tab="tasks">할일</button>
+                        <button class="segment" data-tab="reports">보고서 (3)</button>
+                    </div>
+                    <button class="btn-outline-small" id="dateFilterBtn">
+                        <span class="btn-icon">📅</span>
+                        최근 7일
+                        <span class="btn-icon">▼</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="tasks-content">
+                <!-- 프로젝트 섹션 1 -->
+                <div class="project-section">
+                    <div class="project-header">
+                        <span class="project-title">티키타카 앱 1차 마일스톤 개발</span>
+                    </div>
+                    
+                    <div class="task-item completed">
+                        <label class="task-checkbox">
+                            <input type="checkbox" checked>
+                            <span class="checkmark"></span>
+                        </label>
+                        <span class="task-label">완료한 할 일이 나와요</span>
+                        <button class="task-action" data-action="add">+</button>
+                    </div>
+
+                    <div class="task-item selected">
+                        <label class="task-checkbox">
+                            <input type="checkbox" checked>
+                            <span class="checkmark"></span>
+                        </label>
+                        <span class="task-label">계획안했지만 완료한 할 일도 나와요</span>
+                        <button class="task-action" data-action="remove">-</button>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- 프로젝트 섹션 2 -->
+                <div class="project-section">
+                    <div class="project-header">
+                        <span class="project-title">티키타카 앱 1차 마일스톤 개발</span>
+                    </div>
+                    
+                    <div class="task-item">
+                        <label class="task-checkbox">
+                            <input type="checkbox">
+                            <span class="checkmark"></span>
+                        </label>
+                        <span class="task-label">이 워크스페이스의 태스크 안의 할 일들만 나와요</span>
+                        <button class="task-action" data-action="add">+</button>
+                    </div>
+
+                    <div class="task-item selected">
+                        <label class="task-checkbox">
+                            <input type="checkbox">
+                            <span class="checkmark"></span>
+                        </label>
+                        <span class="task-label">팀에 관계없이 나와요</span>
+                        <button class="task-action" data-action="remove">-</button>
+                    </div>
+
+                    <div class="task-item completed">
+                        <label class="task-checkbox">
+                            <input type="checkbox" checked>
+                            <span class="checkmark"></span>
+                        </label>
+                        <span class="task-label">완료한 할 일</span>
+                        <button class="task-action" data-action="add">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 하단 액션 버튼 -->
+    <div class="action-bar">
+        <button class="btn-cancel" id="cancelBtn">취소</button>
+        <button class="btn-primary" id="submitBtn">
+            피드백 보내기
+        </button>
+    </div>
+
+    <!-- Supabase CDN 라이브러리 로드 -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    
+    <!-- 스크립트 로드 -->
+    <script src="optimized-script.js?v=2024010302"></script>
+</body>
+</html> 

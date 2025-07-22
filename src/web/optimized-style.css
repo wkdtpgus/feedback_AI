@@ -1,0 +1,1158 @@
+/* 기본 설정 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: #fafafa;
+    color: #212529;
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+/* 메인 컨테이너 */
+.main-container {
+    display: flex;
+    max-width: 1200px;
+    margin: 50px auto;
+    min-height: calc(100vh - 100px);
+    background: #ffffff;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    transition: max-width 0.3s ease-in-out;
+}
+
+.main-container.expanded {
+    max-width: 1600px;
+    display: flex;
+}
+
+/* 패널 공통 스타일 */
+.feedback-panel,
+.tasks-panel {
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+}
+
+.score-analysis-tab {
+    display: flex;
+    flex-direction: column;
+}
+
+.feedback-panel {
+    flex: 0 0 500px;
+    border-right: 1px solid #dee2e6;
+    transition: flex 0.3s ease-in-out;
+}
+
+.score-analysis-tab {
+    position: relative; /* 자식 요소 absolute 포지셔닝 기준 */
+    flex: 0 0 0;
+    width: 0;
+    background: #ffffff;
+    transition: all 0.3s ease-in-out; /* 부드러운 전환 효과 */
+    overflow: hidden;
+    padding: 0;
+    visibility: hidden;
+    opacity: 0;
+    /* 기존 메인 콘텐츠와 자연스럽게 연결되도록 스타일 통합 */
+}
+
+.score-analysis-tab.open {
+    flex: 0 0 424px;
+    width: 424px;
+    padding: 32px;
+    visibility: visible;
+    opacity: 1;
+    /* 테두리 제거로 더 자연스러운 연결감 조성 */
+}
+
+.score-analysis-tab.open .analysis-header,
+.score-analysis-tab.open .analysis-controls,
+.score-analysis-tab.open .analysis-content {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.2s ease-in-out;
+}
+
+
+
+
+.score-analysis-tab .analysis-header {
+    margin-bottom: 24px;
+}
+
+.tasks-panel {
+    flex: 1;
+    min-width: 420px;
+    transition: flex 0.3s ease-in-out;
+}
+
+/* 패널 헤더 */
+.panel-header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #000;
+    margin-bottom: 24px;
+}
+
+.panel-header h2 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #000;
+    margin-bottom: 4px;
+}
+
+.header-subtitle {
+    font-size: 12px;
+    color: #868e96;
+    margin-bottom: 16px;
+}
+
+/* 폼 그룹 */
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #000;
+    margin-bottom: 8px;
+}
+
+.required {
+    color: #fa5252;
+    margin-left: 2px;
+}
+
+/* 셀렉트 입력 */
+.select-input {
+    width: 100%;
+    height: 48px;
+    padding: 12px 16px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background: white;
+    font-size: 14px;
+    color: #212529;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+}
+
+.select-input:focus {
+    outline: none;
+    border-color: #228be6;
+    box-shadow: 0 0 0 3px rgba(34, 139, 230, 0.1);
+}
+
+/* 피드백 내용 영역 */
+.feedback-content-area {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background: white;
+    overflow: hidden;
+    position: relative;
+    min-height: 304px;
+}
+
+.textarea-container {
+    position: relative;
+    height: 100%;
+}
+
+.feedback-content-area textarea {
+    width: 100%;
+    min-height: 260px;
+    padding: 24px;
+    padding-bottom: 60px;
+    border: none;
+    font-size: 14px;
+    line-height: 20px;
+    color: #212529;
+    resize: vertical;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: transparent;
+    position: relative;
+}
+
+.feedback-content-area textarea:focus {
+    outline: none;
+}
+
+.feedback-content-area:focus-within {
+    border-color: #228be6;
+    box-shadow: 0 0 0 3px rgba(34, 139, 230, 0.1);
+}
+
+/* 점수 뱃지 - 피그마 디자인에 맞는 둥근 사각형 형태 */
+.score-badge {
+    position: absolute;
+    bottom: 16px;
+    left: 24px;
+    height: 24px;
+    background: #fa5252;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    z-index: 10;
+    pointer-events: none;
+    min-width: 50px;
+}
+
+.score-value {
+    font-size: 12px;
+    color: #ffffff;
+    font-weight: 400;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    text-align: center;
+    line-height: 16px;
+    white-space: nowrap;
+}
+
+/* 피드백 액션 버튼 */
+.feedback-actions {
+    display: flex;
+    gap: 8px;
+    position: absolute;
+    bottom: 16px;
+    right: 24px;
+    z-index: 11;
+}
+
+.feedback-actions .btn-primary {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.feedback-actions .btn-primary:hover {
+    background: #2563eb;
+}
+
+/* AI 토글 섹션 */
+.ai-toggle-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.toggle-container {
+    position: relative;
+}
+
+.toggle-input {
+    display: none;
+}
+
+.toggle-label {
+    display: block;
+    width: 44px;
+    height: 24px;
+    background: #dee2e6;
+    border-radius: 12px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.toggle-slider {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.toggle-input:checked + .toggle-label {
+    background: #000000;
+}
+
+.toggle-input:checked + .toggle-label .toggle-slider {
+    transform: translateX(20px);
+}
+
+.toggle-text {
+    font-size: 16px;
+    color: #212529;
+    flex: 1;
+    font-weight: 400;
+}
+
+.help-icon-container {
+    position: relative;
+    display: inline-block;
+}
+
+.help-icon {
+    width: 16px;
+    height: 16px;
+    background: #d9d9d9;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: white;
+    cursor: help;
+    transition: background-color 0.2s ease;
+}
+
+.help-icon:hover {
+    background: #868e96;
+}
+
+/* 툴팁 스타일 */
+.tooltip {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-bottom: 8px;
+    padding: 12px 16px;
+    background: rgba(0, 0, 0, 0.9);
+    color: white;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.2s ease;
+    z-index: 1000;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* 툴팁 화살표 */
+.tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: rgba(0, 0, 0, 0.9);
+}
+
+/* 호버 시 툴팁 표시 */
+.help-icon-container:hover .tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(-4px);
+}
+
+/* 핵심가치 분석 결과 */
+.analysis-result {
+    background: rgba(34, 139, 230, 0.1);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.analysis-text {
+    font-size: 14px;
+    color: #868e96;
+    letter-spacing: 0.25px;
+}
+
+.analysis-tag {
+    background: rgba(34, 139, 230, 0.1);
+    border: 1px solid #228be6;
+    color: #228be6;
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* 핵심가치 섹션 */
+.values-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.question-section {
+    margin-bottom: 24px;
+}
+
+.question-section h4 {
+    font-size: 14px;
+    font-weight: 500;
+    color: #212529;
+    margin-bottom: 12px;
+}
+
+.question-section .subtitle {
+    font-size: 12px;
+    color: #868e96;
+    font-weight: 400;
+}
+
+.options-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.option-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.option-item input[type="radio"] {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 1px solid #dee2e6;
+    border-radius: 50%;
+    position: relative;
+    cursor: pointer;
+}
+
+.option-item input[type="radio"]:checked {
+    border-color: #3b82f6;
+    background-color: #3b82f6;
+}
+
+.option-item input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 6px;
+    height: 6px;
+    background-color: white;
+    border-radius: 50%;
+}
+
+.option-text {
+    font-size: 14px;
+    color: #212529;
+}
+
+.subsection-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.subsection-header h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #000;
+}
+
+.subtitle {
+    font-size: 12px;
+    color: #868e96;
+}
+
+/* 태그 컨테이너 */
+.tag-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tag {
+    padding: 4px 12px;
+    background: rgba(134, 142, 150, 0.1);
+    border: 1px solid transparent;
+    border-radius: 16px;
+    font-size: 12px;
+    color: #212529;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.tag:hover {
+    background: rgba(134, 142, 150, 0.15);
+}
+
+.tag.selected {
+    background: rgba(34, 139, 230, 0.1);
+    border-color: #228be6;
+    color: #228be6;
+}
+
+.tag.selected.improvement {
+    background: rgba(250, 82, 82, 0.1);
+    border-color: #fa5252;
+    color: #fa5252;
+}
+
+/* 추천된 핵심가치 반짝거리는 효과 */
+.tag.recommended {
+    position: relative;
+    background: #f3f4f4 !important;
+    border: 1px solid #ccdff1 !important;
+    color: #212529 !important;
+    overflow: visible;
+    animation: tagPulse 2s ease-in-out infinite;
+}
+
+.tag.recommended::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: #228be6;
+    opacity: 0.36;
+    border-radius: 18px;
+    animation: shimmerGlow 2s ease-in-out infinite;
+    z-index: -1;
+}
+
+@keyframes shimmerGlow {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.36;
+        box-shadow: 0 0 0 0 rgba(34, 139, 230, 0.4);
+    }
+    50% {
+        transform: scale(1.05);
+        opacity: 0.6;
+        box-shadow: 0 0 0 4px rgba(34, 139, 230, 0.2);
+    }
+}
+
+@keyframes tagPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.02);
+    }
+}
+
+/* 추천 태그가 선택될 때의 상태 */
+.tag.recommended.selected {
+    background: rgba(34, 139, 230, 0.1) !important;
+    border-color: #228be6 !important;
+    color: #228be6 !important;
+}
+
+.tag.recommended.selected::before {
+    animation: none;
+    opacity: 0;
+}
+
+/* 태스크 패널 */
+.panel-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+/* 세그먼트 컨트롤 */
+.segmented-control {
+    display: flex;
+    background: #f1f3f5;
+    border-radius: 4px;
+    padding: 4px;
+}
+
+.segment {
+    padding: 6px 16px;
+    border: none;
+    background: none;
+    font-size: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #868e96;
+}
+
+.segment.active {
+    background: white;
+    color: #000;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+/* 태스크 콘텐츠 */
+.tasks-content {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.project-section {
+    margin-bottom: 20px;
+}
+
+.project-header {
+    margin-bottom: 12px;
+}
+
+.project-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #868e96;
+}
+
+/* 태스크 아이템 */
+.task-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 4px;
+    transition: all 0.2s ease;
+}
+
+.task-item:hover {
+    background: #f8f9fa;
+}
+
+.task-item.completed {
+    background: rgba(134, 142, 150, 0.05);
+}
+
+.task-item.selected {
+    background: rgba(34, 139, 230, 0.1);
+}
+
+/* 커스텀 체크박스 */
+.task-checkbox {
+    position: relative;
+    cursor: pointer;
+}
+
+.task-checkbox input {
+    display: none;
+}
+
+.checkmark {
+    width: 16px;
+    height: 16px;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    display: block;
+    position: relative;
+    background: white;
+}
+
+.task-checkbox input:checked + .checkmark {
+    background: #868e96;
+    border-color: #868e96;
+}
+
+.task-checkbox input:checked + .checkmark::after {
+    content: '✓';
+    position: absolute;
+    color: white;
+    font-size: 10px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.task-label {
+    flex: 1;
+    font-size: 14px;
+    color: #212529;
+}
+
+.task-action {
+    width: 16px;
+    height: 16px;
+    border: none;
+    background: none;
+    font-size: 16px;
+    cursor: pointer;
+    color: #868e96;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.task-action:hover {
+    color: #212529;
+}
+
+.task-action[data-action="remove"] {
+    color: #fa5252;
+}
+
+/* 구분선 */
+.divider {
+    height: 1px;
+    background: #f1f3f5;
+    margin: 16px 0;
+}
+
+/* 액션 바 */
+.action-bar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 1200px;
+    width: 100%;
+    padding: 20px 32px;
+    background: white;
+    border-top: 1px solid #dee2e6;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    z-index: 100;
+}
+
+/* 버튼 스타일 */
+.btn-primary {
+    background: #228be6;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+    background: #1c7ed6;
+    transform: translateY(-1px);
+}
+
+.btn-cancel {
+    background: white;
+    color: #212529;
+    border: 1px solid #dee2e6;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-cancel:hover {
+    background: #f8f9fa;
+}
+
+.btn-secondary {
+    background: white;
+    color: #212529;
+    border: 1px solid #dee2e6;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 400;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s ease;
+    height: auto;
+    line-height: 1;
+}
+
+.btn-secondary:hover {
+    background: #1c7ed6;
+}
+
+.btn-outline {
+    background: #ffffff;
+    color: #212529;
+    border: 1px solid #dee2e6;
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 400;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s ease;
+    height: 24px;
+    line-height: 16px;
+}
+
+.btn-outline:hover {
+    background: #f8f9fa;
+    border-color: #adb5bd;
+}
+
+.btn-outline-small {
+    background: #ffffff;
+    color: #212529;
+    border: 1px solid #dee2e6;
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 400;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s ease;
+    height: 24px;
+    line-height: 16px;
+}
+
+.btn-outline-small:hover {
+    background: #f8f9fa;
+    border-color: #adb5bd;
+}
+
+
+
+/* 점수 상세 진단 탭 */
+.score-analysis-tab {
+    display: none;
+    flex-direction: column;
+    flex: 0 0 424px;
+    padding: 32px;
+    background: #ffffff;
+    /* 기존 탭들과 동일한 스타일로 통합 - 테두리와 그림자 제거 */
+}
+
+.score-analysis-tab.open {
+    display: flex;
+}
+
+.analysis-main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    /* 기존 메인 콘텐츠와 동일한 패딩 제거로 일관성 확보 */
+}
+
+.analysis-title {
+    font-size: 16px;
+    font-weight: 600; /* 기존 헤더와 동일한 폰트 두께로 통일 */
+    color: #000; /* 명시적 색상 지정 */
+}
+
+
+
+.analysis-tab-content {
+    flex: 1;
+    overflow: hidden;
+}
+
+.analysis-sub-tabs {
+    display: flex;
+    border-bottom: 1px solid #dee2e6;
+    margin-bottom: 24px;
+}
+
+.sub-tab {
+    padding: 8px 16px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: #868e96;
+    font-size: 14px;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+}
+
+.sub-tab.active {
+    color: #228be6;
+    font-weight: 600;
+    border-bottom-color: #228be6;
+}
+
+
+.analysis-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.analysis-header h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #000000;
+    margin: 0;
+}
+
+.close-tab-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #868e96;
+    cursor: pointer;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.close-tab-btn:hover {
+    color: #212529;
+}
+
+.analysis-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.category-label {
+    font-family: 'Roboto', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: #000000;
+    letter-spacing: 0.1px;
+}
+
+.total-score-badge {
+    background: #228be6;
+    color: #ffffff;
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* 점수 분포 차트 */
+.score-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.score-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.score-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.score-item-name {
+    font-size: 14px;
+    font-weight: 400;
+    color: #212529;
+    font-family: 'Pretendard', sans-serif;
+}
+
+.score-item-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #212529;
+    font-family: 'Pretendard', sans-serif;
+}
+
+.score-progress {
+    width: 100%;
+    height: 8px;
+    background: #f1f3f5;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.score-bar {
+    height: 100%;
+    background: var(--color, #868e96);
+    width: var(--progress, 0%);
+    border-radius: 4px;
+    transition: width 0.8s ease-in-out;
+    display: block;
+}
+
+/* 스코어링 정책 링크 */
+.scoring-policy {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #f1f3f5;
+}
+
+.policy-link {
+    color: #228be6;
+    text-decoration: none;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.policy-link:hover {
+    text-decoration: underline;
+}
+
+/* 버튼 상태 변화 */
+.btn-secondary.analyzed {
+    background: white;
+    color: #212529;
+    border: 1px solid #dee2e6;
+}
+
+.btn-outline:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-outline:not(:disabled) {
+    background: #228be6;
+    color: white;
+    border-color: #228be6;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+    .main-container {
+        flex-direction: column;
+        border-radius: 0;
+        min-height: 100vh;
+    }
+    
+    .feedback-panel,
+    .tasks-panel {
+        max-width: none;
+        min-width: auto;
+        padding: 20px;
+    }
+    
+    .feedback-panel {
+        border-right: none;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .action-bar {
+        position: sticky;
+        bottom: 0;
+        left: 0;
+        transform: none;
+        max-width: none;
+        padding: 16px 20px;
+    }
+    
+    .main-container,
+    .main-container.expanded {
+        flex-direction: column;
+        max-width: 100%;
+        border-radius: 0;
+    }
+    
+    .feedback-panel,
+    .tasks-panel {
+        flex: none;
+        padding: 20px;
+        border-right: none;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .score-analysis-tab {
+        order: 2;
+        border-right: none;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .score-analysis-tab.open {
+        padding: 20px;
+    }
+    
+    .tasks-panel {
+        order: 3;
+    }
+}
+
+/* 스크롤바 스타일 */
+.tasks-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.tasks-content::-webkit-scrollbar-track {
+    background: #f1f3f5;
+    border-radius: 3px;
+}
+
+.tasks-content::-webkit-scrollbar-thumb {
+    background: #dee2e6;
+    border-radius: 3px;
+}
+
+.tasks-content::-webkit-scrollbar-thumb:hover {
+    background: #ced4da;
+}
+
+/* 애니메이션 */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.main-container {
+    animation: slideIn 0.5s ease-out;
+}
+
+/* 포커스 스타일 */
+.tag:focus,
+.segment:focus,
+.task-action:focus,
+button:focus {
+    outline: 2px solid #228be6;
+    outline-offset: 2px;
+}
+
+/* 접근성 개선 */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+} 
