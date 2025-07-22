@@ -326,6 +326,12 @@ function initializeDefaultSelections() {
      document.querySelectorAll('.option-item.ai-recommended').forEach(item => {
         item.classList.remove('ai-recommended');
     });
+
+    // AI 최적화 버튼을 기본적으로 비활성화
+    const aiOptimizeBtn = document.getElementById('aiOptimizeBtn');
+    if (aiOptimizeBtn) {
+        aiOptimizeBtn.disabled = true;
+    }
 }
 
 // 점수 상세 진단 탭 설정
