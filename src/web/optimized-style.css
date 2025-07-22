@@ -116,10 +116,10 @@ body {
 
 /* 폼 그룹 */
 .form-group {
-    margin-bottom: 24px;
+    margin-bottom: 16px; /* 기존 24px에서 수정 */
 }
 
-.form-label {
+.form-label {   
     display: block;
     font-size: 14px;
     font-weight: 600;
@@ -402,7 +402,7 @@ body {
 }
 
 .question-section {
-    margin-bottom: 24px;
+    margin-bottom: 0px; /* 기존 48px에서 수정 */
 }
 
 .question-section h4 {
@@ -420,8 +420,9 @@ body {
 
 .options-row {
     display: flex;
-    gap: 12px;
+    gap: 8px;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 .option-item {
@@ -431,31 +432,122 @@ body {
     cursor: pointer;
 }
 
-.option-item input[type="radio"] {
-    appearance: none;
-    width: 16px;
-    height: 16px;
-    border: 1px solid #dee2e6;
-    border-radius: 50%;
-    position: relative;
+/* 핵심가치 버튼 스타일 */
+.option-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
+    border-radius: 20px;
+    padding: 8px 16px;
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    transition: all 0.2s ease;
+    position: relative;
+    min-height: 36px;
+    text-align: center;
 }
 
-.option-item input[type="radio"]:checked {
-    border-color: #3b82f6;
-    background-color: #3b82f6;
+.option-item input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
 }
 
-.option-item input[type="radio"]:checked::after {
+.option-item .option-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: #495057;
+    user-select: none;
+}
+
+/* 기본 호버 상태 */
+.option-item:hover {
+    background-color: #f9fafb;
+    border-color: #d1d5db;
+}
+
+/* 강점 영역 선택된 상태 - 파란색 배경 */
+.strength-option input[type="checkbox"]:checked + .option-text {
+    color: white;
+}
+
+.strength-option input[type="checkbox"]:checked ~ * {
+    color: white;
+}
+
+.strength-option.option-item:has(input:checked) {
+    background-color: #007bff;
+    border-color: #007bff;
+    color: white;
+}
+
+/* 개선 영역 선택된 상태 - 빨간색 테두리만 */
+.improvement-option input[type="checkbox"]:checked + .option-text {
+    color: #dc3545;
+}
+
+.improvement-option input[type="checkbox"]:checked ~ * {
+    color: #dc3545;
+}
+
+.improvement-option.option-item:has(input:checked) {
+    background-color: white;
+    border-color: #dc3545;
+    border-width: 2px;
+}
+
+/* 추천 효과 스타일 */
+.option-item.recommended {
+    animation: shimmer 2s infinite;
+    position: relative;
+    overflow: hidden;
+}
+
+.option-item.recommended::before {
     content: '';
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 6px;
-    height: 6px;
-    background-color: white;
-    border-radius: 50%;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: shimmerSlide 2s infinite;
+}
+
+.strength-option.recommended {
+    border-color: #3b82f6;
+    border-width: 2px;
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.3);
+}
+
+.improvement-option.recommended {
+    border-color: #ef4444;
+    border-width: 2px;
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.3);
+}
+
+@keyframes shimmer {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.8; }
+}
+
+@keyframes shimmerSlide {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+/* 비활성화 상태 */
+.option-item.disabled {
+    opacity: 0.4;
+    pointer-events: none;
+    background-color: rgba(134, 142, 150, 0.1);
+    border-color: transparent;
+}
+
+.option-item.disabled .option-text {
+    color: #adb5bd;
 }
 
 .option-text {
@@ -516,7 +608,8 @@ body {
 }
 
 /* 추천된 핵심가치 반짝거리는 효과 */
-.tag.recommended {
+.tag.recommended,
+.option-item.recommended {
     position: relative;
     background: #f3f4f4 !important;
     border: 1px solid #ccdff1 !important;
@@ -525,7 +618,8 @@ body {
     animation: tagPulse 2s ease-in-out infinite;
 }
 
-.tag.recommended::before {
+.tag.recommended::before,
+.option-item.recommended::before {
     content: '';
     position: absolute;
     top: -2px;
@@ -537,6 +631,17 @@ body {
     border-radius: 18px;
     animation: shimmerGlow 2s ease-in-out infinite;
     z-index: -1;
+}
+
+/* 개선 영역 추천 효과 */
+.improvement-option.recommended {
+    background: #f3f2f2 !important;
+    border: 1px solid #ffbdbd !important;
+}
+
+.improvement-option.recommended::before {
+    background: #fa5252;
+    opacity: 0.38;
 }
 
 @keyframes shimmerGlow {
@@ -718,21 +823,14 @@ body {
     margin: 16px 0;
 }
 
-/* 액션 바 */
-.action-bar {
-    position: fixed;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: 1200px;
-    width: 100%;
-    padding: 20px 32px;
-    background: white;
-    border-top: 1px solid #dee2e6;
+/* 폼 액션 버튼 */
+.form-actions {
     display: flex;
     justify-content: flex-end;
     gap: 12px;
-    z-index: 100;
+    padding-top: 24px;
+    margin-top: 24px;
+    border-top: 1px solid #e9ecef;
 }
 
 /* 버튼 스타일 */
@@ -1065,14 +1163,6 @@ body {
         border-bottom: 1px solid #dee2e6;
     }
     
-    .action-bar {
-        position: sticky;
-        bottom: 0;
-        left: 0;
-        transform: none;
-        max-width: none;
-        padding: 16px 20px;
-    }
     
     .main-container,
     .main-container.expanded {
@@ -1155,4 +1245,173 @@ button:focus {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
+} 
+
+/* 분석 결과 텍스트 스타일 */
+.analysis-result-text {
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 400;
+    margin-left: 16px;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding-left: 12px;
+    border-left: 2px solid #e5e7eb;
+    background-color: #f9fafb;
+    border-radius: 4px;
+    padding: 8px 12px;
+}
+
+/* 옵션 그룹과 분석 결과 텍스트를 포함하는 행 */
+.options-row-with-result {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+/* 핵심가치 선택 섹션 전체 스타일 */
+/*핵심 가치 선택 텍스트 부분*/
+.values-section {
+    padding: 12px 0; /* 기존 24px 0에서 수정 */
+}
+
+/* values-section 전체에 대한 스타일 */
+/*대상자의 강점,약점 부분*/
+.values-section .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: -4px; /* 기존 32px에서 수정 */
+}
+
+.values-section .section-header .form-label {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.settings-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.settings-btn:hover {
+    background-color: #f3f4f6;
+}
+
+/* options-group 및 analysis-result-text 레이아웃 */
+.options-row-with-result {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.options-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex-grow: 1;
+}
+
+.analysis-result-text {
+    font-size: 13px;
+    color: #4b5563;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+
+/* 핵심가치 버튼 스타일 */
+.option-item {
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 14px;
+    min-height: 32px;
+    border: 1px solid #e5e7eb;
+    background-color: #f9fafb; /* 기본 배경색 */
+    color: #4b5563; /* 기본 글자색 */
+}
+
+.option-item:hover {
+    background-color: #f3f4f6;
+}
+
+.option-item .option-text {
+    font-weight: 500;
+}
+
+
+/* AI 추천 (배경 연한 회색) */
+.option-item.ai-recommended {
+    background-color: #f3f4f6;
+    border-color: #f3f4f6;
+    color: #1f2937;
+}
+
+/* 사용자 선택 (테두리 강조) */
+/* 강점 */
+.strength-option.option-item:has(input:checked) {
+    border-color: #3b82f6;
+    background-color: #eff6ff;
+    color: #2563eb;
+    border-width: 1px;
+}
+.strength-option.option-item:has(input:checked) .option-text {
+    color: #2563eb;
+    font-weight: 600;
+}
+
+/* 개선 */
+.improvement-option.option-item:has(input:checked) {
+    border-color: #ef4444;
+    background-color: #fff1f2;
+    color: #dc2626;
+    border-width: 1px;
+}
+.improvement-option.option-item:has(input:checked) .option-text {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+/* 비활성화 상태 */
+.option-item.disabled {
+    background-color: #f9fafb;
+    color: #d1d5db;
+    border-color: #f3f4f6;
+    pointer-events: none;
+}
+.option-item.disabled .option-text {
+    color: #d1d5db;
+}
+
+/* AI 최적화 토글 섹션 */
+.ai-toggle-section {
+    background-color: #f9fafb;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.toggle-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: #1f2937;
+}
+.help-icon {
+    background-color: #e5e7eb;
+    color: #6b7280;
+}
+.help-icon:hover {
+    background-color: #d1d5db;
+}
+.tooltip {
+    font-size: 13px;
 } 

@@ -68,16 +68,20 @@
                     <div class="question-section">
                         <h4>대상자의 강점은 무엇인가요? <span class="subtitle">(복수선택 가능)</span></h4>
                         <div class="options-row">
-                            <label class="option-item">
-                                <input type="radio" name="strength" value="도전">
+                            <label class="option-item strength-option">
+                                <input type="checkbox" name="strength" value="도전">
                                 <span class="option-text">도전</span>
                             </label>
-                            <label class="option-item">
-                                <input type="radio" name="strength" value="배려심">
+                            <label class="option-item strength-option">
+                                <input type="checkbox" name="strength" value="협동">
+                                <span class="option-text">협동</span>
+                            </label>
+                            <label class="option-item strength-option">
+                                <input type="checkbox" name="strength" value="배려심">
                                 <span class="option-text">배려심</span>
                             </label>
-                            <label class="option-item">
-                                <input type="radio" name="strength" value="리더십">
+                            <label class="option-item strength-option">
+                                <input type="checkbox" name="strength" value="리더십">
                                 <span class="option-text">리더십</span>
                             </label>
                         </div>
@@ -87,17 +91,21 @@
                     <div class="question-section">
                         <h4>개선이 필요해 보이는 부분은 <span class="subtitle">(복수선택 가능)</span></h4>
                         <div class="options-row">
-                            <label class="option-item">
-                                <input type="radio" name="improvement" value="도전">
+                            <label class="option-item improvement-option">
+                                <input type="checkbox" name="improvement" value="도전">
                                 <span class="option-text">도전</span>
                             </label>
-                            <label class="option-item">
-                                <input type="radio" name="improvement" value="협동">
+                            <label class="option-item improvement-option">
+                                <input type="checkbox" name="improvement" value="협동">
                                 <span class="option-text">협동</span>
                             </label>
-                            <label class="option-item">
-                                <input type="radio" name="improvement" value="배려심">
+                            <label class="option-item improvement-option">
+                                <input type="checkbox" name="improvement" value="배려심">
                                 <span class="option-text">배려심</span>
+                            </label>
+                            <label class="option-item improvement-option">
+                                <input type="checkbox" name="improvement" value="리더십">
+                                <span class="option-text">리더십</span>
                             </label>
                         </div>
                     </div>
@@ -119,6 +127,14 @@
                         <div class="tooltip">이 옵션을 켜면 AI가 피드백을 최적화할 때 선택한 핵심가치를 반영합니다.</div>
                     </div>
                 </div>
+            </div>
+
+            <!-- 액션 버튼 -->
+            <div class="form-actions">
+                <button class="btn-cancel" id="cancelBtn">취소</button>
+                <button class="btn-primary" id="submitBtn">
+                    피드백 보내기
+                </button>
             </div>
 
         </div>
@@ -297,13 +313,6 @@
         </div>
     </div>
 
-    <!-- 하단 액션 버튼 -->
-    <div class="action-bar">
-        <button class="btn-cancel" id="cancelBtn">취소</button>
-        <button class="btn-primary" id="submitBtn">
-            피드백 보내기
-        </button>
-    </div>
 
     <!-- Supabase CDN 라이브러리 로드 -->
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>

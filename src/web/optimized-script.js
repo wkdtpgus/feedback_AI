@@ -6,8 +6,8 @@ let supabase;
 // 전역 상태 관리
 const state = {
     selectedRecipient: '',
-    selectedStrengths: ['협동'],
-    selectedImprovements: ['리더십'],
+    selectedStrengths: [],
+    selectedImprovements: [],
     selectedTasks: [],
     aiOptimizationEnabled: false,
     feedbackScore: null,
@@ -73,57 +73,106 @@ function setupEventListeners() {
     setupScoreAnalysisTab();
 }
 
-// 태그 선택 이벤트 설정
+// 핵심가치 선택 이벤트 설정
 function setupTagSelection() {
-    const strengthTags = document.getElementById('strengthTags');
-    const improvementTags = document.getElementById('improvementTags');
-
-    if (strengthTags) {
-        strengthTags.addEventListener('click', (e) => {
-            if (e.target.classList.contains('tag')) {
-                toggleTag(e.target, 'strength');
-            }
+    // 강점 체크박스 이벤트 설정
+    const strengthCheckboxes = document.querySelectorAll('input[name="strength"]');
+    strengthCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', (e) => {
+            handleValueSelection(e.target.value, 'strength', e.target.checked);
         });
-    }
+    });
 
-    if (improvementTags) {
-        improvementTags.addEventListener('click', (e) => {
-            if (e.target.classList.contains('tag')) {
-                toggleTag(e.target, 'improvement');
-            }
+    // 개선 영역 체크박스 이벤트 설정
+    const improvementCheckboxes = document.querySelectorAll('input[name="improvement"]');
+    improvementCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', (e) => {
+            handleValueSelection(e.target.value, 'improvement', e.target.checked);
         });
-    }
+    });
 }
 
-// 태그 토글 기능
-function toggleTag(tagElement, type) {
-    const value = tagElement.getAttribute('data-value');
-    const isSelected = tagElement.classList.contains('selected');
+// 핵심가치 선택 처리 함수
+function handleValueSelection(value, type, isChecked) {
+    const currentCheckbox = document.querySelector(`input[name="${type}"][value="${value}"]`);
+    const currentOptionItem = currentCheckbox ? currentCheckbox.closest('.option-item') : null;
 
-    // 추천 효과 제거
-    if (tagElement.classList.contains('recommended')) {
-        tagElement.classList.remove('recommended');
+    if (currentOptionItem) {
+        currentOptionItem.classList.remove('recommended');
     }
 
-    if (isSelected) {
-        tagElement.classList.remove('selected');
-        if (type === 'improvement') {
-            tagElement.classList.remove('improvement');
+    if (isChecked) {
+        // 체크된 경우: 해당 배열에 추가하고 반대편에서 같은 값 비활성화
+        if (type === 'strength') {
+            if (!state.selectedStrengths.includes(value)) {
+                state.selectedStrengths.push(value);
+            }
+            // 현재 아이템에 selected 클래스 추가
+            if (currentOptionItem) {
+                currentOptionItem.classList.add('selected');
+            }
+            // 개선 영역에서 같은 값을 비활성화
+            disableValueInOppositeArea(value, 'improvement');
+        } else if (type === 'improvement') {
+            if (!state.selectedImprovements.includes(value)) {
+                state.selectedImprovements.push(value);
+            }
+            // 현재 아이템에 selected 클래스 추가
+            if (currentOptionItem) {
+                currentOptionItem.classList.add('selected');
+            }
+            // 강점 영역에서 같은 값을 비활성화
+            disableValueInOppositeArea(value, 'strength');
         }
-        removeFromArray(type === 'strength' ? state.selectedStrengths : state.selectedImprovements, value);
     } else {
-        tagElement.classList.add('selected');
-        if (type === 'improvement') {
-            tagElement.classList.add('improvement');
-        }
-        const targetArray = type === 'strength' ? state.selectedStrengths : state.selectedImprovements;
-        if (!targetArray.includes(value)) {
-            targetArray.push(value);
+        // 체크 해제된 경우: 해당 배열에서 제거하고 반대편에서 같은 값 활성화
+        if (type === 'strength') {
+            removeFromArray(state.selectedStrengths, value);
+            // 현재 아이템에서 selected 클래스 제거
+            if (currentOptionItem) {
+                currentOptionItem.classList.remove('selected');
+            }
+            // 개선 영역에서 같은 값을 활성화
+            enableValueInOppositeArea(value, 'improvement');
+        } else if (type === 'improvement') {
+            removeFromArray(state.selectedImprovements, value);
+            // 현재 아이템에서 selected 클래스 제거
+            if (currentOptionItem) {
+                currentOptionItem.classList.remove('selected');
+            }
+            // 강점 영역에서 같은 값을 활성화
+            enableValueInOppositeArea(value, 'strength');
         }
     }
 
     console.log('선택된 강점:', state.selectedStrengths);
     console.log('선택된 개선점:', state.selectedImprovements);
+}
+
+// 반대편 영역에서 값 비활성화
+function disableValueInOppositeArea(value, oppositeType) {
+    const selector = `input[name="${oppositeType}"][value="${value}"]`;
+    const checkbox = document.querySelector(selector);
+    if (checkbox) {
+        const optionItem = checkbox.closest('.option-item');
+        if (optionItem) {
+            optionItem.classList.add('disabled');
+            checkbox.disabled = true;
+        }
+    }
+}
+
+// 반대편 영역에서 값 활성화
+function enableValueInOppositeArea(value, oppositeType) {
+    const selector = `input[name="${oppositeType}"][value="${value}"]`;
+    const checkbox = document.querySelector(selector);
+    if (checkbox) {
+        const optionItem = checkbox.closest('.option-item');
+        if (optionItem) {
+            optionItem.classList.remove('disabled');
+            checkbox.disabled = false;
+        }
+    }
 }
 
 // 배열에서 값 제거
@@ -254,20 +303,28 @@ function handleAiToggleChange(e) {
 
 // 기본 선택사항 초기화
 function initializeDefaultSelections() {
-    // 기본 선택된 태그들 표시
-    const strengthTags = document.querySelectorAll('#strengthTags .tag');
-    const improvementTags = document.querySelectorAll('#improvementTags .tag');
-
-    strengthTags.forEach(tag => {
-        if (state.selectedStrengths.includes(tag.getAttribute('data-value'))) {
-            tag.classList.add('selected');
+    // 모든 체크박스 초기화 (기본 선택 없음)
+    const allCheckboxes = document.querySelectorAll('input[name="strength"], input[name="improvement"]');
+    allCheckboxes.forEach(checkbox => {
+        checkbox.checked = false;
+        const optionItem = checkbox.closest('.option-item');
+        if (optionItem) {
+            optionItem.classList.remove('disabled', 'selected', 'recommended');
         }
+        checkbox.disabled = false;
     });
 
-    improvementTags.forEach(tag => {
-        if (state.selectedImprovements.includes(tag.getAttribute('data-value'))) {
-            tag.classList.add('selected', 'improvement');
-        }
+    // 상태 초기화
+    state.selectedStrengths = [];
+    state.selectedImprovements = [];
+
+    // 분석 결과 텍스트 숨기기
+    document.getElementById('strengthAnalysisText').style.display = 'none';
+    document.getElementById('improvementAnalysisText').style.display = 'none';
+    
+    // ai-recommended 클래스 제거
+     document.querySelectorAll('.option-item.ai-recommended').forEach(item => {
+        item.classList.remove('ai-recommended');
     });
 }
 
@@ -293,7 +350,6 @@ async function handleFeedbackScore() {
     showLoading(true);
     
     try {
-        // 점수 계산 및 분석 데이터 생성
         const score = calculateMockFeedbackScore(feedbackContent);
         const analysisData = generateScoreAnalysisData(feedbackContent, score);
         
@@ -305,13 +361,51 @@ async function handleFeedbackScore() {
             showLoading(false);
             displayScoreResults(score, analysisData);
             updateButtonStates();
+            
+            // 분석 결과 텍스트 표시 및 추천 스타일 적용
+            showAnalysisAndRecommendations(analysisData);
+            
+            showNotification('피드백 점수가 분석되었습니다!', 'success');
         }, 1500);
         
     } catch (error) {
         showLoading(false);
-        console.error('피드백 점수 계산 오류:', error);
-        showNotification('점수 계산 중 오류가 발생했습니다.', 'error');
+        console.error('Error analyzing feedback:', error);
+        showNotification('점수 분석 중 오류가 발생했습니다.', 'error');
     }
+}
+
+// 분석 결과 표시 및 AI 추천 스타일 적용
+function showAnalysisAndRecommendations(analysisData) {
+    // 1. 분석 결과 텍스트 표시
+    const strengthText = document.getElementById('strengthAnalysisText');
+    const improvementText = document.getElementById('improvementAnalysisText');
+    
+    strengthText.textContent = `핵심가치 분석 결과, ${analysisData.recommendedStrengths.join(', ')}이(가) 돋보입니다.`;
+    improvementText.textContent = `핵심가치 분석 결과, ${analysisData.recommendedImprovements.join(', ')}을(를) 개선할 수 있습니다.`;
+    
+    strengthText.style.display = 'block';
+    improvementText.style.display = 'block';
+
+    // 2. 모든 버튼에서 ai-recommended 클래스 제거
+    document.querySelectorAll('.option-item.ai-recommended').forEach(item => {
+        item.classList.remove('ai-recommended');
+    });
+
+    // 3. AI 추천 핵심가치에 ai-recommended 클래스 추가
+    analysisData.recommendedStrengths.forEach(value => {
+        const strengthOption = document.querySelector(`.strength-option input[value="${value}"]`);
+        if (strengthOption) {
+            strengthOption.closest('.option-item').classList.add('ai-recommended');
+        }
+    });
+
+    analysisData.recommendedImprovements.forEach(value => {
+        const improvementOption = document.querySelector(`.improvement-option input[value="${value}"]`);
+        if (improvementOption) {
+            improvementOption.closest('.option-item').classList.add('ai-recommended');
+        }
+    });
 }
 
 // 모의 피드백 점수 계산
@@ -713,187 +807,6 @@ function handleCancel() {
     }
 }
 
-// 폼 초기화
-function resetForm() {
-    // 폼 필드 초기화
-    document.getElementById('recipientSelect').value = '';
-    document.getElementById('feedbackContent').value = '';
-    document.getElementById('aiToggle').checked = false;
-
-    // 상태 초기화
-    state.selectedRecipient = '';
-    state.selectedStrengths = [];
-    state.selectedImprovements = [];
-    state.selectedTasks = [];
-    state.aiOptimizationEnabled = false;
-    state.feedbackScore = null;
-    state.scoreAnalysisData = null;
-    state.isScoreAnalyzed = false;
-
-    // 태그 선택 해제
-    document.querySelectorAll('.tag').forEach(tag => {
-        tag.classList.remove('selected', 'improvement');
-    });
-
-    // 태스크 선택 해제
-    document.querySelectorAll('.task-item').forEach(item => {
-        item.classList.remove('selected');
-        const action = item.querySelector('.task-action');
-        if (action) {
-            action.setAttribute('data-action', 'add');
-            action.textContent = '+';
-            action.style.color = '#868e96';
-        }
-    });
-
-    updateTaskPanelTitle();
-
-    // UI 요소 초기화
-    const scoreBadge = document.getElementById('scoreBadge');
-    const analysisResult = document.getElementById('analysisResult');
-    const scoreBtn = document.getElementById('scoreBtn');
-    const aiOptimizeBtn = document.getElementById('aiOptimizeBtn');
-    
-    if (scoreBadge) scoreBadge.style.display = 'none';
-    if (analysisResult) analysisResult.style.display = 'none';
-    
-    if (scoreBtn) {
-        scoreBtn.classList.remove('analyzed');
-        scoreBtn.classList.remove('btn-secondary');
-        scoreBtn.classList.add('btn-outline');
-        scoreBtn.removeEventListener('click', openScoreAnalysisTab);
-        scoreBtn.addEventListener('click', handleFeedbackScore);
-    }
-    
-    if (aiOptimizeBtn) {
-        aiOptimizeBtn.disabled = true;
-    }
-    
-    // 점수 상세 진단 탭 닫기 (클래스 제거로 처리)
-    closeScoreAnalysisTab();
-    
-    // 점수 상세 진단 탭 초기화 (추가 코드 제거)
-}
-
-// 피드백 히스토리 로드
-async function loadFeedbackHistory() {
-    try {
-        if (supabase) {
-            const { data, error } = await supabase
-                .from('feedback')
-                .select('*')
-                .order('created_at', { ascending: false })
-                .limit(5);
-
-            if (error) {
-                console.error('Supabase 로드 오류:', error);
-                return;
-            }
-
-            console.log('최근 피드백:', data);
-        }
-    } catch (error) {
-        console.error('피드백 히스토리 로드 오류:', error);
-    }
-}
-
-// 알림 표시
-function showNotification(message, type = 'info') {
-    // 기존 알림 제거
-    const existingNotification = document.querySelector('.notification');
-    if (existingNotification) {
-        existingNotification.remove();
-    }
-
-    const notification = document.createElement('div');
-    notification.className = `notification notification-${type}`;
-    notification.innerHTML = `
-        <div class="notification-content">
-            <span class="notification-icon">${getNotificationIcon(type)}</span>
-            <span class="notification-message">${message}</span>
-            <button class="notification-close" onclick="this.parentElement.parentElement.remove()">×</button>
-        </div>
-    `;
-
-    // 스타일 추가
-    notification.style.cssText = `
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        z-index: 1000;
-        background: ${getNotificationColor(type)};
-        color: white;
-        padding: 16px 20px;
-        border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        animation: slideInFromRight 0.3s ease-out;
-        max-width: 400px;
-    `;
-
-    document.body.appendChild(notification);
-
-    // 자동 제거
-    setTimeout(() => {
-        if (notification.parentElement) {
-            notification.style.animation = 'slideOutToRight 0.3s ease-in forwards';
-            setTimeout(() => notification.remove(), 300);
-        }
-    }, 5000);
-}
-
-// 알림 아이콘 반환
-function getNotificationIcon(type) {
-    switch (type) {
-        case 'success': return '✅';
-        case 'error': return '❌';
-        case 'warning': return '⚠️';
-        default: return 'ℹ️';
-    }
-}
-
-// 알림 색상 반환
-function getNotificationColor(type) {
-    switch (type) {
-        case 'success': return '#28a745';
-        case 'error': return '#dc3545';
-        case 'warning': return '#ffc107';
-        default: return '#17a2b8';
-    }
-}
-
-// 로딩 표시
-function showLoading(show = true) {
-    let loader = document.querySelector('.loading-overlay');
-    
-    if (show && !loader) {
-        loader = document.createElement('div');
-        loader.className = 'loading-overlay';
-        loader.innerHTML = `
-            <div class="loading-spinner">
-                <div class="spinner"></div>
-                <p>처리 중...</p>
-            </div>
-        `;
-        
-        loader.style.cssText = `
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 9999;
-        `;
-        
-        document.body.appendChild(loader);
-    } else if (!show && loader) {
-        loader.remove();
-    }
-}
-
 // 피드백 점수 모달 표시
 function showFeedbackScoreModal(score) {
     const modal = document.createElement('div');
@@ -1039,15 +952,28 @@ document.head.appendChild(style);
 // 추천 핵심가치 표시 함수
 function showRecommendedValues(recommendedValues) {
     // 모든 태그에서 추천 클래스 제거
-    document.querySelectorAll('.tag.recommended').forEach(tag => {
-        tag.classList.remove('recommended');
+    document.querySelectorAll('.option-item.recommended').forEach(item => {
+        item.classList.remove('recommended');
     });
     
     // 추천된 핵심가치에 반짝거리는 효과 추가
     recommendedValues.forEach(value => {
-        const strengthTag = document.querySelector(`#strengthTags .tag[data-value="${value}"]`);
-        if (strengthTag && !strengthTag.classList.contains('selected')) {
-            strengthTag.classList.add('recommended');
+        // 강점 영역 체크
+        const strengthOption = document.querySelector(`.strength-option input[value="${value}"]`);
+        if (strengthOption && !strengthOption.checked) {
+            const optionItem = strengthOption.closest('.option-item');
+            if (optionItem && !optionItem.classList.contains('disabled')) {
+                optionItem.classList.add('recommended');
+            }
+        }
+        
+        // 개선 영역 체크
+        const improvementOption = document.querySelector(`.improvement-option input[value="${value}"]`);
+        if (improvementOption && !improvementOption.checked) {
+            const optionItem = improvementOption.closest('.option-item');
+            if (optionItem && !optionItem.classList.contains('disabled')) {
+                optionItem.classList.add('recommended');
+            }
         }
     });
 }
@@ -1056,7 +982,7 @@ function showRecommendedValues(recommendedValues) {
 function getRecommendedValues() {
     // 예시: 피드백 내용을 분석해서 추천 핵심가치 반환
     // 현재 선택되지 않은 항목들 중에서 추천
-    return ['배려심', '창의성', '책임감']; // 실제로는 AI 분석 결과를 반환
+    return ['배려심', '리더십']; // 실제로는 AI 분석 결과를 반환
 }
 
 // 태그 클릭 시 추천 효과 제거
@@ -1077,3 +1003,202 @@ function demoRecommendedValues() {
 // 전역 함수로 노출 (테스트용)
 window.showRecommendedValues = showRecommendedValues;
 window.demoRecommendedValues = demoRecommendedValues; 
+
+// 추천 핵심가치 가져오기
+function getRecommendedValues(analysisData) {
+    // 분석 데이터를 기반으로 추천 핵심가치 결정
+    const recommendations = {
+        strengths: ['협동'],
+        improvements: ['리더십']
+    };
+    
+    return recommendations;
+}
+
+// 폼 초기화
+function resetForm() {
+    // 폼 필드 초기화
+    document.getElementById('recipientSelect').value = '';
+    document.getElementById('feedbackContent').value = '';
+    document.getElementById('aiToggle').checked = false;
+
+    // 상태 초기화
+    state.selectedRecipient = '';
+    state.selectedStrengths = [];
+    state.selectedImprovements = [];
+    state.selectedTasks = [];
+    state.aiOptimizationEnabled = false;
+    state.feedbackScore = null;
+    state.scoreAnalysisData = null;
+    state.isScoreAnalyzed = false;
+
+    // 모든 체크박스 초기화
+    const allCheckboxes = document.querySelectorAll('input[name="strength"], input[name="improvement"]');
+    allCheckboxes.forEach(checkbox => {
+        checkbox.checked = false;
+        const optionItem = checkbox.closest('.option-item');
+        if (optionItem) {
+            optionItem.classList.remove('disabled', 'selected', 'recommended');
+        }
+        checkbox.disabled = false;
+    });
+
+    // 태스크 선택 해제
+    document.querySelectorAll('.task-item').forEach(item => {
+        item.classList.remove('selected');
+        const action = item.querySelector('.task-action');
+        if (action) {
+            action.setAttribute('data-action', 'add');
+            action.textContent = '+';
+            action.style.color = '#868e96';
+        }
+    });
+
+    updateTaskPanelTitle();
+
+    // UI 요소 초기화
+    const scoreBadge = document.getElementById('scoreBadge');
+    const analysisResult = document.getElementById('analysisResult');
+    const scoreBtn = document.getElementById('scoreBtn');
+    const aiOptimizeBtn = document.getElementById('aiOptimizeBtn');
+    
+    if (scoreBadge) scoreBadge.style.display = 'none';
+    if (analysisResult) analysisResult.style.display = 'none';
+    
+    if (scoreBtn) {
+        scoreBtn.classList.remove('analyzed');
+        scoreBtn.classList.remove('btn-secondary');
+        scoreBtn.classList.add('btn-outline');
+        scoreBtn.removeEventListener('click', openScoreAnalysisTab);
+        scoreBtn.addEventListener('click', handleFeedbackScore);
+    }
+    
+    if (aiOptimizeBtn) {
+        aiOptimizeBtn.disabled = true;
+    }
+    
+    // 분석 결과 텍스트 숨김
+    hideAnalysisResults();
+    
+    // 점수 상세 진단 탭 닫기 (클래스 제거로 처리)
+    closeScoreAnalysisTab();
+}
+
+// 피드백 히스토리 로드
+async function loadFeedbackHistory() {
+    try {
+        if (supabase) {
+            const { data, error } = await supabase
+                .from('feedback')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(5);
+
+            if (error) {
+                console.error('Supabase 로드 오류:', error);
+                return;
+            }
+
+            console.log('최근 피드백:', data);
+        }
+    } catch (error) {
+        console.error('피드백 히스토리 로드 오류:', error);
+    }
+}
+
+// 알림 표시
+function showNotification(message, type = 'info') {
+    // 기존 알림 제거
+    const existingNotification = document.querySelector('.notification');
+    if (existingNotification) {
+        existingNotification.remove();
+    }
+
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <div class="notification-content">
+            <span class="notification-icon">${getNotificationIcon(type)}</span>
+            <span class="notification-message">${message}</span>
+            <button class="notification-close" onclick="this.parentElement.parentElement.remove()">×</button>
+        </div>
+    `;
+
+    // 스타일 추가
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        background: ${getNotificationColor(type)};
+        color: white;
+        padding: 16px 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        animation: slideInFromRight 0.3s ease-out;
+        max-width: 400px;
+    `;
+
+    document.body.appendChild(notification);
+
+    // 자동 제거
+    setTimeout(() => {
+        if (notification.parentElement) {
+            notification.style.animation = 'slideOutToRight 0.3s ease-in forwards';
+            setTimeout(() => notification.remove(), 300);
+        }
+    }, 5000);
+}
+
+// 알림 아이콘 반환
+function getNotificationIcon(type) {
+    switch (type) {
+        case 'success': return '✅';
+        case 'error': return '❌';
+        case 'warning': return '⚠️';
+        default: return 'ℹ️';
+    }
+}
+
+// 알림 색상 반환
+function getNotificationColor(type) {
+    switch (type) {
+        case 'success': return '#28a745';
+        case 'error': return '#dc3545';
+        case 'warning': return '#ffc107';
+        default: return '#17a2b8';
+    }
+}
+
+// 로딩 표시
+function showLoading(show = true) {
+    let loader = document.querySelector('.loading-overlay');
+    
+    if (show && !loader) {
+        loader = document.createElement('div');
+        loader.className = 'loading-overlay';
+        loader.innerHTML = `
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+                <p>처리 중...</p>
+            </div>
+        `;
+        
+        loader.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        `;
+        
+        document.body.appendChild(loader);
+    } else if (!show && loader) {
+        loader.remove();
+    }
+} 
