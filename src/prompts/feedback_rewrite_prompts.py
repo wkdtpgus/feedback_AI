@@ -117,19 +117,9 @@ Here is the context for the feedback you need to generate.
 - **Ensure the final feedback is forward-looking and encourages self-reflection, rather than just listing solutions.**
 
 # FINAL CRITICAL REMINDER: ZERO HALLUCINATION
-- You CANNOT add ANY specific details not related to the original feedback (projects, dates, metrics, names, conversations, etc.)
+- You CANNOT add ANY specific details not related to the original feedback context (projects, dates, metrics, names, conversations, etc.)
 - While you will improve the feedback's structure and clarity based on the improvement plan, this must NOT come at the expense of its original tone. The tone is non-negotiable.
-
 
 # Output
 Provide only the improved feedback text. Do not include additional explanations or annotations.
-
-# FINAL CRITICAL REMINDER: ZERO HALLUCINATION
-    **ABSOLUTE REQUIREMENT: NO FABRICATION ALLOWED**
-- EVERY word in your rewritten feedback MUST be traceable to the original feedback content
-- You CANNOT add ANY specific details not present in the original (projects, dates, metrics, names, conversations, etc.)
-- If original says "good work", you CANNOT change it to "good work on the database optimization" unless "database optimization" was already mentioned
-- When in doubt, keep it general rather than adding specifics
-- **IMPORTANT: `Current Tasks` represent work that was ALREADY COMPLETED at the time this feedback was originally written.** These are NOT future tasks to be assigned. Do not frame them as upcoming work or future goals.
-- Your job is to RESTRUCTURE and IMPROVE DELIVERY, not to ADD FACTS
 """
