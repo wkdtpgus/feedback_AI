@@ -12,7 +12,13 @@ const state = {
     aiOptimizationEnabled: false,
     feedbackScore: null,
     scoreAnalysisData: null,
-    isScoreAnalyzed: false
+    isScoreAnalyzed: false,
+    // AI 추천 관련
+    hasFeedbackContent: false,
+    hasSelectedTasks: false,
+    recommendationTimer: null,
+    isRecommendationShown: false,
+    lastActivityTime: Date.now()
 };
 
 // DOM 로드 완료 후 초기화
@@ -48,6 +54,14 @@ function setupEventListeners() {
         recipientSelect.addEventListener('change', handleRecipientChange);
     }
 
+    // 피드백 내용 입력 감지
+    const feedbackContent = document.getElementById('feedbackContent');
+    if (feedbackContent) {
+        feedbackContent.addEventListener('input', handleFeedbackContentChange);
+        feedbackContent.addEventListener('focus', resetRecommendationTimer);
+        feedbackContent.addEventListener('blur', startRecommendationTimer);
+    }
+
     // 태그 선택 이벤트
     setupTagSelection();
 
@@ -71,6 +85,9 @@ function setupEventListeners() {
 
     // 점수 상세 진단 탭
     setupScoreAnalysisTab();
+
+    // 전역 활동 감지
+    setupActivityDetection();
 }
 
 // 핵심가치 선택 이벤트 설정
@@ -216,6 +233,11 @@ function handleTaskAction(e) {
             
             removeFromArray(state.selectedTasks, taskLabel);
         }
+
+        // 업무내역 선택 상태 업데이트
+        state.hasSelectedTasks = state.selectedTasks.length > 0;
+        checkRecommendationConditions();
+        resetRecommendationTimer();
 
         console.log('선택된 태스크:', state.selectedTasks);
     }
@@ -1174,6 +1196,223 @@ function getNotificationColor(type) {
         case 'warning': return '#ffc107';
         default: return '#17a2b8';
     }
+}
+
+// 피드백 내용 입력 변화 감지
+function handleFeedbackContentChange(e) {
+    const content = e.target.value;
+    state.hasFeedbackContent = content.trim().length > 0;
+    
+    // 활동 시간 업데이트
+    state.lastActivityTime = Date.now();
+    
+    // 추천 조건 확인
+    checkRecommendationConditions();
+    
+    // 타이머 재시작
+    resetRecommendationTimer();
+}
+
+// 추천 타이머 리셋
+function resetRecommendationTimer() {
+    if (state.recommendationTimer) {
+        clearTimeout(state.recommendationTimer);
+        state.recommendationTimer = null;
+    }
+    
+    // 추천이 이미 표시되어 있다면 숨기기
+    if (state.isRecommendationShown) {
+        hideRecommendations();
+    }
+}
+
+// 추천 타이머 시작
+function startRecommendationTimer() {
+    // 조건이 만족되는 경우에만 타이머 시작
+    if (state.hasFeedbackContent && state.hasSelectedTasks && !state.isRecommendationShown) {
+        state.recommendationTimer = setTimeout(() => {
+            showAiRecommendations();
+        }, 3000); // 3초 후 추천 표시
+    }
+}
+
+// 전역 활동 감지 설정
+function setupActivityDetection() {
+    // 클릭 감지만 (마우스 움직임이나 호버는 제외)
+    document.addEventListener('click', () => {
+        state.lastActivityTime = Date.now();
+        if (state.isRecommendationShown) {
+            resetRecommendationTimer();
+        }
+    });
+    
+    // 키보드 입력 감지 (실제 타이핑 활동)
+    document.addEventListener('keydown', () => {
+        state.lastActivityTime = Date.now();
+        if (state.isRecommendationShown) {
+            resetRecommendationTimer();
+        }
+    });
+}
+
+// 추천 조건 확인
+function checkRecommendationConditions() {
+    const shouldShowRecommendation = state.hasFeedbackContent && state.hasSelectedTasks;
+    
+    if (shouldShowRecommendation && !state.isRecommendationShown) {
+        // 조건이 만족되면 타이머 시작
+        resetRecommendationTimer();
+        startRecommendationTimer();
+    } else if (!shouldShowRecommendation && state.isRecommendationShown) {
+        // 조건이 만족되지 않으면 추천 숨기기
+        hideRecommendations();
+    }
+}
+
+// AI 추천 표시
+function showAiRecommendations() {
+    if (state.isRecommendationShown) return;
+    
+    console.log('AI 추천 표시 시작');
+    
+    // 추천할 핵심가치 결정 (예시 로직)
+    const recommendedValues = getSmartRecommendations();
+    
+    // 추천 표시
+    recommendedValues.forEach(value => {
+        // 강점 영역에서 추천
+        const strengthOption = document.querySelector(`.strength-option input[value="${value}"]`);
+        if (strengthOption && !strengthOption.checked && !strengthOption.disabled) {
+            const optionItem = strengthOption.closest('.option-item');
+            if (optionItem) {
+                optionItem.classList.add('recommended');
+                
+                // 툴팁 추가
+                addRecommendationTooltip(optionItem, '피드백 내용을 기반으로 AI가 추천하는 핵심가치입니다');
+            }
+        }
+        
+        // 개선 영역에서도 추천 (다른 값으로)
+        const improvementOption = document.querySelector(`.improvement-option input[value="${value}"]`);
+        if (improvementOption && !improvementOption.checked && !improvementOption.disabled) {
+            const optionItem = improvementOption.closest('.option-item');
+            if (optionItem) {
+                optionItem.classList.add('recommended');
+                
+                // 툴팁 추가
+                addRecommendationTooltip(optionItem, '업무 내역을 기반으로 AI가 추천하는 개선 영역입니다');
+            }
+        }
+    });
+    
+    state.isRecommendationShown = true;
+    
+    // 알림 표시
+    showNotification('AI가 핵심가치를 추천하고 있습니다! 반짝이는 버튼을 확인해보세요.', 'info');
+}
+
+// 스마트 추천 로직
+function getSmartRecommendations() {
+    const feedbackContent = document.getElementById('feedbackContent').value.toLowerCase();
+    const recommendations = [];
+    
+    // 피드백 내용 분석 기반 추천
+    if (feedbackContent.includes('협업') || feedbackContent.includes('팀') || feedbackContent.includes('함께')) {
+        recommendations.push('협동');
+    }
+    
+    if (feedbackContent.includes('리드') || feedbackContent.includes('이끌') || feedbackContent.includes('주도')) {
+        recommendations.push('리더십');
+    }
+    
+    if (feedbackContent.includes('배려') || feedbackContent.includes('도움') || feedbackContent.includes('친절')) {
+        recommendations.push('배려심');
+    }
+    
+    if (feedbackContent.includes('도전') || feedbackContent.includes('새로운') || feedbackContent.includes('시도')) {
+        recommendations.push('도전');
+    }
+    
+    // 선택된 업무 기반 추가 추천 (기본값)
+    if (recommendations.length === 0) {
+        recommendations.push('협동', '배려심');
+    }
+    
+    return recommendations.slice(0, 2); // 최대 2개 추천
+}
+
+// 추천 툴팁 추가
+function addRecommendationTooltip(element, message) {
+    // 기존 툴팁 제거
+    const existingTooltip = element.querySelector('.recommendation-tooltip');
+    if (existingTooltip) {
+        existingTooltip.remove();
+    }
+    
+    const tooltip = document.createElement('div');
+    tooltip.className = 'recommendation-tooltip';
+    tooltip.textContent = message;
+    
+    // 툴팁 스타일
+    tooltip.style.cssText = `
+        position: absolute;
+        top: -40px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #212529;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        white-space: nowrap;
+        z-index: 1000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+    `;
+    
+    element.style.position = 'relative';
+    element.appendChild(tooltip);
+    
+    // 호버 이벤트
+    element.addEventListener('mouseenter', () => {
+        tooltip.style.opacity = '1';
+    });
+    
+    element.addEventListener('mouseleave', () => {
+        tooltip.style.opacity = '0';
+    });
+}
+
+// 추천 숨기기
+function hideRecommendations() {
+    // 모든 추천 클래스 제거
+    document.querySelectorAll('.option-item.recommended').forEach(item => {
+        item.classList.remove('recommended');
+        
+        // 툴팁 제거
+        const tooltip = item.querySelector('.recommendation-tooltip');
+        if (tooltip) {
+            tooltip.remove();
+        }
+    });
+    
+    state.isRecommendationShown = false;
+    
+    // 타이머 제거
+    if (state.recommendationTimer) {
+        clearTimeout(state.recommendationTimer);
+        state.recommendationTimer = null;
+    }
+}
+
+// 분석 결과 숨기기 함수 추가
+function hideAnalysisResults() {
+    const strengthText = document.getElementById('strengthAnalysisText');
+    const improvementText = document.getElementById('improvementAnalysisText');
+    
+    if (strengthText) strengthText.style.display = 'none';
+    if (improvementText) improvementText.style.display = 'none';
 }
 
 // 로딩 표시
