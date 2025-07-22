@@ -18,7 +18,8 @@ const state = {
     hasSelectedTasks: false,
     recommendationTimer: null,
     isRecommendationShown: false,
-    lastActivityTime: Date.now()
+    lastActivityTime: Date.now(),
+    lastFeedbackContent: '', // 마지막 피드백 내용 저장
 };
 
 // DOM 로드 완료 후 초기화
@@ -59,7 +60,10 @@ function setupEventListeners() {
     if (feedbackContent) {
         feedbackContent.addEventListener('input', handleFeedbackContentChange);
         feedbackContent.addEventListener('focus', resetRecommendationTimer);
-        feedbackContent.addEventListener('blur', startRecommendationTimer);
+        feedbackContent.addEventListener('blur', () => {
+            console.log('텍스트 영역 blur 이벤트 발생');
+            checkRecommendationConditions();
+        });
     }
 
     // 태그 선택 이벤트
@@ -215,6 +219,7 @@ function handleTaskAction(e) {
         const action = e.target.getAttribute('data-action');
         const taskItem = e.target.closest('.task-item');
         const taskLabel = taskItem.querySelector('.task-label').textContent;
+        const previousTasksCount = state.selectedTasks.length;
 
         if (action === 'add') {
             taskItem.classList.add('selected');
@@ -235,9 +240,16 @@ function handleTaskAction(e) {
         }
 
         // 업무내역 선택 상태 업데이트
+        const previousHasSelectedTasks = state.hasSelectedTasks;
         state.hasSelectedTasks = state.selectedTasks.length > 0;
+        
+        // 업무내역이 실제로 변경되었을 때만 추천 숨기기
+        if ((previousTasksCount !== state.selectedTasks.length || previousHasSelectedTasks !== state.hasSelectedTasks) && state.isRecommendationShown) {
+            hideRecommendations();
+        }
+        
         checkRecommendationConditions();
-        resetRecommendationTimer();
+        // 태스크 선택/해제 시에는 즉시 타이머 시작하지 않음 (조건 만족 시 자동 시작)
 
         console.log('선택된 태스크:', state.selectedTasks);
     }
@@ -1030,7 +1042,34 @@ function demoRecommendedValues() {
 
 // 전역 함수로 노출 (테스트용)
 window.showRecommendedValues = showRecommendedValues;
-window.demoRecommendedValues = demoRecommendedValues; 
+window.demoRecommendedValues = demoRecommendedValues;
+
+// 디버깅용 함수들
+window.debugRecommendation = function() {
+    console.log('=== 추천 시스템 디버깅 ===');
+    console.log('현재 상태:', {
+        hasFeedbackContent: state.hasFeedbackContent,
+        hasSelectedTasks: state.hasSelectedTasks,
+        isRecommendationShown: state.isRecommendationShown,
+        recommendationTimer: !!state.recommendationTimer
+    });
+    
+    const feedbackContent = document.getElementById('feedbackContent').value;
+    console.log('피드백 내용:', feedbackContent);
+    console.log('선택된 태스크:', state.selectedTasks);
+    
+    // 강제 추천 표시
+    console.log('강제 추천 시작...');
+    showAiRecommendations();
+};
+
+window.forceStartTimer = function() {
+    console.log('강제 타이머 시작...');
+    state.hasFeedbackContent = true;
+    state.hasSelectedTasks = true;
+    state.isRecommendationShown = false;
+    startRecommendationTimer();
+}; 
 
 // 추천 핵심가치 가져오기
 function getRecommendedValues(analysisData) {
@@ -1201,38 +1240,57 @@ function getNotificationColor(type) {
 // 피드백 내용 입력 변화 감지
 function handleFeedbackContentChange(e) {
     const content = e.target.value;
-    state.hasFeedbackContent = content.trim().length > 0;
+    const trimmedContent = content.trim();
+    state.hasFeedbackContent = trimmedContent.length > 0;
     
     // 활동 시간 업데이트
     state.lastActivityTime = Date.now();
     
+    // 피드백 내용이 실제로 의미있게 변경되었을 때만 추천 숨기기
+    // (단순 공백 추가/제거나 한 글자 변경은 무시)
+    const contentChanged = Math.abs(trimmedContent.length - state.lastFeedbackContent.length) > 5 || 
+                          (trimmedContent !== state.lastFeedbackContent && trimmedContent.length > 10);
+    
+    if (contentChanged && state.isRecommendationShown) {
+        hideRecommendations();
+        state.lastFeedbackContent = trimmedContent;
+    }
+    
     // 추천 조건 확인
     checkRecommendationConditions();
     
-    // 타이머 재시작
-    resetRecommendationTimer();
+    // 타이핑 중에는 타이머를 리셋하지 않음 (blur 시에만 타이머 시작)
 }
 
-// 추천 타이머 리셋
+// 추천 타이머 리셋 (타이머만 취소, 추천은 유지)
 function resetRecommendationTimer() {
     if (state.recommendationTimer) {
+        console.log('기존 타이머 취소');
         clearTimeout(state.recommendationTimer);
         state.recommendationTimer = null;
     }
     
-    // 추천이 이미 표시되어 있다면 숨기기
-    if (state.isRecommendationShown) {
-        hideRecommendations();
-    }
+    // 추천이 표시되어 있을 때는 타이머만 제거하고 추천은 유지
+    // (피드백 내용이나 업무 변경시에만 hideRecommendations 호출)
 }
 
 // 추천 타이머 시작
 function startRecommendationTimer() {
     // 조건이 만족되는 경우에만 타이머 시작
+    console.log('startRecommendationTimer 호출:', {
+        hasFeedbackContent: state.hasFeedbackContent,
+        hasSelectedTasks: state.hasSelectedTasks,
+        isRecommendationShown: state.isRecommendationShown
+    });
+    
     if (state.hasFeedbackContent && state.hasSelectedTasks && !state.isRecommendationShown) {
+        console.log('3초 타이머 시작!');
         state.recommendationTimer = setTimeout(() => {
+            console.log('타이머 완료 - AI 추천 표시');
             showAiRecommendations();
         }, 3000); // 3초 후 추천 표시
+    } else {
+        console.log('타이머 시작 조건 불만족');
     }
 }
 
@@ -1241,17 +1299,17 @@ function setupActivityDetection() {
     // 클릭 감지만 (마우스 움직임이나 호버는 제외)
     document.addEventListener('click', () => {
         state.lastActivityTime = Date.now();
-        if (state.isRecommendationShown) {
-            resetRecommendationTimer();
-        }
+        // 추천이 표시된 상태에서는 단순 클릭으로 추천을 숨기지 않음
+        // 타이머만 리셋
+        resetRecommendationTimer();
     });
     
     // 키보드 입력 감지 (실제 타이핑 활동)
     document.addEventListener('keydown', () => {
         state.lastActivityTime = Date.now();
-        if (state.isRecommendationShown) {
-            resetRecommendationTimer();
-        }
+        // 추천이 표시된 상태에서는 단순 키보드 입력으로 추천을 숨기지 않음
+        // 타이머만 리셋
+        resetRecommendationTimer();
     });
 }
 
@@ -1259,12 +1317,24 @@ function setupActivityDetection() {
 function checkRecommendationConditions() {
     const shouldShowRecommendation = state.hasFeedbackContent && state.hasSelectedTasks;
     
+    console.log('추천 조건 확인:', {
+        hasFeedbackContent: state.hasFeedbackContent,
+        hasSelectedTasks: state.hasSelectedTasks,
+        shouldShowRecommendation: shouldShowRecommendation,
+        isRecommendationShown: state.isRecommendationShown
+    });
+    
     if (shouldShowRecommendation && !state.isRecommendationShown) {
-        // 조건이 만족되면 타이머 시작
-        resetRecommendationTimer();
-        startRecommendationTimer();
+        // 조건이 만족되고 타이머가 없을 때만 새 타이머 시작
+        if (!state.recommendationTimer) {
+            console.log('추천 타이머 시작 중...');
+            startRecommendationTimer();
+        } else {
+            console.log('타이머가 이미 실행 중임');
+        }
     } else if (!shouldShowRecommendation && state.isRecommendationShown) {
         // 조건이 만족되지 않으면 추천 숨기기
+        console.log('추천 조건 불만족으로 추천 숨김');
         hideRecommendations();
     }
 }
@@ -1275,37 +1345,56 @@ function showAiRecommendations() {
     
     console.log('AI 추천 표시 시작');
     
-    // 추천할 핵심가치 결정 (예시 로직)
-    const recommendedValues = getSmartRecommendations();
+    // 추천할 핵심가치 결정
+    const recommendations = getSmartRecommendations();
     
-    // 추천 표시
-    recommendedValues.forEach(value => {
-        // 강점 영역에서 추천
-        const strengthOption = document.querySelector(`.strength-option input[value="${value}"]`);
-        if (strengthOption && !strengthOption.checked && !strengthOption.disabled) {
-            const optionItem = strengthOption.closest('.option-item');
-            if (optionItem) {
-                optionItem.classList.add('recommended');
-                
-                // 툴팁 추가
-                addRecommendationTooltip(optionItem, '피드백 내용을 기반으로 AI가 추천하는 핵심가치입니다');
+    // 강점 영역 추천 표시
+    if (recommendations.strengths && recommendations.strengths.length > 0) {
+        recommendations.strengths.forEach(value => {
+            const strengthOption = document.querySelector(`.strength-option input[value="${value}"]`);
+            if (strengthOption && !strengthOption.checked && !strengthOption.disabled) {
+                const optionItem = strengthOption.closest('.option-item');
+                if (optionItem) {
+                    optionItem.classList.add('recommended');
+                }
             }
-        }
+        });
         
-        // 개선 영역에서도 추천 (다른 값으로)
-        const improvementOption = document.querySelector(`.improvement-option input[value="${value}"]`);
-        if (improvementOption && !improvementOption.checked && !improvementOption.disabled) {
-            const optionItem = improvementOption.closest('.option-item');
-            if (optionItem) {
-                optionItem.classList.add('recommended');
-                
-                // 툴팁 추가
-                addRecommendationTooltip(optionItem, '업무 내역을 기반으로 AI가 추천하는 개선 영역입니다');
-            }
+        // 강점 분석 텍스트 표시
+        const strengthText = document.getElementById('strengthAnalysisText');
+        if (strengthText) {
+            strengthText.textContent = `핵심가치 분석 결과, ${recommendations.strengths.join(', ')}이(가) 돋보입니다.`;
+            strengthText.style.display = 'block';
         }
-    });
+    }
+    
+    // 개선 영역 추천 표시
+    if (recommendations.improvements && recommendations.improvements.length > 0) {
+        recommendations.improvements.forEach(value => {
+            const improvementOption = document.querySelector(`.improvement-option input[value="${value}"]`);
+            if (improvementOption && !improvementOption.checked && !improvementOption.disabled) {
+                const optionItem = improvementOption.closest('.option-item');
+                if (optionItem) {
+                    optionItem.classList.add('recommended');
+                }
+            }
+        });
+        
+        // 개선 분석 텍스트 표시
+        const improvementText = document.getElementById('improvementAnalysisText');
+        if (improvementText) {
+            improvementText.textContent = `핵심가치 분석 결과, ${recommendations.improvements.join(', ')}을(를) 개선할 수 있습니다.`;
+            improvementText.style.display = 'block';
+        }
+    }
     
     state.isRecommendationShown = true;
+    
+    // 현재 피드백 내용 저장 (추천 기준점으로 사용)
+    const feedbackContent = document.getElementById('feedbackContent');
+    if (feedbackContent) {
+        state.lastFeedbackContent = feedbackContent.value.trim();
+    }
     
     // 알림 표시
     showNotification('AI가 핵심가치를 추천하고 있습니다! 반짝이는 버튼을 확인해보세요.', 'info');
@@ -1314,74 +1403,48 @@ function showAiRecommendations() {
 // 스마트 추천 로직
 function getSmartRecommendations() {
     const feedbackContent = document.getElementById('feedbackContent').value.toLowerCase();
-    const recommendations = [];
+    const strengths = [];
+    const improvements = [];
     
     // 피드백 내용 분석 기반 추천
     if (feedbackContent.includes('협업') || feedbackContent.includes('팀') || feedbackContent.includes('함께')) {
-        recommendations.push('협동');
+        strengths.push('협동');
     }
     
     if (feedbackContent.includes('리드') || feedbackContent.includes('이끌') || feedbackContent.includes('주도')) {
-        recommendations.push('리더십');
+        strengths.push('리더십');
     }
     
     if (feedbackContent.includes('배려') || feedbackContent.includes('도움') || feedbackContent.includes('친절')) {
-        recommendations.push('배려심');
+        strengths.push('배려심');
     }
     
     if (feedbackContent.includes('도전') || feedbackContent.includes('새로운') || feedbackContent.includes('시도')) {
-        recommendations.push('도전');
+        strengths.push('도전');
     }
     
-    // 선택된 업무 기반 추가 추천 (기본값)
-    if (recommendations.length === 0) {
-        recommendations.push('협동', '배려심');
+    // 개선점 추천 로직 (부족하거나 향상이 필요한 부분)
+    if (feedbackContent.includes('부족') || feedbackContent.includes('개선') || feedbackContent.includes('향상')) {
+        if (feedbackContent.includes('소통') || feedbackContent.includes('의사표현')) {
+            improvements.push('협동');
+        }
+        if (feedbackContent.includes('주도성') || feedbackContent.includes('적극성')) {
+            improvements.push('리더십');
+        }
     }
     
-    return recommendations.slice(0, 2); // 최대 2개 추천
-}
-
-// 추천 툴팁 추가
-function addRecommendationTooltip(element, message) {
-    // 기존 툴팁 제거
-    const existingTooltip = element.querySelector('.recommendation-tooltip');
-    if (existingTooltip) {
-        existingTooltip.remove();
+    // 기본 추천값 (분석 내용이 없는 경우)
+    if (strengths.length === 0) {
+        strengths.push('배려심');
+    }
+    if (improvements.length === 0) {
+        improvements.push('리더십');
     }
     
-    const tooltip = document.createElement('div');
-    tooltip.className = 'recommendation-tooltip';
-    tooltip.textContent = message;
-    
-    // 툴팁 스타일
-    tooltip.style.cssText = `
-        position: absolute;
-        top: -40px;
-        left: 50%;
-        transform: translateX(-50%);
-        background: #212529;
-        color: white;
-        padding: 8px 12px;
-        border-radius: 6px;
-        font-size: 12px;
-        white-space: nowrap;
-        z-index: 1000;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.3s ease;
-    `;
-    
-    element.style.position = 'relative';
-    element.appendChild(tooltip);
-    
-    // 호버 이벤트
-    element.addEventListener('mouseenter', () => {
-        tooltip.style.opacity = '1';
-    });
-    
-    element.addEventListener('mouseleave', () => {
-        tooltip.style.opacity = '0';
-    });
+    return {
+        strengths: strengths.slice(0, 2), // 최대 2개
+        improvements: improvements.slice(0, 2) // 최대 2개
+    };
 }
 
 // 추천 숨기기
@@ -1389,13 +1452,14 @@ function hideRecommendations() {
     // 모든 추천 클래스 제거
     document.querySelectorAll('.option-item.recommended').forEach(item => {
         item.classList.remove('recommended');
-        
-        // 툴팁 제거
-        const tooltip = item.querySelector('.recommendation-tooltip');
-        if (tooltip) {
-            tooltip.remove();
-        }
     });
+    
+    // 분석 텍스트 숨기기
+    const strengthText = document.getElementById('strengthAnalysisText');
+    const improvementText = document.getElementById('improvementAnalysisText');
+    
+    if (strengthText) strengthText.style.display = 'none';
+    if (improvementText) improvementText.style.display = 'none';
     
     state.isRecommendationShown = false;
     
