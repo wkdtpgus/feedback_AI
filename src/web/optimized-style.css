@@ -80,9 +80,6 @@ body {
     transition: opacity 0.2s ease-in-out;
 }
 
-
-
-
 .score-analysis-tab .analysis-header {
     margin-bottom: 24px;
 }
@@ -231,20 +228,47 @@ body {
     z-index: 11;
 }
 
+.feedback-actions .btn-primary,
+.feedback-actions .btn-secondary {
+    height: 24px;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 400;
+    border-radius: 8px;
+}
+
 .feedback-actions .btn-primary {
     background: #3b82f6;
     color: white;
     border: none;
-    padding: 8px 16px;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: 400;
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
 .feedback-actions .btn-primary:hover {
     background: #2563eb;
+}
+
+.feedback-actions .btn-secondary {
+    background: white;
+    color: #495057;
+    border: 1px solid #dee2e6;
+}
+
+.feedback-actions .btn-secondary:hover {
+    background-color: #f8f9fa;
+}
+
+.feedback-actions .btn-secondary:disabled {
+    background-color: #f1f3f5;
+    color: #adb5bd;
+    border-color: #e9ecef;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.feedback-actions .btn-secondary:disabled:hover {
+    background-color: #f1f3f5;
 }
 
 /* AI 토글 섹션 */
@@ -420,23 +444,38 @@ body {
 
 /* AI 분석 텍스트 스타일 */
 .ai-analysis-text {
-    padding: 2px 4px;
-    border-radius: 8px;
+    display: none; /* 기본적으로 숨김 */
+    padding: 2px 0px;
     font-size: 10px;
     font-weight: 400;
     animation: slideInFadeIn 0.5s ease-out;
     white-space: nowrap;
+    color: #6b7280;
     flex-shrink: 0;
+    align-self: center;
 }
 
-/* 강점 분석 텍스트 (파란색) */
-.ai-analysis-text:not(.improvement-analysis) {
-    color: #1864ab;
+/* AI 분석 텍스트가 표시될 때 */
+.ai-analysis-text.show {
+    display: block;
 }
 
-/* 개선점 분석 텍스트 (빨간색) */
-.ai-analysis-text.improvement-analysis {
-    color: #c92a2a;
+/* 강점 분석 텍스트 - 색상만 지정 */
+#strengthAnalysisText {
+    color: #2563eb;
+}
+
+/* 개선점 분석 텍스트 - 색상만 지정 */
+#improvementAnalysisText {
+    color: #dc2626;
+}
+
+/* 개선점 섹션 컨테이너 강제 적용 */
+.question-section .options-container {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 12px !important;
 }
 
 @keyframes slideInFadeIn {
@@ -450,11 +489,20 @@ body {
     }
 }
 
-/* 옵션 컨테이너 - 버튼과 분석 텍스트를 나란히 배치 */
+/* 옵션 컨테이너 - 인라인 레이아웃 */
 .options-container {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap;
+    gap: 12px;
+    flex-direction: row !important;
+}
+
+/* 옵션 로우 - 버튼들을 그룹으로 묶기 */
+.options-row {
     display: flex;
+    gap: 4px;
     align-items: center;
-    gap: 16px;
     flex-wrap: wrap;
 }
 
@@ -471,12 +519,6 @@ body {
     }
 }
 
-.options-row {
-    display: flex;
-    gap: 4px; /* 버튼 사이 간격 줄이기 */
-    align-items: center;
-    flex-wrap: wrap;
-}
 
 .option-item {
     display: flex;
@@ -543,44 +585,15 @@ body {
     border-width: 1px;
 }
 
-/* 추천 효과 스타일 */
-.option-item.recommended {
-    animation: shimmer 2s infinite;
-    position: relative;
-    overflow: hidden;
-}
-
-.option-item.recommended::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
-    animation: shimmerSlide 2s infinite;
-}
-
+/* 추천 효과 스타일 (그림자만) */
 .strength-option.recommended {
     border-color: #3b82f6;
-    border-width: 2px;
-    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.3);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
 }
 
 .improvement-option.recommended {
     border-color: #ef4444;
-    border-width: 2px;
-    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.3);
-}
-
-@keyframes shimmer {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.8; }
-}
-
-@keyframes shimmerSlide {
-    0% { left: -100%; }
-    100% { left: 100%; }
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.4);
 }
 
 /* 비활성화 상태 */
@@ -652,75 +665,11 @@ body {
     color: #fa5252;
 }
 
-/* 추천된 핵심가치 반짝거리는 효과 */
-.tag.recommended,
-.option-item.recommended {
-    position: relative;
-    background: #f3f4f4 !important;
-    border: 1px solid #ccdff1 !important;
-    color: #212529 !important;
-    overflow: visible;
-    animation: tagPulse 2s ease-in-out infinite;
-}
-
-.tag.recommended::before,
-.option-item.recommended::before {
-    content: '';
-    position: absolute;
-    top: -2px;
-    left: -2px;
-    right: -2px;
-    bottom: -2px;
-    background: #228be6;
-    opacity: 0.36;
-    border-radius: 18px;
-    animation: shimmerGlow 2s ease-in-out infinite;
-    z-index: -1;
-}
-
-/* 개선 영역 추천 효과 */
-.improvement-option.recommended {
-    background: #f3f2f2 !important;
-    border: 1px solid #ffbdbd !important;
-}
-
-.improvement-option.recommended::before {
-    background: #fa5252;
-    opacity: 0.38;
-}
-
-@keyframes shimmerGlow {
-    0%, 100% {
-        transform: scale(1);
-        opacity: 0.36;
-        box-shadow: 0 0 0 0 rgba(34, 139, 230, 0.4);
-    }
-    50% {
-        transform: scale(1.05);
-        opacity: 0.6;
-        box-shadow: 0 0 0 4px rgba(34, 139, 230, 0.2);
-    }
-}
-
-@keyframes tagPulse {
-    0%, 100% {
-        transform: scale(1);
-    }
-    50% {
-        transform: scale(1.02);
-    }
-}
-
 /* 추천 태그가 선택될 때의 상태 */
 .tag.recommended.selected {
     background: rgba(34, 139, 230, 0.1) !important;
     border-color: #228be6 !important;
     color: #228be6 !important;
-}
-
-.tag.recommended.selected::before {
-    animation: none;
-    opacity: 0;
 }
 
 /* 태스크 패널 */

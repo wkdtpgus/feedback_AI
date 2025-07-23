@@ -44,7 +44,9 @@
 높을 수 있습니다. 필수 정보만 요청하고 단계를 줄이면 사용자 경험이
 개선될 것 같습니다."></textarea>
                     </div>
-                    
+                    <div class="score-badge" id="scoreBadge" style="display: none;">
+                        <span class="score-value" id="scoreValue"></span>
+                    </div>
                     <!-- 피드백 액션 버튼 -->
                     <div class="feedback-actions">
                         <button class="btn-primary" id="scoreBtn">
@@ -67,52 +69,56 @@
                     <!-- 대상자 강점 질문 -->
                     <div class="question-section">
                         <h4>대상자의 강점은 무엇인가요? <span class="subtitle">(복수선택 가능)</span></h4>
-                        <div class="options-row">
-                            <label class="option-item strength-option">
-                                <input type="checkbox" name="strength" value="도전">
-                                <span class="option-text">도전</span>
-                            </label>
-                            <label class="option-item strength-option">
-                                <input type="checkbox" name="strength" value="협동">
-                                <span class="option-text">협동</span>
-                            </label>
-                            <label class="option-item strength-option">
-                                <input type="checkbox" name="strength" value="배려심">
-                                <span class="option-text">배려심</span>
-                            </label>
-                            <label class="option-item strength-option">
-                                <input type="checkbox" name="strength" value="리더십">
-                                <span class="option-text">리더십</span>
-                            </label>
-                        </div>
-                        <div class="ai-analysis-text" id="strengthAnalysisText" style="display: none;">
-                            핵심가치 분석 결과, 배려심이 돋보입니다.
+                        <div class="options-container">
+                            <div class="options-row">
+                                <label class="option-item strength-option">
+                                    <input type="checkbox" name="strength" value="도전">
+                                    <span class="option-text">도전</span>
+                                </label>
+                                <label class="option-item strength-option">
+                                    <input type="checkbox" name="strength" value="협동">
+                                    <span class="option-text">협동</span>
+                                </label>
+                                <label class="option-item strength-option">
+                                    <input type="checkbox" name="strength" value="배려심">
+                                    <span class="option-text">배려심</span>
+                                </label>
+                                <label class="option-item strength-option">
+                                    <input type="checkbox" name="strength" value="리더십">
+                                    <span class="option-text">리더십</span>
+                                </label>
+                            </div>
+                            <div class="ai-analysis-text" id="strengthAnalysisText" style="display: none;">
+                                핵심가치 분석 결과, 배려심이 돋보입니다.
+                            </div>
                         </div>
                     </div>
 
                     <!-- 개선 필요 부분 질문 -->
                     <div class="question-section">
                         <h4>개선이 필요해 보이는 부분은 <span class="subtitle">(복수선택 가능)</span></h4>
-                        <div class="options-row">
-                            <label class="option-item improvement-option">
-                                <input type="checkbox" name="improvement" value="도전">
-                                <span class="option-text">도전</span>
-                            </label>
-                            <label class="option-item improvement-option">
-                                <input type="checkbox" name="improvement" value="협동">
-                                <span class="option-text">협동</span>
-                            </label>
-                            <label class="option-item improvement-option">
-                                <input type="checkbox" name="improvement" value="배려심">
-                                <span class="option-text">배려심</span>
-                            </label>
-                            <label class="option-item improvement-option">
-                                <input type="checkbox" name="improvement" value="리더십">
-                                <span class="option-text">리더십</span>
-                            </label>
-                        </div>
-                        <div class="ai-analysis-text improvement-analysis" id="improvementAnalysisText" style="display: none;">
-                            핵심가치 분석 결과, 리더십을 개선할 수 있습니다.
+                        <div class="options-container">
+                            <div class="options-row">
+                                <label class="option-item improvement-option">
+                                    <input type="checkbox" name="improvement" value="도전">
+                                    <span class="option-text">도전</span>
+                                </label>
+                                <label class="option-item improvement-option">
+                                    <input type="checkbox" name="improvement" value="협동">
+                                    <span class="option-text">협동</span>
+                                </label>
+                                <label class="option-item improvement-option">
+                                    <input type="checkbox" name="improvement" value="배려심">
+                                    <span class="option-text">배려심</span>
+                                </label>
+                                <label class="option-item improvement-option">
+                                    <input type="checkbox" name="improvement" value="리더십">
+                                    <span class="option-text">리더십</span>
+                                </label>
+                            </div>
+                            <div class="ai-analysis-text improvement-analysis" id="improvementAnalysisText" style="display: none;">
+                                핵심가치 분석 결과, 리더십을 개선할 수 있습니다.
+                            </div>
                         </div>
                     </div>
                 </div>

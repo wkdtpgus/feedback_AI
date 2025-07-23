@@ -353,8 +353,8 @@ function initializeDefaultSelections() {
     state.selectedImprovements = [];
 
     // 분석 결과 텍스트 숨기기
-    document.getElementById('strengthAnalysisText').style.display = 'none';
-    document.getElementById('improvementAnalysisText').style.display = 'none';
+    document.getElementById('strengthAnalysisText').classList.remove('show');
+    document.getElementById('improvementAnalysisText').classList.remove('show');
     
     // ai-recommended 클래스 제거
      document.querySelectorAll('.option-item.ai-recommended').forEach(item => {
@@ -424,8 +424,8 @@ function showAnalysisAndRecommendations(analysisData) {
     strengthText.textContent = `핵심가치 분석 결과, ${analysisData.recommendedStrengths.join(', ')}이(가) 돋보입니다.`;
     improvementText.textContent = `핵심가치 분석 결과, ${analysisData.recommendedImprovements.join(', ')}을(를) 개선할 수 있습니다.`;
     
-    strengthText.style.display = 'block';
-    improvementText.style.display = 'block';
+    strengthText.classList.add('show');
+    improvementText.classList.add('show');
 
     // 2. 모든 버튼에서 ai-recommended 클래스 제거
     document.querySelectorAll('.option-item.ai-recommended').forEach(item => {
@@ -1364,7 +1364,7 @@ function showAiRecommendations() {
         const strengthText = document.getElementById('strengthAnalysisText');
         if (strengthText) {
             strengthText.textContent = `핵심가치 분석 결과, ${recommendations.strengths.join(', ')}이(가) 돋보입니다.`;
-            strengthText.style.display = 'block';
+            strengthText.classList.add('show');
         }
     }
     
@@ -1384,7 +1384,7 @@ function showAiRecommendations() {
         const improvementText = document.getElementById('improvementAnalysisText');
         if (improvementText) {
             improvementText.textContent = `핵심가치 분석 결과, ${recommendations.improvements.join(', ')}을(를) 개선할 수 있습니다.`;
-            improvementText.style.display = 'block';
+            improvementText.classList.add('show');
         }
     }
     
@@ -1458,8 +1458,8 @@ function hideRecommendations() {
     const strengthText = document.getElementById('strengthAnalysisText');
     const improvementText = document.getElementById('improvementAnalysisText');
     
-    if (strengthText) strengthText.style.display = 'none';
-    if (improvementText) improvementText.style.display = 'none';
+    if (strengthText) strengthText.classList.remove('show');
+    if (improvementText) improvementText.classList.remove('show');
     
     state.isRecommendationShown = false;
     
@@ -1475,8 +1475,8 @@ function hideAnalysisResults() {
     const strengthText = document.getElementById('strengthAnalysisText');
     const improvementText = document.getElementById('improvementAnalysisText');
     
-    if (strengthText) strengthText.style.display = 'none';
-    if (improvementText) improvementText.style.display = 'none';
+    if (strengthText) strengthText.classList.remove('show');
+    if (improvementText) improvementText.classList.remove('show');
 }
 
 // 로딩 표시
