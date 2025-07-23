@@ -420,12 +420,13 @@ body {
 
 /* AI 분석 텍스트 스타일 */
 .ai-analysis-text {
-    margin-top: 12px;
     padding: 12px 16px;
     border-radius: 8px;
     font-size: 13px;
     font-weight: 500;
     animation: slideInFadeIn 0.5s ease-out;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 /* 강점 분석 텍스트 (파란색) */
@@ -453,9 +454,30 @@ body {
     }
 }
 
+/* 옵션 컨테이너 - 버튼과 분석 텍스트를 나란히 배치 */
+.options-container {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+    .options-container {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    
+    .ai-analysis-text {
+        white-space: normal;
+        width: 100%;
+    }
+}
+
 .options-row {
     display: flex;
-    gap: 8px;
+    gap: 4px; /* 버튼 사이 간격 줄이기 */
     align-items: center;
     flex-wrap: wrap;
 }
@@ -463,23 +485,15 @@ body {
 .option-item {
     display: flex;
     align-items: center;
-    gap: 6px;
-    cursor: pointer;
-}
-
-/* 핵심가치 버튼 스타일 */
-.option-item {
-    display: flex;
-    align-items: center;
     justify-content: center;
     cursor: pointer;
-    border-radius: 20px;
-    padding: 8px 16px;
+    border-radius: 16px;
+    padding: 2px 8px; /* 내부 여백을 최소화하여 글자와 테두리를 가깝게 */
     background-color: #f8f9fa;
     border: 1px solid #e9ecef;
     transition: all 0.2s ease;
     position: relative;
-    min-height: 36px;
+    min-height: 28px; /* 높이도 패딩에 맞춰 미세 조정 */
     text-align: center;
 }
 
@@ -491,7 +505,7 @@ body {
 }
 
 .option-item .option-text {
-    font-size: 14px;
+    font-size: 13px; /* 버튼 글자 크기 줄이기 */
     font-weight: 500;
     color: #495057;
     user-select: none;
@@ -530,7 +544,7 @@ body {
 .improvement-option.option-item:has(input:checked) {
     background-color: white;
     border-color: #dc3545;
-    border-width: 2px;
+    border-width: 1px;
 }
 
 /* 추천 효과 스타일 */
@@ -1379,13 +1393,18 @@ button:focus {
 
 /* 핵심가치 버튼 스타일 */
 .option-item {
-    border-radius: 20px;
-    padding: 6px 14px;
-    font-size: 14px;
-    min-height: 32px;
-    border: 1px solid #e5e7eb;
-    background-color: #f9fafb; /* 기본 배경색 */
-    color: #4b5563; /* 기본 글자색 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 16px;
+    padding: 2px 8px; /* 내부 여백을 최소화하여 글자와 테두리를 가깝게 */
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    transition: all 0.2s ease;
+    position: relative;
+    min-height: 28px; /* 높이도 패딩에 맞춰 미세 조정 */
+    text-align: center;
 }
 
 .option-item:hover {
