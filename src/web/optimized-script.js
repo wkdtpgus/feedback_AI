@@ -444,6 +444,7 @@ async function handleFeedbackScore() {
         // 결과 처리
         state.feedbackScore = result.final_score;
         state.scoreAnalysisData = result.categories;
+        state.lastScoringResponse = result; // 전체 스코어링 응답 저장 (summary 포함)
         state.isScoreAnalyzed = true;
         
         // 카테고리별 점수를 전역 변수에 저장 (차트용)
@@ -1003,11 +1004,7 @@ async function handleAiOptimize() {
         console.warn('API 연결 실패, 모의 최적화로 폴백합니다.');
         const mockResult = {
             optimized_feedback: optimizeFeedbackContent(originalContent),
-            improvements: [
-                '구체적인 개선 방향과 실행 가능한 방법을 더 명확히 제시했습니다.',
-                '상대방의 감정을 배려하며 건설적인 톤으로 수정했습니다.',
-                '개선점과 함께 구체적인 해결 방법을 함께 제시했습니다.'
-            ],
+            summary: '1. 구체적인 개선 방향과 실행 가능한 방법을 더 명확히 제시해야 합니다.\n2. 상대방의 감정을 배려하며 건설적인 톤으로 수정이 필요합니다.\n3. 개선점과 함께 구체적인 해결 방법을 함께 제시해야 합니다.',
             original_score: state.feedbackScore || 15,
             optimized_score: (state.feedbackScore || 15) + 8
         };
@@ -1030,6 +1027,33 @@ function optimizeFeedbackContent(content) {
     }
     
     return optimized;
+}
+
+// Summary 텍스트에서 개선 항목 추출 (번호가 매겨진 형태를 파싱)
+function parseSummaryToImprovements(summaryText) {
+    if (!summaryText || typeof summaryText !== 'string') {
+        return [];
+    }
+    
+    // 번호가 매겨진 항목들을 정규식으로 분리 (1., 2., 3. ... 형태)
+    const numberedItems = summaryText.split(/\n?\d+\.\s*/).filter(item => item.trim().length > 0);
+    
+    // 각 항목을 정리하고 완전한 문장으로 만들기
+    const improvements = numberedItems.map(item => {
+        let cleanedItem = item.trim();
+        
+        // 불필요한 줄바꿈 제거하고 공백 정리
+        cleanedItem = cleanedItem.replace(/\n/g, ' ').replace(/\s+/g, ' ');
+        
+        // 문장이 마침표로 끝나지 않으면 추가
+        if (!cleanedItem.endsWith('.')) {
+            cleanedItem += '.';
+        }
+        
+        return cleanedItem;
+    }).filter(item => item.length > 10); // 너무 짧은 항목 제거
+    
+    return improvements;
 }
 
 // 최적화 탭 표시
@@ -1064,11 +1088,30 @@ function showOptimizationTab(result) {
     
     // 개선 항목 리스트 생성
     improvementList.innerHTML = '';
-    const improvements = result.improvements || [
-        '구체적인 개선 방향과 실행 가능한 방법을 더 명확히 제시했습니다.',
-        '상대방의 감정을 배려하며 건설적인 톤으로 수정했습니다.',
-        '개선점과 함께 구체적인 해결 방법을 함께 제시했습니다.'
-    ];
+    
+    // 피드백 스코어링 API의 summary에서 개선 항목 가져오기
+    let improvements = [];
+    
+    if (result.improvements && Array.isArray(result.improvements)) {
+        // 배열 형태의 improvements가 있으면 사용
+        improvements = result.improvements;
+    } else if (result.summary && typeof result.summary === 'string') {
+        // summary 필드에서 개선 항목 추출 (스코어링 API에서 온 경우)
+        // 번호가 매겨진 형태 (1., 2., 3. ...)로 구성된 텍스트를 파싱
+        improvements = parseSummaryToImprovements(result.summary);
+    } else if (state.lastScoringResponse && state.lastScoringResponse.summary) {
+        // 마지막 스코어링 응답에서 summary 사용
+        improvements = parseSummaryToImprovements(state.lastScoringResponse.summary);
+    }
+    
+    // 기본 개선 항목 (위의 모든 방법이 실패한 경우)
+    if (improvements.length === 0) {
+        improvements = [
+            '구체적인 개선 방향과 실행 가능한 방법을 더 명확히 제시했습니다.',
+            '상대방의 감정을 배려하며 건설적인 톤으로 수정했습니다.',
+            '개선점과 함께 구체적인 해결 방법을 함께 제시했습니다.'
+        ];
+    }
     
     improvements.forEach((improvement, index) => {
         const improvementItem = document.createElement('div');
@@ -1590,6 +1633,7 @@ function resetForm() {
     state.aiOptimizationEnabled = false;
     state.feedbackScore = null;
     state.scoreAnalysisData = null;
+    state.lastScoringResponse = null;
     state.isScoreAnalyzed = false;
 
     // 모든 체크박스 초기화

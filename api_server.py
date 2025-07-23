@@ -85,6 +85,7 @@ class FeedbackOptimizeResponse(BaseModel):
     optimized_score: int
     comparison: list
     iterations: int
+    summary: Optional[str] = None  # 개선 항목 (스코어링에서 가져옴)
     status: str = "success"
 
 class CoreValueRecommendRequest(BaseModel):
@@ -262,6 +263,7 @@ async def optimize_feedback(request: FeedbackOptimizeRequest):
             optimized_score=final_scores.get("final_score", 0) if final_scores else 0,
             comparison=optimization_result.get("comparison_result", []),
             iterations=optimization_result.get("iteration", 0),
+            summary=scoring_response.get("improvement_plan", ""),  # 스코어링에서 받은 개선 계획 전달
             status="success"
         )
         
