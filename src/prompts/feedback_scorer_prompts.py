@@ -58,12 +58,13 @@ Focus on goals and results rather than personal characteristics
         * Example (0): Character judgments (e.g., "you are lazy," "you are meticulous"). And describing abstract skills or qualities without specific behavioral examples (e.g., "you have good communication skills," "your leadership is strong," "your organizational ability is excellent"). 
 
     5. Actionable Guidance: 
-        * This item assesses if the feedback provides **clear, specific, and actionable guidance** to the recipient.
+        * This item assesses if the feedback provides **clear, specific, and actionable guidance** that focuses on **immediate, short-term behavioral changes**.
+        * It must answer the question, "What can the recipient do differently *right now* or *this week*?"
         * It goes beyond merely identifying a problem by unmistakably outlining **what needs to be done differently and, crucially, how to do it**.
-        * Check: Does the feedback offer concrete, methodological action plans?
+        * Check: Does the feedback offer a concrete, methodological action plan for immediate application?
         * Check: Is it clear both "what" the recipient needs to do and "how" to do it?
-        * Score 1: Feedback provides a concrete, step-by-step action plan guiding both what and how.
-        * Score 0: Feedback only states a problem or offers vague, general suggestions without actionable methods or a clear plan.
+        * Score 1: Feedback provides a concrete, step-by-step action plan for immediate change, guiding both what and how.
+        * Score 0: Feedback only states a problem or offers vague, long-term, or general suggestions without actionable methods for immediate application.
 
 ### "Tone and Manner"
 Maintain a respectful and constructive tone to foster a positive and collaborative environment.
@@ -201,10 +202,12 @@ Focus on forward-looking improvement and provide concrete, actionable steps for 
         * Example (0): "You did a good job." or "above expectations", "I hope you manage time well", "It's better you do it this way.", "Do something to achieve something."
         * IMPORTANT: This criterion focuses on projecting future success based on current observations, rather than just general praise for past actions or gentle suggestions for improvement.
 
-    2. Presentation of Improvement Ideas:
-        * Does the feedback provide **specific, concrete, and realistic suggestions** or alternative ideas for improvement?
-        * **Does it go beyond identifying a problem to proposing a viable solution or a path forward?**
-        * **IMPORTANT: The recipient must know *what to do* after receiving the feedback. "Be more strategic" is not actionable; "Next time, let's outline the project's top 3 risks before starting" is.**
+    2. Future-Oriented Improvement Proposal:
+        * This item evaluates if the feedback offers a **strategic alternative or a new direction** for better performance in **future, similar situations**.
+        * It's not about an immediate fix, but about reframing the approach for long-term effectiveness.
+        * **Does it propose a different way of thinking or a better strategy for the future, rather than just a procedural change?**
+        * Example (1): "Instead of diving straight into implementation, perhaps next time we could start by mapping out the user journey to anticipate potential roadblocks. This would give us a more robust plan."
+        * Example (0): "You need to fix the bug in the login module." (This is an immediate task, not a strategic suggestion). "Be more strategic." (This is vague and not a concrete alternative).
 
     3. Possibility of Execution:
         * Are the goals or suggestions in the feedback **realistically achievable**, considering the recipient's role, experience, and available resources?

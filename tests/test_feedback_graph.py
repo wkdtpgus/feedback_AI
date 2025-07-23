@@ -5,7 +5,7 @@ from src.utils.mock_db import MOCK_CONTEXT_DB
 from src.utils.schema import FeedbackOptimizationState
 import logging
 from langchain_teddynote.messages import astream_graph
-from src.models.feedback_scorer.feedback_scorer import FeedbackScorer
+
 
 
 # Configure logging
@@ -40,21 +40,12 @@ async def test_feedback_workflow_streaming():
     }
     use_core_values = core_values_data.get("use_core_values", False)
     
-    logger.info("🔍 피드백 스코어링을 통해 improvement_plan 생성 중...")
-    scorer = FeedbackScorer(save_results=False)  # 테스트용이므로 결과 저장 안함
-    scoring_result = scorer.score_feedback(original_feedback, with_summary=True)
-    
-    if scoring_result and scoring_result.summary:
-        improvement_plan = scoring_result.summary
-        logger.info(f"✅ 스코어링 완료 - 최종 점수: {scoring_result.final_score}/30")
-        logger.info(f"📝 생성된 improvement_plan:\n{improvement_plan}")
-    else:
-        logger.warning("⚠️ 스코어링 실패, 기본 improvement_plan 사용")
-        improvement_plan = """
-        1. 피드백이 특정 업무 목표나 핵심 결과(KR)와 명확하게 연결되어 있지 않아, 수신자가 자신의 행동이 어떤 구체적인 목표 달성에 기여했는지 파악하기 어렵습니다.
-        2. 개선점에 대한 구체적인 방법론이나 단계별 실행 계획이 제시되지 않아, 수신자가 무엇을 어떻게 개선해야 할지 명확히 알기 어렵습니다.
-        3. 피드백 내용이 수신자의 과거 피드백 이력을 고려하거나 언급하지 않아, 지속적인 성장 관점에서 피드백의 연속성이 부족합니다.
-        """
+    logger.warning("⚠️ 스코어링 로직 제거됨, 기본 improvement_plan 사용")
+    improvement_plan = """
+    1. 피드백이 특정 업무 목표나 핵심 결과(KR)와 명확하게 연결되어 있지 않아, 수신자가 자신의 행동이 어떤 구체적인 목표 달성에 기여했는지 파악하기 어렵습니다.
+    2. 개선점에 대한 구체적인 방법론이나 단계별 실행 계획이 제시되지 않아, 수신자가 무엇을 어떻게 개선해야 할지 명확히 알기 어렵습니다.
+    3. 피드백 내용이 수신자의 과거 피드백 이력을 고려하거나 언급하지 않아, 지속적인 성장 관점에서 피드백의 연속성이 부족합니다.
+    """
     
     # Initial state
     initial_state: FeedbackOptimizationState = {
