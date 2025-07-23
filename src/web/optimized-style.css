@@ -191,11 +191,8 @@ body {
     box-shadow: 0 0 0 3px rgba(34, 139, 230, 0.1);
 }
 
-/* 점수 뱃지 - 피그마 디자인에 맞는 둥근 사각형 형태 */
+/* 점수 뱃지 - 피드백 액션 버튼과 일렬 배치 */
 .score-badge {
-    position: absolute;
-    bottom: 16px;
-    left: 24px;
     height: 24px;
     background: #fa5252;
     border-radius: 8px;
@@ -203,9 +200,8 @@ body {
     align-items: center;
     justify-content: center;
     padding: 0 12px;
-    z-index: 10;
-    pointer-events: none;
     min-width: 50px;
+    margin-right: 8px;
 }
 
 .score-value {
@@ -221,6 +217,7 @@ body {
 /* 피드백 액션 버튼 */
 .feedback-actions {
     display: flex;
+    align-items: center;
     gap: 8px;
     position: absolute;
     bottom: 16px;

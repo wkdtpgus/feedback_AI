@@ -378,7 +378,7 @@ function setupScoreAnalysisTab() {
 
 }
 
-// 피드백 점수 확인
+// 피드백 점수 확인 - 실제 Python 백엔드 API 호출
 async function handleFeedbackScore() {
     const feedbackContent = document.getElementById('feedbackContent').value;
     
@@ -390,42 +390,103 @@ async function handleFeedbackScore() {
     showLoading(true);
     
     try {
-        const score = calculateMockFeedbackScore(feedbackContent);
-        const analysisData = generateScoreAnalysisData(feedbackContent, score);
+        // 백엔드 API 호출
+        const response = await fetch('http://localhost:8000/api/score-feedback', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                feedback_text: feedbackContent.trim(),
+                recipient_id: state.selectedRecipient || 'default_user'
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
         
-        state.feedbackScore = score;
-        state.scoreAnalysisData = analysisData;
+        // 결과 처리
+        state.feedbackScore = result.final_score;
+        state.scoreAnalysisData = result.categories;
         state.isScoreAnalyzed = true;
         
-        setTimeout(() => {
-            showLoading(false);
-            displayScoreResults(score, analysisData);
-            updateButtonStates();
-            
-            // 분석 결과 텍스트 표시 및 추천 스타일 적용
-            showAnalysisAndRecommendations(analysisData);
-            
-            showNotification('피드백 점수가 분석되었습니다!', 'success');
-        }, 1500);
+        // 카테고리별 점수를 전역 변수에 저장 (차트용)
+        window.currentScoreCategories = result.categories.map(category => ({
+            name: translateCategoryName(category.category),
+            score: category.total_score,
+            maxScore: 5,
+            color: getScoreColor(category.total_score)
+        }));
+        
+        showLoading(false);
+        displayScoreResults(result.final_score);
+        updateButtonStates();
+        
+        // 분석 결과 텍스트 표시 및 추천 스타일 적용
+        showAnalysisAndRecommendations();
+        
+        showNotification('피드백 점수가 분석되었습니다!', 'success');
         
     } catch (error) {
         showLoading(false);
         console.error('Error analyzing feedback:', error);
-        showNotification('점수 분석 중 오류가 발생했습니다.', 'error');
+        
+        // API 연결 실패 시 모의 데이터로 폴백
+        console.warn('API 연결 실패, 모의 데이터로 폴백합니다.');
+        const score = calculateMockFeedbackScore(feedbackContent);
+        
+        state.feedbackScore = score;
+        state.isScoreAnalyzed = true;
+        
+        displayScoreResults(score);
+        updateButtonStates();
+        showAnalysisAndRecommendations();
+        
+        showNotification('피드백 점수가 분석되었습니다! (로컬 모드)', 'warning');
     }
 }
 
+// 카테고리 이름 번역
+function translateCategoryName(categoryName) {
+    const translations = {
+        'Goal and Outcome Focus': '목표 및 결과 중심성',
+        'Tone and Manner': '표현의 톤과 자세', 
+        'Specificity and Concreteness': '실행가능성',
+        'Clarity and Structure': '감정적 태도',
+        'Recipient Adaptation': '수용적 입장성',
+        'Future Orientation and Actionability': '미래지향성'
+    };
+    return translations[categoryName] || categoryName;
+}
+
+// 점수에 따른 색상 결정
+function getScoreColor(score) {
+    if (score >= 3) return '#51cf66';
+    if (score >= 2) return '#fab005';
+    return '#fa5252';
+}
+
 // 분석 결과 표시 및 AI 추천 스타일 적용
-function showAnalysisAndRecommendations(analysisData) {
+function showAnalysisAndRecommendations() {
+    // 스마트 추천 로직으로 추천 핵심가치 얻기
+    const recommendations = getSmartRecommendations();
+    
     // 1. 분석 결과 텍스트 표시
     const strengthText = document.getElementById('strengthAnalysisText');
     const improvementText = document.getElementById('improvementAnalysisText');
     
-    strengthText.textContent = `핵심가치 분석 결과, ${analysisData.recommendedStrengths.join(', ')}이(가) 돋보입니다.`;
-    improvementText.textContent = `핵심가치 분석 결과, ${analysisData.recommendedImprovements.join(', ')}을(를) 개선할 수 있습니다.`;
+    if (recommendations.strengths && recommendations.strengths.length > 0) {
+        strengthText.textContent = `핵심가치 분석 결과, ${recommendations.strengths.join(', ')}이(가) 돋보입니다.`;
+        strengthText.classList.add('show');
+    }
     
-    strengthText.classList.add('show');
-    improvementText.classList.add('show');
+    if (recommendations.improvements && recommendations.improvements.length > 0) {
+        improvementText.textContent = `핵심가치 분석 결과, ${recommendations.improvements.join(', ')}을(를) 개선할 수 있습니다.`;
+        improvementText.classList.add('show');
+    }
 
     // 2. 모든 버튼에서 ai-recommended 클래스 제거
     document.querySelectorAll('.option-item.ai-recommended').forEach(item => {
@@ -433,75 +494,232 @@ function showAnalysisAndRecommendations(analysisData) {
     });
 
     // 3. AI 추천 핵심가치에 ai-recommended 클래스 추가
-    analysisData.recommendedStrengths.forEach(value => {
-        const strengthOption = document.querySelector(`.strength-option input[value="${value}"]`);
-        if (strengthOption) {
-            strengthOption.closest('.option-item').classList.add('ai-recommended');
-        }
-    });
+    if (recommendations.strengths) {
+        recommendations.strengths.forEach(value => {
+            const strengthOption = document.querySelector(`.strength-option input[value="${value}"]`);
+            if (strengthOption) {
+                strengthOption.closest('.option-item').classList.add('ai-recommended');
+            }
+        });
+    }
 
-    analysisData.recommendedImprovements.forEach(value => {
-        const improvementOption = document.querySelector(`.improvement-option input[value="${value}"]`);
-        if (improvementOption) {
-            improvementOption.closest('.option-item').classList.add('ai-recommended');
-        }
-    });
+    if (recommendations.improvements) {
+        recommendations.improvements.forEach(value => {
+            const improvementOption = document.querySelector(`.improvement-option input[value="${value}"]`);
+            if (improvementOption) {
+                improvementOption.closest('.option-item').classList.add('ai-recommended');
+            }
+        });
+    }
 }
 
-// 모의 피드백 점수 계산
+// 실제 피드백 점수 계산 (6개 카테고리 × 5개 세부 기준 = 30점 만점)
 function calculateMockFeedbackScore(content) {
-    const words = content.split(' ').length;
-    const hasPositive = /좋|훌륭|우수|잘|성공|탁월/.test(content);
-    const hasImprovement = /개선|보완|향상|발전|더|나은/.test(content);
-    const hasSpecific = /구체적|명확|상세|정확/.test(content);
+    let totalScore = 0;
+    const categories = [];
     
-    let score = 15; // 기본 점수를 낮게 설정 (30점 만점 기준)
-    if (words > 50) score += 3;
-    if (words > 100) score += 2;
-    if (hasPositive) score += 4;
-    if (hasImprovement) score += 4;
-    if (hasSpecific) score += 2;
+    // 1. Goal and Outcome Focus (목표 및 결과 중심성) - 5점
+    const goalScore = calculateGoalAndOutcomeFocus(content);
+    totalScore += goalScore;
+    categories.push({
+        name: "목표 및 결과 중심성",
+        score: goalScore,
+        maxScore: 5,
+        color: goalScore >= 3 ? '#51cf66' : goalScore >= 2 ? '#fab005' : '#fa5252'
+    });
     
-    return Math.min(30, score);
+    // 2. Tone and Manner (표현의 톤과 자세) - 5점
+    const toneScore = calculateToneAndManner(content);
+    totalScore += toneScore;
+    categories.push({
+        name: "표현의 톤과 자세", 
+        score: toneScore,
+        maxScore: 5,
+        color: toneScore >= 3 ? '#51cf66' : toneScore >= 2 ? '#fab005' : '#fa5252'
+    });
+    
+    // 3. Specificity and Concreteness (실행가능성) - 5점
+    const specificityScore = calculateSpecificityAndConcreteness(content);
+    totalScore += specificityScore;
+    categories.push({
+        name: "실행가능성",
+        score: specificityScore,
+        maxScore: 5,
+        color: specificityScore >= 3 ? '#51cf66' : specificityScore >= 2 ? '#fab005' : '#fa5252'  
+    });
+    
+    // 4. Clarity and Structure (감정적 태도) - 5점
+    const clarityScore = calculateClarityAndStructure(content);
+    totalScore += clarityScore;
+    categories.push({
+        name: "감정적 태도",
+        score: clarityScore,
+        maxScore: 5,
+        color: clarityScore >= 3 ? '#51cf66' : clarityScore >= 2 ? '#fab005' : '#fa5252'
+    });
+    
+    // 5. Recipient Adaptation (수용적 입장성) - 5점  
+    const adaptationScore = calculateRecipientAdaptation(content);
+    totalScore += adaptationScore;
+    categories.push({
+        name: "수용적 입장성",
+        score: adaptationScore,
+        maxScore: 5,
+        color: adaptationScore >= 3 ? '#51cf66' : adaptationScore >= 2 ? '#fab005' : '#868e96'
+    });
+    
+    // 6. Future Orientation (미래지향성) - 5점
+    const futureScore = calculateFutureOrientation(content);
+    totalScore += futureScore;
+    categories.push({
+        name: "미래지향성",
+        score: futureScore,
+        maxScore: 5,
+        color: futureScore >= 3 ? '#51cf66' : futureScore >= 2 ? '#fab005' : '#fa5252'
+    });
+    
+    // 전역 변수에 저장하여 차트에서 사용
+    window.currentScoreCategories = categories;
+    
+    return Math.min(30, totalScore);
 }
 
-// 점수 분석 데이터 생성
-function generateScoreAnalysisData(content, totalScore) {
-    const words = content.split(' ').length;
-    const hasPositive = /좋|훌륭|우수|잘|성공|탁월/.test(content);
-    const hasImprovement = /개선|보완|향상|발전|더|나은/.test(content);
-    const hasSpecific = /구체적|명확|상세|정확/.test(content);
+// 1. 목표 및 결과 중심성 평가
+function calculateGoalAndOutcomeFocus(content) {
+    let score = 0;
     
-    return [
-        {
-            category: '긍정적 표현',
-            score: hasPositive ? 4 : 2,
-            weight: 0.3,
-            total: (hasPositive ? 4 : 2) * 0.3
-        },
-        {
-            category: '개선 제안',
-            score: hasImprovement ? 4 : 1,
-            weight: 0.3,
-            total: (hasImprovement ? 4 : 1) * 0.3
-        },
-        {
-            category: '구체성',
-            score: hasSpecific ? 3 : 1,
-            weight: 0.2,
-            total: (hasSpecific ? 3 : 1) * 0.2
-        },
-        {
-            category: '분량',
-            score: words > 100 ? 3 : words > 50 ? 2 : 1,
-            weight: 0.2,
-            total: (words > 100 ? 3 : words > 50 ? 2 : 1) * 0.2
-        }
-    ];
+    // 결과 중심 표현
+    if (/\d+%|\d+점|\d+건|\d+회|증가|감소|향상|달성/.test(content)) score += 1;
+    
+    // 목표 연결성
+    if (/목표|KPI|지표|성과|프로젝트|업무/.test(content)) score += 1;
+    
+    // 행동과 결과 연결
+    if (/때문에|으로 인해|결과적으로|덕분에/.test(content)) score += 1;
+    
+    // 행동 지향적 언어
+    if (/했습니다|수행했습니다|진행했습니다|완료했습니다/.test(content) && 
+        !/성격|성향|타입|스타일/.test(content)) score += 1;
+        
+    // 실행 가능한 지침
+    if (/다음에는|앞으로|~하면|방법|절차/.test(content)) score += 1;
+    
+    return score;
 }
+
+// 2. 표현의 톤과 자세 평가
+function calculateToneAndManner(content) {
+    let score = 0;
+    
+    // 존중하는 언어
+    if (!/비난|잘못|문제|실패/.test(content) || /노력|시도|개선/.test(content)) score += 1;
+    
+    // 격려/인정
+    if (/좋았습니다|훌륭|우수|잘|성공|노고|수고/.test(content)) score += 1;
+    
+    // 협력적 톤
+    if (/함께|같이|우리|팀/.test(content)) score += 1;
+    
+    // 받아들이기 쉬운 피드백
+    if (!/반드시|꼭|무조건/.test(content) && /생각|의견|제안/.test(content)) score += 1;
+    
+    // 자기성찰 촉진
+    if (/어떻게 생각|의견은|방법은/.test(content)) score += 1;
+    
+    return score;
+}
+
+// 3. 구체성과 명확성 평가
+function calculateSpecificityAndConcreteness(content) {
+    let score = 0;
+    
+    // 구체적 예시
+    if (/예를 들어|구체적으로|실제로|~에서|~할 때/.test(content)) score += 1;
+    
+    // 개선점 명시
+    if (/방법|절차|단계|과정/.test(content)) score += 1;
+    
+    // 구체적 수치/기준
+    if (/\d+일|\d+시간|\d+번|\d+%|\d+점/.test(content)) score += 1;
+    
+    // 업무 단계 구분
+    if (/초안|진행중|완료|검토|피드백/.test(content)) score += 1;
+    
+    // 모호한 표현 회피
+    if (!/좀|약간|대충|그냥|뭔가/.test(content)) score += 1;
+    
+    return score;
+}
+
+// 4. 명확성과 구조 평가  
+function calculateClarityAndStructure(content) {
+    let score = 0;
+    
+    // 쉬운 언어 사용
+    if (content.split(' ').length / content.split('.').length < 15) score += 1; // 문장당 평균 단어 수
+    
+    // 논리적 흐름
+    if (/먼저|그 다음|마지막으로|또한|하지만/.test(content)) score += 1;
+    
+    // 중복 표현 없음
+    if (content.length > 50 && !/(같은|동일한).{0,10}\1/.test(content)) score += 1;
+    
+    // 이중 부정 회피
+    if (!/않지 않|없지 않|안 되지 않/.test(content)) score += 1;
+    
+    // 읽기 쉬운 길이
+    if (content.split('.').length >= 3 && content.split('.').every(s => s.length < 100)) score += 1;
+    
+    return score;
+}
+
+// 5. 수용자 적응성 평가
+function calculateRecipientAdaptation(content) {
+    let score = 0;
+    
+    // 역할 고려 (기본적인 평가만)
+    if (/업무|담당|역할|책임/.test(content)) score += 1;
+    
+    // 경험 수준 고려
+    if (/처음|초보|경험|숙련/.test(content)) score += 1;
+    
+    // 자원 상황 고려  
+    if (/시간|일정|리소스|예산/.test(content)) score += 1;
+    
+    // 업무 맥락 반영
+    if (/프로젝트|상황|배경|환경/.test(content)) score += 1;
+    
+    // 이전 피드백 언급
+    if (/이전|지난번|전에|과거/.test(content)) score += 1;
+    
+    return score;  
+}
+
+// 6. 미래 지향성과 실행가능성 평가
+function calculateFutureOrientation(content) {
+    let score = 0;
+    
+    // 기대 표현
+    if (/기대|확신|믿습니다|가능할|할 수 있을/.test(content)) score += 1;
+    
+    // 개선 아이디어 제시
+    if (/제안|추천|권장|고려/.test(content)) score += 1;
+    
+    // 실행 가능성
+    if (!/불가능|어려울|힘들/.test(content) && /가능|실현|달성/.test(content)) score += 1;
+    
+    // 장기적 성장 관점
+    if (/성장|발전|향상|발달|커리어/.test(content)) score += 1;
+    
+    // 전략적 자기 개발
+    if (/계획|목표|전략|로드맵/.test(content)) score += 1;
+    
+    return score;
+}
+
 
 // 점수 결과 표시
-function displayScoreResults(score, analysisData) {
+function displayScoreResults(score) {
     // 점수 뱃지 표시
     const scoreBadge = document.getElementById('scoreBadge');
     const scoreValue = document.getElementById('scoreValue');
@@ -516,39 +734,14 @@ function displayScoreResults(score, analysisData) {
         analysisResult.style.display = 'flex';
     }
 
-    // 점수 상세 진단 탭에 데이터 표시
-    populateScoreAnalysisTab(score, analysisData);
-
     // 추천 핵심가치 애니메이션 시작 (점수 표시 후 약간의 딜레이)
     setTimeout(() => {
         console.log('점수 확인 후 추천 핵심가치 애니메이션 시작');
         const recommended = getRecommendedValues();
         showRecommendedValues(recommended);
     }, 800);
-
-    showNotification(`피드백 점수: ${score}/30점`, 'success');
 }
 
-// 점수 상세 진단 탭 데이터 채우기
-function populateScoreAnalysisTab(totalScore, analysisData) {
-    const scoreTableBody = document.getElementById('scoreTableBody');
-    const totalScoreBadge = document.querySelector('.total-score-badge .total-score');
-    
-    if (totalScoreBadge) {
-        totalScoreBadge.textContent = `총점: ${totalScore}점`;
-    }
-    
-    if (scoreTableBody) {
-        scoreTableBody.innerHTML = analysisData.map(item => `
-            <div class="score-row">
-                <div class="category">${item.category}</div>
-                <div class="score">${item.score}</div>
-                <div class="weight">${(item.weight * 100).toFixed(0)}%</div>
-                <div class="total">${item.total.toFixed(1)}</div>
-            </div>
-        `).join('');
-    }
-}
 
 // 버튼 상태 업데이트
 function updateButtonStates() {
@@ -611,9 +804,9 @@ function openScoreAnalysisTab() {
     console.log('=== openScoreAnalysisTab 완료 ===');
 }
 
-// 점수 차트에 데이터 채우기 (새로운 단순한 방식)
+// 점수 차트에 데이터 채우기 (실제 계산된 점수 사용)
 function populateScoreChart() {
-    console.log('=== 새로운 populateScoreChart 시작 ===');
+    console.log('=== populateScoreChart 시작 ===');
     
     const totalScoreBadge = document.querySelector('.total-score');
     console.log('totalScoreBadge 요소:', totalScoreBadge);
@@ -625,8 +818,8 @@ function populateScoreChart() {
         console.warn('총점 설정 실패 - totalScoreBadge:', totalScoreBadge, 'feedbackScore:', state.feedbackScore);
     }
     
-    // 점수 분석 데이터
-    const scoreData = [
+    // 실제 계산된 카테고리별 점수 데이터 사용
+    const scoreData = window.currentScoreCategories || [
         { name: '목표 및 결과 중심성', score: 1, maxScore: 5, color: '#fa5252' },
         { name: '표현의 톤과 자세', score: 4, maxScore: 5, color: '#51cf66' },
         { name: '실행가능성', score: 1, maxScore: 5, color: '#fa5252' },
@@ -637,7 +830,7 @@ function populateScoreChart() {
     
     const scoreItems = document.querySelectorAll('.score-item');
     console.log('점수 항목 개수:', scoreItems.length);
-    console.log('scoreItems 요소들:', scoreItems);
+    console.log('실제 점수 데이터:', scoreData);
     
     if (scoreItems.length === 0) {
         console.error('점수 항목을 찾을 수 없습니다!');
@@ -658,7 +851,8 @@ function populateScoreChart() {
             console.log(`항목 ${index} 요소들:`, {
                 nameEl: nameEl,
                 valueEl: valueEl,
-                barEl: barEl
+                barEl: barEl,
+                data: data
             });
             
             if (nameEl) {
@@ -719,7 +913,7 @@ function resetScoreChart() {
     });
 }
 
-// AI 최적화 처리
+// AI 최적화 처리 - 실제 Python 백엔드 API 호출
 async function handleAiOptimize() {
     const feedbackContent = document.getElementById('feedbackContent');
     const originalContent = feedbackContent.value;
@@ -729,22 +923,77 @@ async function handleAiOptimize() {
         return;
     }
 
+    if (!state.isScoreAnalyzed) {
+        showNotification('먼저 피드백 점수를 확인해주세요.', 'warning');
+        return;
+    }
+
     showLoading(true);
     
     try {
-        // 모의 AI 최적화
-        const optimizedContent = optimizeFeedbackContent(originalContent);
+        // 백엔드 AI 최적화 API 호출
+        const response = await fetch('http://localhost:8000/api/optimize-feedback', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                feedback_text: originalContent.trim(),
+                recipient_id: state.selectedRecipient || 'default_user'
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
         
-        setTimeout(() => {
-            showLoading(false);
-            feedbackContent.value = optimizedContent;
-            showNotification('AI 최적화가 완료되었습니다!', 'success');
-        }, 2000);
+        showLoading(false);
+        
+        // 최적화된 피드백으로 텍스트 영역 업데이트
+        feedbackContent.value = result.optimized_feedback;
+        
+        // 최적화 결과 정보 표시
+        const improvementText = result.optimized_score > result.original_score ? 
+            `점수가 ${result.original_score}점에서 ${result.optimized_score}점으로 향상되었습니다!` :
+            `최적화가 완료되었습니다. (${result.iterations}회 반복)`;
+            
+        showNotification(`AI 최적화 완료! ${improvementText}`, 'success');
+        
+        // 상태 초기화 (재분석 필요)
+        state.isScoreAnalyzed = false;
+        const scoreBtn = document.getElementById('scoreBtn');
+        const aiOptimizeBtn = document.getElementById('aiOptimizeBtn');
+        
+        if (scoreBtn) {
+            scoreBtn.classList.remove('analyzed', 'btn-secondary');
+            scoreBtn.classList.add('btn-primary');
+            scoreBtn.removeEventListener('click', openScoreAnalysisTab);
+            scoreBtn.addEventListener('click', handleFeedbackScore);
+            scoreBtn.textContent = '피드백 점수 확인';
+        }
+        
+        if (aiOptimizeBtn) {
+            aiOptimizeBtn.disabled = true;
+        }
+        
+        // 점수 뱃지 숨기기
+        const scoreBadge = document.getElementById('scoreBadge');
+        if (scoreBadge) {
+            scoreBadge.style.display = 'none';
+        }
         
     } catch (error) {
         showLoading(false);
         console.error('AI 최적화 오류:', error);
-        showNotification('AI 최적화 중 오류가 발생했습니다.', 'error');
+        
+        // API 연결 실패 시 모의 최적화로 폴백
+        console.warn('API 연결 실패, 모의 최적화로 폴백합니다.');
+        const optimizedContent = optimizeFeedbackContent(originalContent);
+        
+        feedbackContent.value = optimizedContent;
+        showNotification('AI 최적화가 완료되었습니다! (로컬 모드)', 'warning');
     }
 }
 
