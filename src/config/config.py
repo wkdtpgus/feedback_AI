@@ -14,6 +14,7 @@ GPT_TEMPERATURE = 0.0  # 일관된 결과를 위해 낮은 온도 설정
 
 # Gemini 모델 설정
 GEMINI_MODEL = "gemini-2.5-flash"  # 기본 모델 설정 (gemini-2.5-flash 사용)
+GEMINI_MODEL_COREVALUE = "gemini-2.5-flash-lite" # 핵심가치 추천용
 GEMINI_TEMPERATURE = 0.0  # 일관된 결과를 위해 낮은 온도 설정
 
 
