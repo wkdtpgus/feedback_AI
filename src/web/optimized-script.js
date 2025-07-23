@@ -396,6 +396,7 @@ function setupScoreAnalysisTab() {
 function setupOptimizationModal() {
     const closeOptimizationBtn = document.getElementById('closeOptimizationTabBtn');
     const applyOptimizationBtn = document.getElementById('applyOptimizationBtn');
+    const cancelOptimizationBtn = document.getElementById('cancelOptimizationBtn');
 
     if (closeOptimizationBtn) {
         closeOptimizationBtn.addEventListener('click', closeOptimizationTab);
@@ -403,6 +404,10 @@ function setupOptimizationModal() {
 
     if (applyOptimizationBtn) {
         applyOptimizationBtn.addEventListener('click', applyOptimizedFeedback);
+    }
+
+    if (cancelOptimizationBtn) {
+        cancelOptimizationBtn.addEventListener('click', closeOptimizationTab);
     }
 }
 
@@ -1047,6 +1052,15 @@ function showOptimizationTab(result) {
     
     // 최적화된 피드백 내용 표시
     optimizedContent.textContent = result.optimized_feedback || result.optimized_content;
+    
+    // 점수 정보 업데이트
+    const scoreInfoElement = document.getElementById('optimizationScoreInfo');
+    if (scoreInfoElement) {
+        const originalScore = result.original_score || state.feedbackScore || 20;
+        const optimizedScore = result.optimized_score || originalScore + 4;
+        const improvement = optimizedScore - originalScore;
+        scoreInfoElement.textContent = `피드백 총점이 ${improvement}점 향상됩니다 (${originalScore} > ${optimizedScore}점)`;
+    }
     
     // 개선 항목 리스트 생성
     improvementList.innerHTML = '';

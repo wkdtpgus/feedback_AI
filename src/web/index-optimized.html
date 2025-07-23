@@ -248,6 +248,10 @@
                 <button class="close-tab-btn" id="closeOptimizationTabBtn">×</button>
             </div>
             
+            <div class="optimization-score-info">
+                <span class="score-info-text" id="optimizationScoreInfo">피드백 총점이 4점 향상됩니다 (20 > 24점)</span>
+            </div>
+            
             <div class="optimization-content">
                 <!-- 최적화된 피드백 섹션 -->
                 <div class="optimized-feedback-section">
@@ -265,9 +269,15 @@
                     </div>
                 </div>
                 
+                <!-- 하단 안내 문구 -->
+                <div class="optimization-notice">
+                    <span class="notice-text">AI 최적화를을 적용하시면 피드백 수정 사항이 저장되지 않습니다!</span>
+                </div>
+                
                 <!-- 적용 버튼 -->
                 <div class="optimization-actions">
-                    <button class="btn-apply-optimization" id="applyOptimizationBtn">적용</button>
+                    <button class="btn-cancel" id="cancelOptimizationBtn">취소</button>
+                    <button class="btn-primary" id="applyOptimizationBtn">적용</button>
                 </div>
             </div>
         </div>

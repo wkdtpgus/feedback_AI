@@ -1472,6 +1472,17 @@ button:focus {
     margin: 0;
 }
 
+/* 점수 정보 섹션 */
+.optimization-score-info {
+    margin-bottom: 24px;
+}
+
+.score-info-text {
+    font-size: 12px;
+    color: #fa5252;
+    font-weight: 400;
+}
+
 /* 최적화된 피드백 섹션 */
 .optimized-feedback-section {
     margin-bottom: 24px;
@@ -1543,30 +1554,26 @@ button:focus {
     line-height: 1.4;
 }
 
+/* 안내 문구 */
+.optimization-notice {
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.notice-text {
+    font-size: 12px;
+    color: #fa5252;
+    font-weight: 400;
+}
+
 /* 적용 버튼 */
 .optimization-actions {
-    padding-top: 24px;
-    border-top: 1px solid #f1f3f5;
     display: flex;
-    justify-content: center;
-}
-
-.btn-apply-optimization {
-    background: #228be6;
-    color: white;
-    border: none;
-    padding: 12px 32px;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-.btn-apply-optimization:hover {
-    background: #1c7ed6;
-    transform: translateY(-1px);
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 24px;
+    margin-top: 24px;
+    border-top: 1px solid #e9ecef;
 }
 
 /* 반응형 디자인 */
