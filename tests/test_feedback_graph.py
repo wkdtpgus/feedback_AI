@@ -18,23 +18,21 @@ async def test_feedback_workflow_streaming():
     
     # Test data
     original_feedback = """
- 준희님, 이번 주 드디어 Gemini 연동 배포까지 성공적으로 마무리했네요! 정말 고생 많았어요. 하나의 사이클을 완벽하게 끝낸 중요한 경험이 되었을 거예요.
-
- 특히 요즘 회의에 적극적으로 참여하고, 피그마에 구체적인 의견을 남겨주는 모습에서 팀에 완전히 적응하고 자기 의견을 내는 데 편안함을 느끼는 것 같아 보기 좋았어요. 이런 주도적인 태도가 정말 인상 깊었습니다.
-
- 이제 '피드백 최적화'라는 새로운 파트를 시작하게 될 텐데요. 지금까지 주어진 업무를 묵묵하고 안정적으로 잘 수행해 주었다면, 이번 파트에서는 준희님이 조금 더 욕심을 내고 '도전'해 봤으면 좋겠어요. 제가 드리는 조언 외에도 '어떻게 하면 더 개선할 수 있을까?' 스스로 고민하며 새로운 아이디어를 마음껏 제안해 주세요. 개발적으로나 기획적으로 다양한 것들을 직접 알아보고 도입해보는 경험이 준희님을 더 크게 성장시킬 거라고 확신합니다.
-
- 남은 기간 동안 저와 다른 팀원분들과도 더 가까워지면서 즐겁게 일해요! 이번 주도 파이팅 넘치게 시작해 봅시다!
+    세현님, 이번 주 기획회의 때 회의록 도입을 제안하고 직접 준비까지 해온 덕분에 회의가 정말 체계적으로 진행됐어요. 세현님이 만들어온 회의록 포맷이 실제 회의 상황에 꼭 맞아서 저도 무척 만족스러웠습니다. 주도적으로 좋은 의견을 내고 실행까지 하는 모습이 인상 깊었어요. 앞으로도 좋은 아이디어가 있다면 언제든 편하게 제안해주세요!
+    스코어링 파트도 잘 마무리되었네요. 이제 새로 시작할 '피드백 최적화' 부분에서도 개발적으로 어려운 점이 있다면 망설이지 말고 언제든지 물어보세요. 제가 드린 가이드 외에도 스스로 여러 가지를 찾아보고, '더 좋은 방법은 없을까?' 기획적으로 고민하거나 개발적으로 새롭게 도전하면서 많이 배우고 성장하는 기회로 삼았으면 좋겠습니다.
     """
     
-    user_id = "kim_joon_hee"
+    user_id = "jang_se_hyeon"
     
     # Load data from mock_db
     user_data = MOCK_CONTEXT_DB.get(user_id, {})
     profile = user_data.get("recipient_profile", {})
     current_tasks = user_data.get("current_tasks", [])
     core_values_data = user_data.get("core_values", {})
-    core_values = core_values_data.get("core_values", [])
+    core_values = {
+        "positive_core_values": core_values_data.get("positive_core_values", []),
+        "negative_core_values": core_values_data.get("negative_core_values", [])
+    }
     use_core_values = core_values_data.get("use_core_values", False)
     
     logger.info("🔍 피드백 스코어링을 통해 improvement_plan 생성 중...")
@@ -70,7 +68,7 @@ async def test_feedback_workflow_streaming():
     logger.info(f"\nUser ID: {user_id}")
 
     logger.info(f"\nProfile: {json.dumps(profile, ensure_ascii=False, indent=2)}")
-    logger.info(f"\nCore Values: {', '.join(core_values)}")
+    logger.info(f"\nCore Values: {json.dumps(core_values, ensure_ascii=False, indent=2)}")
     logger.info("\n" + "="*50 + "\n")
     
     # Run the workflow with streaming

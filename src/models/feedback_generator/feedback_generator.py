@@ -51,10 +51,23 @@ async def rewrite_feedback(state: FeedbackOptimizationState) -> dict:
     
     core_values_section = ""
     use_core_values = state.get("use_core_values", False)
-    core_values = state.get("core_values", [])
-    # use_core_values 플래그에 따라 핵심가치 사용 여부 결정
+    core_values = state.get("core_values", {})  # 딕셔너리로 받음
+    # use_core_values 플래그와 core_values 내용에 따라 핵심가치 섹션 생성
     if use_core_values and core_values:
-        core_values_section = "\n".join(core_values)
+        positive_values = core_values.get("positive_core_values", [])
+        negative_values = core_values.get("negative_core_values", [])
+        
+        sections = []
+        if positive_values:
+            positive_section = "\n[Praise for Excelling in Core Values]\n- " + "\n- ".join(positive_values)
+            sections.append(positive_section)
+        
+        if negative_values:
+            negative_section = "\n[Areas for Growth in Core Values]\n- " + "\n- ".join(negative_values)
+            sections.append(negative_section)
+            
+        if sections:
+            core_values_section = "\n".join(sections)
     
     logger.debug(f"Rewriting feedback with improvement plan: {improve_plan[:100]}...")
 

@@ -11,7 +11,8 @@ MOCK_CONTEXT_DB = {
         },
         "core_values": {
             "use_core_values": True,
-            "core_values": ["도전", "주도성", '리더십'],
+            "positive_core_values": ["도전", "주도성", '리더십'],
+            "negative_core_values": ["협력"]
         },
         "current_tasks" : [
             {
@@ -55,7 +56,7 @@ MOCK_CONTEXT_DB = {
                 "todo_title": "dev에 feat/gemini-env-improvements PR 및 머지",
                 "todo_state" : "done",
                 "priority": "high", 
-                "kpi": "코드 배포 완료",
+                "kpi": "",
                 "due_date": "2025-07-23",
                 "notes": "Gemini 환경 개선 사항 개발 브랜치 반영"
             },
@@ -101,7 +102,8 @@ MOCK_CONTEXT_DB = {
         },
         "core_values": {
             "use_core_values": True,
-            "core_values": ["도전", "주도성"],
+            "positive_core_values": ["도전"],
+            "negative_core_values": ["리더십"]
         },
         "current_tasks": [
             {
