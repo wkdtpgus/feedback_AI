@@ -7,7 +7,7 @@ from langchain_core.output_parsers import StrOutputParser, JsonOutputParser
 from langgraph.graph import StateGraph, END
 from typing import TypedDict, Any
 
-from src.config.config import GEMINI_MODEL, GEMINI_TEMPERATURE
+from src.config.config import GEMINI_MODEL_COREVALUE, GEMINI_TEMPERATURE
 from src.prompts.core_value_recommendation_prompts import (
     COMBINED_CORE_VALUE_SYSTEM_INSTRUCTION,
     COMBINED_CORE_VALUE_HUMAN_TEMPLATE
@@ -46,7 +46,7 @@ def _call_llm_for_classification(
     피드백 기반으로 핵심가치를 분류하는 llm 호출(랭그래프 노드)
     """
     llm = ChatVertexAI(
-        model_name=GEMINI_MODEL,
+        model_name=GEMINI_MODEL_COREVALUE,
         temperature=GEMINI_TEMPERATURE,
         project=os.getenv("GOOGLE_CLOUD_PROJECT"),
         location=os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1"),
