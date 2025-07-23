@@ -1,6 +1,7 @@
 import asyncio
 import json
 from src.models.feedback_generator.feedback_graph import optimization_graph
+from src.utils.mock_db import MOCK_CONTEXT_DB
 from src.utils.schema import FeedbackOptimizationState
 import logging
 from langchain_teddynote.messages import astream_graph
@@ -17,223 +18,24 @@ async def test_feedback_workflow_streaming():
     
     # Test data
     original_feedback = """
-세현님, 이번 주 기획회의 때 회의록 도입을 제안하고 직접 준비까지 해온 덕분에 회의가 정말 체계적으로 진행됐어요. 세현님이 만들어온 회의록 포맷이 실제 회의 상황에 꼭 맞아서 저도 무척 만족스러웠습니다. 주도적으로 좋은 의견을 내고 실행까지 하는 모습이 인상 깊었어요. 앞으로도 좋은 아이디어가 있다면 언제든 편하게 제안해주세요!
-스코어링 파트도 잘 마무리되었네요. 이제 새로 시작할 '피드백 최적화' 부분에서도 개발적으로 어려운 점이 있다면 망설이지 말고 언제든지 물어보세요. 제가 드린 가이드 외에도 스스로 여러 가지를 찾아보고, '더 좋은 방법은 없을까?' 기획적으로 고민하거나 개발적으로 새롭게 도전하면서 많이 배우고 성장하는 기회로 삼았으면 좋겠습니다.
+ 준희님, 이번 주 드디어 Gemini 연동 배포까지 성공적으로 마무리했네요! 정말 고생 많았어요. 하나의 사이클을 완벽하게 끝낸 중요한 경험이 되었을 거예요.
+
+ 특히 요즘 회의에 적극적으로 참여하고, 피그마에 구체적인 의견을 남겨주는 모습에서 팀에 완전히 적응하고 자기 의견을 내는 데 편안함을 느끼는 것 같아 보기 좋았어요. 이런 주도적인 태도가 정말 인상 깊었습니다.
+
+ 이제 '피드백 최적화'라는 새로운 파트를 시작하게 될 텐데요. 지금까지 주어진 업무를 묵묵하고 안정적으로 잘 수행해 주었다면, 이번 파트에서는 준희님이 조금 더 욕심을 내고 '도전'해 봤으면 좋겠어요. 제가 드리는 조언 외에도 '어떻게 하면 더 개선할 수 있을까?' 스스로 고민하며 새로운 아이디어를 마음껏 제안해 주세요. 개발적으로나 기획적으로 다양한 것들을 직접 알아보고 도입해보는 경험이 준희님을 더 크게 성장시킬 거라고 확신합니다.
+
+ 남은 기간 동안 저와 다른 팀원분들과도 더 가까워지면서 즐겁게 일해요! 이번 주도 파이팅 넘치게 시작해 봅시다!
     """
     
-    user_id = "jang_se_hyeon"
+    user_id = "kim_joon_hee"
     
-    # Mock profile data
-    profile = {
-        "name": "장세현",
-        "team": "AI 개발팀",
-        "role": "주니어 AI 개발자",
-        "experience_level": "junior",
-        "past_feedback_summary": [
-            "회의록 도입으로 인한 효율성 향상",
-            "주도적 도전과 체계적 실행 가치 강조",
-            "다음 단계로 발전할 수 있는 구체적인 방향 제시",
-            "AI 개발자로서의 성장 포인트 강조"
-        ],
-    }
-    
-    # Mock current tasks
-    current_tasks = [
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "회의록 제안 준비", 
-            "task_status": "진행중", 
-            "priority": "높음", 
-            "kpi": "업무 효율성 30% 향상 및 회의시간 단축", 
-            "due_date": "", 
-            "notes": "회의록 제안 준비"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "리뷰4", 
-            "task_status": "완료", 
-            "priority": "높음", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "리뷰4"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "리뷰 준비", 
-            "task_status": "완료", 
-            "priority": "보통", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "리뷰 준비"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "피드백 반영 - 시스템/유저 프롬프트 분리", 
-            "task_status": "완료", 
-            "priority": "높음", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "피드백 반영 - 시스템/유저 프롬프트 분리"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "피드백 반영 - 프롬프트 내 함수 위치 조정(utils로 빼거나 없애기)", 
-            "task_status": "완료", 
-            "priority": "보통", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "피드백 반영 - 프롬프트 내 함수 위치 조정(utils로 빼거나 없애기)"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "피드백 반영 - 프롬프트 내 함수 위치 조정(utils로 빼거나 없애기)", 
-            "task_status": "완료", 
-            "priority": "보통", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "피드백 반영 - 프롬프트 내 함수 위치 조정(utils로 빼거나 없애기)"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "피드백 반영 - 안쓰는 gpt, claude관련 파일/폴더 archive + app.py정리", 
-            "task_status": "완료", 
-            "priority": "낮음", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "피드백 반영 - 안쓰는 gpt, claude관련 파일/폴더 archive + app.py정리"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "프롬프트 응답 안정화 테스트", 
-            "task_status": "완료", 
-            "priority": "높음", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "프롬프트 응답 안정화 테스트"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "프롬프트 엔지니어링 - Inducing Change and Action, Subjective Improvement Induction, Self-directed Induction 디스크립션 디벨롭", 
-            "task_status": "완료", 
-            "priority": "높음", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "프롬프트 엔지니어링 - Inducing Change and Action, Subjective Improvement Induction, Self-directed Induction 디스크립션 디벨롭"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "<피드백 개선> 관련 핵심 피처/형태 기획 초안 작성 ~ 공유(준희)", 
-            "task_status": "진행중", 
-            "priority": "매우 높음", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "<피드백 개선> 관련 핵심 피처/형태 기획 초안 작성 ~ 공유(준희)"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "프롬프트 엔지니어링 - Presenting Results/Performance with Data 수정",
-            "task_status": "진행중", 
-            "priority": "높음", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "프롬프트 엔지니어링 - Presenting Results/Performance with Data 수정"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "깃허브 dev 브랜치 변경/정리", 
-            "task_status": "완료", 
-            "priority": "보통", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "깃허브 dev 브랜치 변경/정리"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "temperature 실험", 
-            "task_status": "완료", 
-            "priority": "보통", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "temperature 실험"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "제미나이 프롬프트 엔지니어링", 
-            "task_status": "완료", 
-            "priority": "높음", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "제미나이 프롬프트 엔지니어링"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "셀렉한 모델 선정배경 설명", 
-            "task_status": "완료", 
-            "priority": "높음", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "셀렉한 모델 선정배경 설명"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "모델선정", 
-            "task_status": "완료", 
-            "priority": "매우 높음", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "모델선정"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "테스트파일 및 스트림릿 실행 오류 해결", 
-            "task_status": "완료", 
-            "priority": "매우 높음", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "테스트파일 및 스트림릿 실행 오류 해결"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "스트림릿 실행파일 및 프롬프트 오류 해결", 
-            "task_status": "완료", 
-            "priority": "매우 높음", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "스트림릿 실행파일 및 프롬프트 오류 해결"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "제미나이 프롬프트엔지니어링", 
-            "task_status": "미진행", 
-            "priority": "높음", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "제미나이 프롬프트엔지니어링"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "모델선정기준 확립", 
-            "task_status": "미진행", 
-            "priority": "보통", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "모델선정기준 확립"
-        },
-        {
-            "project_name": "신제품 런칭 프로젝트", 
-            "task_title": "모델별 아웃풋 정성 평가", 
-            "task_status": "미진행", 
-            "priority": "높음", 
-            "kpi": "", 
-            "due_date": "", 
-            "notes": "모델별 아웃풋 정성 평가"
-        }
-    ]
-    
-    # Mock core values
-    core_values = ["도전"]
-    
-    use_core_values = True
+    # Load data from mock_db
+    user_data = MOCK_CONTEXT_DB.get(user_id, {})
+    profile = user_data.get("recipient_profile", {})
+    current_tasks = user_data.get("current_tasks", [])
+    core_values_data = user_data.get("core_values", {})
+    core_values = core_values_data.get("core_values", [])
+    use_core_values = core_values_data.get("use_core_values", False)
     
     logger.info("🔍 피드백 스코어링을 통해 improvement_plan 생성 중...")
     scorer = FeedbackScorer(save_results=False)  # 테스트용이므로 결과 저장 안함
