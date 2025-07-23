@@ -157,7 +157,7 @@ MOCK_CONTEXT_DB = {
 }
 
 
-DEFAULT_CORE_VALUES = ["주도성", "리더십", "도전", "창의성"]
+DEFAULT_CORE_VALUES = ["도전", "협동", "배려심", "리더십"]
 
 
 class MockDB:
