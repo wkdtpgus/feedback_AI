@@ -1,8 +1,3 @@
-#!/usr/bin/env python3
-"""
-Simple HTTP server to serve the web interface
-"""
-
 import http.server
 import socketserver
 import os

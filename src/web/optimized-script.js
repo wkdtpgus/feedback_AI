@@ -321,8 +321,20 @@ function handleRecipientChange(e) {
 function updateTaskPanelTitle() {
     const taskPanelTitle = document.getElementById('taskPanelTitle');
     if (taskPanelTitle && state.selectedRecipient) {
-        taskPanelTitle.textContent = `${state.selectedRecipient}님의 업무내역`;
+        const displayName = getUserDisplayName(state.selectedRecipient);
+        taskPanelTitle.textContent = `${displayName}의 업무내역`;
     }
+}
+
+// 사용자 ID에서 표시 이름 가져오기
+function getUserDisplayName(userId) {
+    const userMap = {
+        'kim_joon_hee': '김준희님',
+        'jang_se_hyeon': '장세현님', 
+        'kim_min_seo': '김민서님',
+        'park_ji_hoon': '박지훈님'
+    };
+    return userMap[userId] || userId;
 }
 
 // AI 토글 변경 처리
@@ -421,12 +433,12 @@ async function handleFeedbackScore() {
             color: getScoreColor(category.total_score)
         }));
         
-        showLoading(false);
+            showLoading(false);
         displayScoreResults(result.final_score);
-        updateButtonStates();
+            updateButtonStates();
         
         // 분석 결과 텍스트 표시 및 추천 스타일 적용
-        showAnalysisAndRecommendations();
+        await showAnalysisAndRecommendations();
         
         showNotification('피드백 점수가 분석되었습니다!', 'success');
         
@@ -443,7 +455,7 @@ async function handleFeedbackScore() {
         
         displayScoreResults(score);
         updateButtonStates();
-        showAnalysisAndRecommendations();
+        await showAnalysisAndRecommendations();
         
         showNotification('피드백 점수가 분석되었습니다! (로컬 모드)', 'warning');
     }
@@ -470,9 +482,9 @@ function getScoreColor(score) {
 }
 
 // 분석 결과 표시 및 AI 추천 스타일 적용
-function showAnalysisAndRecommendations() {
-    // 스마트 추천 로직으로 추천 핵심가치 얻기
-    const recommendations = getSmartRecommendations();
+async function showAnalysisAndRecommendations() {
+    // 스마트 추천 로직으로 추천 핵심가치 얻기 (실제 AI API 호출)
+    const recommendations = await getSmartRecommendations();
     
     // 1. 분석 결과 텍스트 표시
     const strengthText = document.getElementById('strengthAnalysisText');
@@ -949,7 +961,7 @@ async function handleAiOptimize() {
 
         const result = await response.json();
         
-        showLoading(false);
+            showLoading(false);
         
         // 최적화된 피드백으로 텍스트 영역 업데이트
         feedbackContent.value = result.optimized_feedback;
@@ -1128,6 +1140,14 @@ function showFeedbackScoreModal(score) {
     `;
     
     document.body.appendChild(modal);
+
+    // 자동 제거
+    setTimeout(() => {
+        if (modal.parentElement) {
+            modal.style.animation = 'slideOutToRight 0.3s ease-in forwards';
+            setTimeout(() => modal.remove(), 300);
+        }
+    }, 5000);
 }
 
 // 점수 설명 반환
@@ -1267,11 +1287,98 @@ function showRecommendedValues(recommendedValues) {
     });
 }
 
-// 핵심가치 추천 로직 예시 (나중에 실제 AI 추천 로직으로 교체)
-function getRecommendedValues() {
-    // 예시: 피드백 내용을 분석해서 추천 핵심가치 반환
-    // 현재 선택되지 않은 항목들 중에서 추천
-    return ['배려심', '리더십']; // 실제로는 AI 분석 결과를 반환
+// 핵심가치 추천 로직 - 실제 AI API 호출
+async function getSmartRecommendations() {
+    const feedbackContent = document.getElementById('feedbackContent').value;
+    
+    if (!feedbackContent.trim() || feedbackContent.trim().length < 10) {
+        // 피드백 내용이 충분하지 않은 경우 기본값 반환
+        return {
+            strengths: ['배려심'],
+            improvements: ['리더십']
+        };
+    }
+    
+    try {
+        console.log('AI 핵심가치 추천 API 호출 시작...');
+        
+        const response = await fetch('http://localhost:8000/api/recommend-core-values', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                feedback_text: feedbackContent.trim(),
+                recipient_id: state.selectedRecipient || 'default_user'
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        
+        console.log('AI 핵심가치 추천 결과:', result);
+        
+        return {
+            strengths: result.strengths || ['배려심'],
+            improvements: result.improvements || ['리더십']
+        };
+        
+    } catch (error) {
+        console.error('AI 핵심가치 추천 API 오류:', error);
+        
+        // API 실패 시 폴백 로직 (기존 하드코딩된 로직)
+        return getSmartRecommendationsFallback(feedbackContent);
+    }
+}
+
+// 폴백 추천 로직 (API 실패 시 사용)
+function getSmartRecommendationsFallback(feedbackContent) {
+    const content = feedbackContent.toLowerCase();
+    const strengths = [];
+    const improvements = [];
+    
+    // 피드백 내용 분석 기반 추천
+    if (content.includes('협업') || content.includes('팀') || content.includes('함께')) {
+        strengths.push('협동');
+    }
+    
+    if (content.includes('리드') || content.includes('이끌') || content.includes('주도')) {
+        strengths.push('리더십');
+    }
+    
+    if (content.includes('배려') || content.includes('도움') || content.includes('친절')) {
+        strengths.push('배려심');
+    }
+    
+    if (content.includes('도전') || content.includes('새로운') || content.includes('시도')) {
+        strengths.push('도전');
+    }
+    
+    // 개선점 추천 로직 (부족하거나 향상이 필요한 부분)
+    if (content.includes('부족') || content.includes('개선') || content.includes('향상')) {
+        if (content.includes('소통') || content.includes('의사표현')) {
+            improvements.push('협동');
+        }
+        if (content.includes('주도성') || content.includes('적극성')) {
+            improvements.push('리더십');
+        }
+    }
+    
+    // 기본 추천값 (분석 내용이 없는 경우)
+    if (strengths.length === 0) {
+        strengths.push('배려심');
+    }
+    if (improvements.length === 0) {
+        improvements.push('리더십');
+    }
+    
+    return {
+        strengths: strengths.slice(0, 2), // 최대 2개
+        improvements: improvements.slice(0, 2) // 최대 2개
+    };
 }
 
 // 태그 클릭 시 추천 효과 제거
@@ -1534,9 +1641,9 @@ function startRecommendationTimer() {
     
     if (state.hasFeedbackContent && state.hasSelectedTasks && !state.isRecommendationShown) {
         console.log('3초 타이머 시작!');
-        state.recommendationTimer = setTimeout(() => {
+        state.recommendationTimer = setTimeout(async () => {
             console.log('타이머 완료 - AI 추천 표시');
-            showAiRecommendations();
+            await showAiRecommendations();
         }, 3000); // 3초 후 추천 표시
     } else {
         console.log('타이머 시작 조건 불만족');
@@ -1589,13 +1696,13 @@ function checkRecommendationConditions() {
 }
 
 // AI 추천 표시
-function showAiRecommendations() {
+async function showAiRecommendations() {
     if (state.isRecommendationShown) return;
     
     console.log('AI 추천 표시 시작');
     
-    // 추천할 핵심가치 결정
-    const recommendations = getSmartRecommendations();
+    // 추천할 핵심가치 결정 (실제 AI API 호출)
+    const recommendations = await getSmartRecommendations();
     
     // 강점 영역 추천 표시
     if (recommendations.strengths && recommendations.strengths.length > 0) {
@@ -1647,53 +1754,6 @@ function showAiRecommendations() {
     
     // 알림 표시
     showNotification('AI가 핵심가치를 추천하고 있습니다! 반짝이는 버튼을 확인해보세요.', 'info');
-}
-
-// 스마트 추천 로직
-function getSmartRecommendations() {
-    const feedbackContent = document.getElementById('feedbackContent').value.toLowerCase();
-    const strengths = [];
-    const improvements = [];
-    
-    // 피드백 내용 분석 기반 추천
-    if (feedbackContent.includes('협업') || feedbackContent.includes('팀') || feedbackContent.includes('함께')) {
-        strengths.push('협동');
-    }
-    
-    if (feedbackContent.includes('리드') || feedbackContent.includes('이끌') || feedbackContent.includes('주도')) {
-        strengths.push('리더십');
-    }
-    
-    if (feedbackContent.includes('배려') || feedbackContent.includes('도움') || feedbackContent.includes('친절')) {
-        strengths.push('배려심');
-    }
-    
-    if (feedbackContent.includes('도전') || feedbackContent.includes('새로운') || feedbackContent.includes('시도')) {
-        strengths.push('도전');
-    }
-    
-    // 개선점 추천 로직 (부족하거나 향상이 필요한 부분)
-    if (feedbackContent.includes('부족') || feedbackContent.includes('개선') || feedbackContent.includes('향상')) {
-        if (feedbackContent.includes('소통') || feedbackContent.includes('의사표현')) {
-            improvements.push('협동');
-        }
-        if (feedbackContent.includes('주도성') || feedbackContent.includes('적극성')) {
-            improvements.push('리더십');
-        }
-    }
-    
-    // 기본 추천값 (분석 내용이 없는 경우)
-    if (strengths.length === 0) {
-        strengths.push('배려심');
-    }
-    if (improvements.length === 0) {
-        improvements.push('리더십');
-    }
-    
-    return {
-        strengths: strengths.slice(0, 2), // 최대 2개
-        improvements: improvements.slice(0, 2) // 최대 2개
-    };
 }
 
 // 추천 숨기기

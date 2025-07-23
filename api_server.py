@@ -1,8 +1,3 @@
-#!/usr/bin/env python3
-"""
-FastAPI server for feedback scoring and optimization
-"""
-
 import os
 import logging
 from typing import Optional
@@ -14,6 +9,7 @@ from contextlib import asynccontextmanager
 
 # Import project modules
 from src.models.feedback_generator.langgraph_optimizer import FeedbackOptimizer
+from src.models.feedback_generator.core_value_recommender import recommend_core_values_for_recipient
 from src.utils.mock_db import MockDB
 
 # Load environment variables
@@ -93,6 +89,15 @@ class FeedbackOptimizeResponse(BaseModel):
     optimized_score: int
     comparison: list
     iterations: int
+    status: str = "success"
+
+class CoreValueRecommendRequest(BaseModel):
+    feedback_text: str
+    recipient_id: Optional[str] = "default_user"
+
+class CoreValueRecommendResponse(BaseModel):
+    strengths: list[str]
+    improvements: list[str]
     status: str = "success"
 
 # API Endpoints
@@ -228,6 +233,52 @@ async def optimize_feedback(request: FeedbackOptimizeRequest):
         raise
     except Exception as e:
         logger.error(f"Error in optimize_feedback: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Internal server error: {str(e)}"
+        )
+
+@app.post("/api/recommend-core-values", response_model=CoreValueRecommendResponse)
+async def recommend_core_values(request: CoreValueRecommendRequest):
+    """
+    Recommend core values based on feedback content using AI analysis
+    """
+    try:
+        # Validate input
+        if not request.feedback_text or len(request.feedback_text.strip()) < 10:
+            raise HTTPException(
+                status_code=400,
+                detail="Feedback text must be at least 10 characters long"
+            )
+        
+        # Get user context from mock database
+        user_context = mock_db.get_user_context(request.recipient_id)
+        current_tasks = user_context.get("current_tasks", []) if user_context else []
+        
+        logger.info(f"Starting core value recommendation for recipient: {request.recipient_id}")
+        
+        # Call the AI recommendation function
+        recommendation_result = recommend_core_values_for_recipient(
+            feedback_text=request.feedback_text.strip(),
+            current_tasks=current_tasks
+        )
+        
+        # Extract strengths and improvements from the result
+        strengths = recommendation_result.get("positive", [])
+        improvements = recommendation_result.get("negative", [])
+        
+        logger.info(f"Core value recommendation completed. Strengths: {strengths}, Improvements: {improvements}")
+        
+        return CoreValueRecommendResponse(
+            strengths=strengths,
+            improvements=improvements,
+            status="success"
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error in recommend_core_values: {e}")
         raise HTTPException(
             status_code=500,
             detail=f"Internal server error: {str(e)}"
