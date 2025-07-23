@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 from contextlib import asynccontextmanager
 
 # Import project modules
-from src.models.feedback_generator.langgraph_optimizer import FeedbackOptimizer
+from src.models.feedback_generator.feedback_graph import scoring_graph, optimization_graph
 from src.models.feedback_generator.core_value_recommender import recommend_core_values_for_recipient
 from src.utils.mock_db import MockDB
 
@@ -23,23 +23,19 @@ logging.basicConfig(
 logger = logging.getLogger("feedback_api")
 
 # Initialize global services
-feedback_optimizer = None
 mock_db = None
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Initialize services on startup and cleanup on shutdown"""
-    global feedback_optimizer, mock_db
+    global mock_db
     
     # Startup
     try:
-        # Initialize FeedbackOptimizer
-        feedback_optimizer = FeedbackOptimizer(debug_mode=False)
-        logger.info("FeedbackOptimizer initialized successfully")
-        
         # Initialize MockDB
         mock_db = MockDB()
         logger.info("MockDB initialized successfully")
+        logger.info("Feedback scoring and optimization graphs are ready")
         
     except Exception as e:
         logger.error(f"Failed to initialize services: {e}")
@@ -70,7 +66,7 @@ app.add_middleware(
 # Request/Response models
 class FeedbackScoreRequest(BaseModel):
     feedback_text: str
-    recipient_id: Optional[str] = "default_user"
+    recipient_id: Optional[str] = "kim_joon_hee"
 
 class FeedbackScoreResponse(BaseModel):
     final_score: int
@@ -80,7 +76,7 @@ class FeedbackScoreResponse(BaseModel):
 
 class FeedbackOptimizeRequest(BaseModel):
     feedback_text: str
-    recipient_id: Optional[str] = "default_user"
+    recipient_id: Optional[str] = "kim_joon_hee"
 
 class FeedbackOptimizeResponse(BaseModel):
     original_feedback: str
@@ -93,7 +89,7 @@ class FeedbackOptimizeResponse(BaseModel):
 
 class CoreValueRecommendRequest(BaseModel):
     feedback_text: str
-    recipient_id: Optional[str] = "default_user"
+    recipient_id: Optional[str] = "kim_joon_hee"
 
 class CoreValueRecommendResponse(BaseModel):
     strengths: list[str]
@@ -112,6 +108,8 @@ async def score_feedback(request: FeedbackScoreRequest):
     Score feedback using the LangGraph scoring workflow
     """
     try:
+        logger.info(f"Received scoring request for recipient: {request.recipient_id}")
+        
         # Validate input
         if not request.feedback_text or len(request.feedback_text.strip()) < 10:
             raise HTTPException(
@@ -119,37 +117,53 @@ async def score_feedback(request: FeedbackScoreRequest):
                 detail="Feedback text must be at least 10 characters long"
             )
         
+        # Get user context for scoring
+        logger.info(f"Getting user context for: {request.recipient_id}")
+        user_context = mock_db.get_user_context(request.recipient_id)
+        current_tasks = user_context.get("current_tasks", []) if user_context else []
+        profile = user_context.get("recipient_profile", {}) if user_context else {}
+        logger.info(f"User context loaded. Profile: {bool(profile)}, Tasks: {len(current_tasks)}")
+        
         # Prepare initial state for scoring workflow
         initial_state = {
             "original": request.feedback_text.strip(),
             "feedback": request.feedback_text.strip(),
+            "profile": profile,
+            "current_tasks": current_tasks,
             "iteration": 0,
             "status": "initialized"
         }
         
-        # Execute scoring workflow
-        logger.info(f"Starting feedback scoring for recipient: {request.recipient_id}")
-        response = feedback_optimizer.scoring_graph.invoke(initial_state)
+        # Add core values if available
+        if profile.get("use_core_values") and profile.get("core_values"):
+            initial_state["core_values"] = profile.get("core_values")
+            initial_state["use_core_values"] = True
+            logger.info(f"Core values added: {profile.get('core_values')}")
         
-        if response and response.get("status") == "completed":
-            scores_obj = response.get("scores")
-            summary = response.get("summary", "")
+        # Execute scoring workflow
+        logger.info(f"Starting feedback scoring workflow...")
+        response = await scoring_graph.ainvoke(initial_state)
+        logger.info(f"Scoring workflow completed. Response keys: {list(response.keys()) if response else 'None'}")
+        
+        if response and response.get("scores"):
+            scores_dict = response.get("scores")
+            summary = response.get("improvement_plan", "")
+            logger.info(f"Scores extracted: {scores_dict}")
             
             # Convert categories to serializable format
             categories = []
-            total_final_score = 0
-            if scores_obj and hasattr(scores_obj, 'categories'):
-                for category in scores_obj.categories:
-                    category_total = sum(category.scores)
+            final_score = scores_dict.get("final_score", 0)
+            raw_categories = scores_dict.get("categories", [])
+            
+            # Process categories if they exist
+            for category in raw_categories:
+                if isinstance(category, dict):
+                    category_total = sum(category.get("scores", []))
                     categories.append({
-                        "category": category.category,
-                        "scores": category.scores,
+                        "category": category.get("category", "Unknown"),
+                        "scores": category.get("scores", []),
                         "total_score": category_total
                     })
-                    total_final_score += category_total
-            
-            # Use calculated final score instead of response final_score
-            final_score = total_final_score
             
             logger.info(f"Scoring completed successfully. Final score: {final_score}")
             
@@ -160,7 +174,7 @@ async def score_feedback(request: FeedbackScoreRequest):
                 status="success"
             )
         else:
-            logger.error("Scoring workflow failed or returned incomplete response")
+            logger.error(f"Scoring workflow failed. Response: {response}")
             raise HTTPException(
                 status_code=500,
                 detail="Feedback scoring failed"
@@ -169,7 +183,7 @@ async def score_feedback(request: FeedbackScoreRequest):
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error in score_feedback: {e}")
+        logger.error(f"Error in score_feedback: {e}", exc_info=True)
         raise HTTPException(
             status_code=500,
             detail=f"Internal server error: {str(e)}"
@@ -196,36 +210,58 @@ async def optimize_feedback(request: FeedbackOptimizeRequest):
             "status": "initialized"
         }
         
-        scoring_response = feedback_optimizer.scoring_graph.invoke(scoring_state)
+        scoring_response = await scoring_graph.ainvoke(scoring_state)
         
-        if not scoring_response or scoring_response.get("status") != "completed":
+        if not scoring_response or not scoring_response.get("scores"):
             raise HTTPException(
                 status_code=500,
                 detail="Initial feedback scoring failed"
             )
         
+        # Get user context for optimization
+        user_context = mock_db.get_user_context(request.recipient_id)
+        current_tasks = user_context.get("current_tasks", []) if user_context else []
+        profile = user_context.get("recipient_profile", {}) if user_context else {}
+        
+        # Prepare optimization state
+        optimization_state = {
+            "original": request.feedback_text.strip(),
+            "scores": scoring_response.get("scores"),
+            "best_feedback": request.feedback_text.strip(),
+            "best_scores": scoring_response.get("scores"),
+            "profile": profile,
+            "current_tasks": current_tasks,
+            "iteration": 0
+        }
+        
+        # Add core values if available
+        if profile.get("use_core_values") and profile.get("core_values"):
+            optimization_state["core_values"] = profile.get("core_values")
+            optimization_state["use_core_values"] = True
+        
         # Then optimize if needed
         logger.info(f"Starting feedback optimization for recipient: {request.recipient_id}")
-        optimization_result = feedback_optimizer.optimize_feedback(
-            user_id=request.recipient_id,
-            scoring_result_state=scoring_response
-        )
+        optimization_result = await optimization_graph.ainvoke(optimization_state)
         
-        if optimization_result.get("status") == "error":
+        if not optimization_result:
             raise HTTPException(
                 status_code=500,
-                detail=optimization_result.get("error", "Optimization failed")
+                detail="Optimization failed"
             )
+        
+        # Extract results
+        original_scores = scoring_response.get("scores")
+        final_scores = optimization_result.get("best_scores", original_scores)
         
         logger.info("Optimization completed successfully")
         
         return FeedbackOptimizeResponse(
-            original_feedback=optimization_result.get("original_feedback", ""),
-            original_score=optimization_result.get("original_score", 0),
-            optimized_feedback=optimization_result.get("optimized_feedback", ""),
-            optimized_score=optimization_result.get("optimized_score", 0),
-            comparison=optimization_result.get("comparison", []),
-            iterations=optimization_result.get("iterations", 0),
+            original_feedback=optimization_result.get("original", request.feedback_text.strip()),
+            original_score=original_scores.get("final_score", 0) if original_scores else 0,
+            optimized_feedback=optimization_result.get("best_feedback", request.feedback_text.strip()),
+            optimized_score=final_scores.get("final_score", 0) if final_scores else 0,
+            comparison=optimization_result.get("comparison_result", []),
+            iterations=optimization_result.get("iteration", 0),
             status="success"
         )
         
