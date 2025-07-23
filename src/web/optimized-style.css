@@ -832,10 +832,10 @@ body {
     background: #228be6;
     color: white;
     border: none;
-    padding: 12px 24px;
+    padding: 0px 12px;
     border-radius: 8px;
-    font-size: 16px;
-    font-weight: 500;
+    font-size: 12px;
+    font-weight: 400;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -852,9 +852,11 @@ body {
     background: white;
     color: #212529;
     border: 1px solid #dee2e6;
-    padding: 12px 24px;
+    padding: 0px 12px;
     border-radius: 8px;
-    font-size: 16px;
+    font-size: 12px;
+    font-weight: 400;
+    height: 24px;
     cursor: pointer;
     transition: all 0.2s ease;
 }
