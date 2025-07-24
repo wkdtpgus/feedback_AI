@@ -831,7 +831,11 @@ function openScoreAnalysisTab(isLoading = false) {
         // 데이터가 이미 분석된 경우, 차트와 내용을 채움
         if (state.isScoreAnalyzed) {
             populateScoreChart();
-            populateImprovementPlan();
+            // 개선 계획 섹션을 다시 보이게 함
+            const improvementPlanSection = document.getElementById('improvementPlanSection');
+            if (improvementPlanSection) {
+                improvementPlanSection.style.display = 'block';
+            }
         }
     }
 }
