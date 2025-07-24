@@ -1319,88 +1319,59 @@ function handleStreamMessage(data) {
     console.log('스트리밍 메시지 수신:', data);
     
     const optimizedContent = document.getElementById('optimizedFeedbackContent');
-    const scoreInfo = document.getElementById('optimizationScoreInfo');
-    const improvementList = document.getElementById('improvementList');
     const streamingStatus = document.getElementById('streamingStatus');
     
     switch (data.type) {
         case 'status':
-            // 상태 메시지 표시
+            // 스트리밍 상태 숨김, content는 건드리지 않음
             if (streamingStatus) {
-                streamingStatus.textContent = data.message;
-                streamingStatus.style.display = 'flex';
+                streamingStatus.style.display = 'none';
             }
-            
-            if (optimizedContent) {
-                optimizedContent.textContent = data.message;
-                optimizedContent.classList.add('streaming');
-            }
+            // optimizedContent는 건드리지 않음 (스트리밍 방해 방지)
             break;
             
         case 'original_score':
-            // 원본 점수 정보 업데이트
             state.originalScore = data.score;
-            
             if (streamingStatus) {
-                streamingStatus.textContent = `원본 점수: ${data.score}점 - 최적화 진행 중...`;
+                streamingStatus.style.display = 'none';
             }
+            // 원본 점수는 이미 차트에 표시되어 있으므로 별도 업데이트 불필요
             break;
             
         case 'token_stream':
-            console.log('토큰 스트리밍 수신:', data);
-            
-            // 실시간 토큰 스트리밍 표시
             if (optimizedContent) {
-                // 첫 토큰인 경우 초기화
-                if (optimizedContent.textContent === '최적화를 시작합니다...' || 
-                    optimizedContent.textContent.includes('피드백 분석을 시작합니다') ||
-                    optimizedContent.textContent.includes('AI 최적화를 진행합니다') ||
-                    optimizedContent.textContent.includes('원본 점수:')) {
+                // 첫 토큰이 올 때만 초기화 (실제 피드백 내용이 시작될 때)
+                if (data.token && optimizedContent.textContent.length === 0) {
                     optimizedContent.textContent = '';
+                    optimizedContent.classList.add('streaming');
                 }
-                
-                // 토큰을 하나씩 추가 (모든 노드에서)
+                // 토큰이 있으면 스트리밍 진행
                 if (data.token) {
                     optimizedContent.textContent += data.token;
                     optimizedContent.classList.add('streaming');
-                    
-                    // 자동 스크롤
                     optimizedContent.scrollTop = optimizedContent.scrollHeight;
                 }
-                
-                // 스트리밍 상태 업데이트 (노드 정보 포함)
                 if (streamingStatus) {
-                    const nodeText = data.node ? ` (${data.node})` : '';
-                    streamingStatus.textContent = `최적화된 피드백을 실시간 생성 중${nodeText}...`;
+                    streamingStatus.style.display = 'none';
                 }
             }
             break;
             
         case 'final_result':
-            // 스트리밍 상태 숨기기
             if (streamingStatus) {
                 streamingStatus.style.display = 'none';
             }
-            
-            // 최종 결과 표시 (스트리밍된 내용이 이미 있다면 그대로 두고, 없다면 설정)
             if (optimizedContent) {
-                // 스트리밍된 내용이 비어있거나 상태 메시지만 있다면 최종 결과로 대체
-                if (!optimizedContent.textContent || 
-                    optimizedContent.textContent.includes('최적화를') ||
-                    optimizedContent.textContent.includes('피드백 분석을') ||
-                    optimizedContent.textContent.includes('원본 점수:')) {
+                // 최적화된 피드백으로 설정 (스트리밍된 내용이 없거나 불완전한 경우)
+                if (data.optimized_feedback && 
+                    (!optimizedContent.textContent || optimizedContent.textContent.length < 50)) {
                     optimizedContent.textContent = data.optimized_feedback;
                 }
                 optimizedContent.classList.remove('streaming');
             }
             
-            if (scoreInfo) {
-                const improvement = data.optimized_score - data.original_score;
-                scoreInfo.textContent = `피드백 총점이 ${improvement}점 향상됩니다 (${data.original_score} > ${data.optimized_score}점)`;
-            }
+            updateScoreVisualizer(data.original_score, data.optimized_score);
             
-            
-            // 최적화 결과를 전역 상태에 저장
             state.optimizationResult = {
                 optimized_feedback: data.optimized_feedback,
                 original_score: data.original_score,
@@ -1409,31 +1380,93 @@ function handleStreamMessage(data) {
             break;
             
         case 'complete':
-            // 스트리밍 상태 숨기기
             if (streamingStatus) {
                 streamingStatus.style.display = 'none';
             }
-            
             if (optimizedContent) {
                 optimizedContent.classList.remove('streaming');
             }
-            
             showNotification(data.message, 'success');
             break;
             
         case 'error':
-            // 스트리밍 상태 숨기기
             if (streamingStatus) {
                 streamingStatus.style.display = 'none';
             }
-            
             if (optimizedContent) {
                 optimizedContent.classList.remove('streaming');
             }
-            
             showNotification(data.message || '최적화 중 오류가 발생했습니다.', 'error');
             break;
     }
+}
+
+// 점수 차트를 원본 점수로 즉시 초기화
+function initializeScoreChartWithScore(originalScore) {
+    const visualizer = document.getElementById('scoreImprovementVisualizer');
+    const valueElement = document.getElementById('scoreImprovementValue');
+    const barBefore = document.getElementById('scoreBarBefore');
+    const barAfter = document.getElementById('scoreBarAfter');
+    const labelBefore = document.getElementById('scoreLabelBefore');
+    const labelAfter = document.getElementById('scoreLabelAfter');
+
+    if (!visualizer || !valueElement || !barBefore || !barAfter || !labelBefore || !labelAfter) {
+        console.error('점수 시각화 요소를 찾을 수 없습니다.');
+        return;
+    }
+
+    const maxScore = 30; // 최대 점수 30점
+    const beforePercentage = (originalScore / maxScore) * 100;
+
+    // 차트 즉시 표시
+    visualizer.style.display = 'block';
+    valueElement.textContent = `현재 점수: ${originalScore}점`;
+    
+    // 원본 점수 바 즉시 표시 (애니메이션 없이)
+    barBefore.style.width = `${beforePercentage}%`;
+    barAfter.style.width = '0%';
+    
+    labelBefore.textContent = `현재 ${originalScore}점`;
+    labelAfter.textContent = '';
+}
+
+
+// 점수 시각화 업데이트 (개선 부분이 차오르는 애니메이션)
+function updateScoreVisualizer(originalScore, optimizedScore) {
+    const visualizer = document.getElementById('scoreImprovementVisualizer');
+    const valueElement = document.getElementById('scoreImprovementValue');
+    const barBefore = document.getElementById('scoreBarBefore');
+    const barAfter = document.getElementById('scoreBarAfter');
+    const labelBefore = document.getElementById('scoreLabelBefore');
+    const labelAfter = document.getElementById('scoreLabelAfter');
+    const scoreInfoText = document.getElementById('optimizationScoreInfo');
+
+    if (!visualizer || !valueElement || !barBefore || !barAfter || !labelBefore || !labelAfter || !scoreInfoText) {
+        console.error('점수 시각화 요소를 찾을 수 없습니다.');
+        return;
+    }
+
+    const maxScore = 30; // 최대 점수 30점
+    const improvementPercentage = ((optimizedScore - originalScore) / maxScore) * 100;
+    const improvement = optimizedScore - originalScore;
+
+    visualizer.style.display = 'block';
+    scoreInfoText.style.display = 'none';
+
+    // 점수 텍스트 업데이트
+    valueElement.textContent = `${originalScore}점 → ${optimizedScore}점 (+${improvement}점)`;
+    
+    // 기존 점수 바는 그대로 두고, 개선 부분만 애니메이션으로 차오르게 함
+    // barBefore는 이미 표시되어 있으므로 건드리지 않음
+    
+    // 개선 부분이 천천히 차오르는 애니메이션
+    setTimeout(() => {
+        barAfter.style.width = `${improvementPercentage}%`;
+        barAfter.style.transition = 'width 1.5s ease-out';
+    }, 300);
+
+    labelBefore.textContent = `기존 ${originalScore}점`;
+    labelAfter.textContent = `최적 ${optimizedScore}점`;
 }
 
 
@@ -1485,59 +1518,51 @@ function showOptimizationTab(result, streaming = false) {
     const optimizationTab = document.getElementById('feedbackOptimizationTab');
     const mainContainer = document.querySelector('.main-container');
     const optimizedContent = document.getElementById('optimizedFeedbackContent');
-    
-    if (!optimizationTab || !mainContainer || !optimizedContent) {
-        console.error('최적화 탭 요소를 찾을 수 없습니다.');
+    const visualizer = document.getElementById('scoreImprovementVisualizer');
+    const scoreInfoText = document.getElementById('optimizationScoreInfo');
+
+    if (!optimizationTab || !mainContainer || !optimizedContent || !visualizer || !scoreInfoText) {
+        console.error('최적화 탭 또는 관련 요소를 찾을 수 없습니다.');
         return;
     }
-    
-    // 점수 상세 진단 탭이 열려있으면 닫기
+
     const scoreAnalysisTab = document.getElementById('scoreAnalysisTab');
     if (scoreAnalysisTab && scoreAnalysisTab.classList.contains('open')) {
         scoreAnalysisTab.classList.remove('open');
     }
-    
-    // 스트리밍 모드인 경우
+
+    // 차트를 처음부터 표시하고 초기 상태로 설정
+    visualizer.style.display = 'block';
+    scoreInfoText.style.display = 'none';
+
     if (streaming) {
-        // 초기 스트리밍 상태 설정
-        optimizedContent.textContent = '최적화를 시작합니다...';
+        optimizedContent.textContent = '';
+        optimizedContent.classList.add('streaming');
         
-        // 점수 정보 초기화
-        const scoreInfoElement = document.getElementById('optimizationScoreInfo');
-        if (scoreInfoElement) {
-            scoreInfoElement.textContent = '최적화 진행 중...';
+        // 스트리밍 중 원본 점수로 차트 바로 표시
+        const originalScore = state.feedbackScore || 20;
+        initializeScoreChartWithScore(originalScore);
+        
+        // 스트리밍 상태 표시 숨김
+        const streamingStatus = document.getElementById('streamingStatus');
+        if (streamingStatus) {
+            streamingStatus.style.display = 'none';
         }
         
-        
-        // 탭 열기
         optimizationTab.classList.add('open');
         mainContainer.classList.add('expanded');
         return;
     }
-    
-    // 일반 모드 (비스트리밍)인 경우
+
     if (result) {
-        // 최적화된 피드백 내용 표시
         optimizedContent.textContent = result.optimized_feedback || result.optimized_content;
-        
-        // 점수 정보 업데이트
-        const scoreInfoElement = document.getElementById('optimizationScoreInfo');
-        if (scoreInfoElement) {
-            const originalScore = result.original_score || state.feedbackScore || 20;
-            const optimizedScore = result.optimized_score || originalScore + 4;
-            const improvement = optimizedScore - originalScore;
-            scoreInfoElement.textContent = `피드백 총점이 ${improvement}점 향상됩니다 (${originalScore} > ${optimizedScore}점)`;
-        }
-        
-        
-        // 최적화 결과를 전역 상태에 저장
+        const originalScore = result.original_score || state.feedbackScore || 20;
+        const optimizedScore = result.optimized_score || originalScore + 4;
+        updateScoreVisualizer(originalScore, optimizedScore);
         state.optimizationResult = result;
     }
-    
-    // 탭에 open 클래스 추가하여 표시
+
     optimizationTab.classList.add('open');
-    
-    // 메인 컨테이너 확장
     mainContainer.classList.add('expanded');
 }
 
@@ -1548,12 +1573,20 @@ function closeOptimizationTab() {
     const scoreAnalysisTab = document.getElementById('scoreAnalysisTab');
     
     if (optimizationTab && mainContainer) {
-        // 탭에서 open 클래스 제거
         optimizationTab.classList.remove('open');
         
-        // 다른 탭(점수 상세 진단)이 열려있지 않으면 메인 컨테이너 축소
         if (!scoreAnalysisTab || !scoreAnalysisTab.classList.contains('open')) {
             mainContainer.classList.remove('expanded');
+        }
+
+        const visualizer = document.getElementById('scoreImprovementVisualizer');
+        if (visualizer) {
+            visualizer.style.display = 'none';
+        }
+        const scoreInfoText = document.getElementById('optimizationScoreInfo');
+        if (scoreInfoText) {
+            scoreInfoText.style.display = 'none';
+            scoreInfoText.textContent = '피드백 총점이 4점 향상됩니다 (20 > 24점)';
         }
     }
 }

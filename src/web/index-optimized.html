@@ -210,9 +210,23 @@
             
             <div class="optimization-score-info">
                 <div class="streaming-status" id="streamingStatus" style="display: none;">
-                    스트리밍 중...
+                    피드백 분석 중...
                 </div>
-                <span class="score-info-text" id="optimizationScoreInfo">피드백 총점이 4점 향상됩니다 (20 > 24점)</span>
+                <div class="score-improvement-visualizer" id="scoreImprovementVisualizer" style="display: none;">
+                    <div class="score-improvement-header">
+                        <span class="score-improvement-title">피드백 점수</span>
+                        <span class="score-improvement-value" id="scoreImprovementValue"></span>
+                    </div>
+                    <div class="score-improvement-bar">
+                        <div class="score-bar-before" id="scoreBarBefore"></div>
+                        <div class="score-bar-after" id="scoreBarAfter"></div>
+                    </div>
+                    <div class="score-improvement-labels">
+                        <span class="score-label-before" id="scoreLabelBefore"></span>
+                        <span class="score-label-after" id="scoreLabelAfter"></span>
+                    </div>
+                </div>
+                <span class="score-info-text" id="optimizationScoreInfo" style="display: none;">피드백 총점이 4점 향상됩니다 (20 > 24점)</span>
             </div>
             
             <div class="optimization-content">                
@@ -227,7 +241,6 @@
                 
                 <!-- 설명 섹션 -->
                 <div class="optimization-explanation">
-                    <div class="explanation-text">이 피드백은 좋은 의도를 담고 있지만, AI 최적화를 통해 더욱 효과적인 피드백으로 개선됩니다.</div>
                 </div>
                 
                 <!-- 하단 안내 문구 -->

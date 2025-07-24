@@ -1568,7 +1568,7 @@ button:focus {
     visibility: visible;
     opacity: 1;
     transition: opacity 0.2s ease-in-out;
-    margin-top: 84px;
+    margin-top: 2px;
 }
 
 .feedback-optimization-tab .optimization-header {
@@ -1587,9 +1587,65 @@ button:focus {
 
 /* 점수 정보 섹션 */
 .optimization-score-info {
-    margin-bottom: -30px;
-    
+    margin-bottom: 14px;
 }
+
+.score-improvement-visualizer {
+    margin-bottom: 16px;
+}
+
+.score-improvement-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.score-improvement-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #212529;
+}
+
+.score-improvement-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #228be6;
+}
+
+.score-improvement-bar {
+    display: flex;
+    height: 12px;
+    border-radius: 6px;
+    background-color: #e9ecef;
+    overflow: hidden;
+    position: relative;
+}
+
+.score-bar-before {
+    background-color: #adb5bd;
+    width: 0%;
+    border-radius: 6px 0 0 6px;
+    /* 기존 점수 바는 즉시 표시하므로 transition 제거 */
+}
+
+.score-bar-after {
+    background-color: #228be6;
+    width: 0%;
+    transition: width 1.5s ease-out;
+    background: linear-gradient(90deg, #228be6 0%, #339af0 100%);
+    border-radius: 0 6px 6px 0;
+    box-shadow: 0 0 8px rgba(34, 139, 230, 0.3);
+}
+
+.score-improvement-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 12px;
+    color: #868e96;
+}
+
 
 .score-info-text {
     font-size: 12px;
@@ -1730,16 +1786,23 @@ button:focus {
     align-items: center;
     gap: 8px;
     padding: 8px 12px;
-    background: #e3f2fd;
-    border-radius: 6px;
+    background: #f0f9ff;
+    border: 1px solid #e0f2fe;
+    border-radius: 8px;
     font-size: 12px;
-    color: #1976d2;
+    color: #0369a1;
     margin-bottom: 16px;
+    font-weight: 500;
 }
 
 .streaming-status::before {
-    content: '🔄';
-    animation: spin 2s linear infinite;
+    content: '⚡';
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
 }
 
 @keyframes spin {
