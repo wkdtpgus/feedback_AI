@@ -170,72 +170,16 @@
             </div>
 
             <div class="analysis-content">
-                <div class="analysis-loader" style="display: none;">
-                    <div class="spinner"></div>
-                    <p style="margin-top: 16px; color: #868e96;">점수를 분석하고 있습니다...</p>
-                </div>
                 <div class="analysis-content-wrapper">
                     <!-- 점수 분포 차트 -->
-                    <div class="score-chart">
-                        <div class="score-item">
-                            <div class="score-item-header">
-                                <span class="score-item-name">목표 및 결과 중심성</span>
-                                <span class="score-item-value">1/5</span>
-                            </div>
-                            <div class="score-progress">
-                                <div class="score-bar" data-score="1" data-max="5" style="--progress: 20%; --color: #fa5252;"></div>
-                            </div>
+                    <div class="score-chart-section">
+                        <div class="chart-loader" style="display: none;">
+                            <div class="spinner"></div>
+                            <p style="margin-top: 16px; color: #868e96;">점수를 분석하고 있습니다...</p>
                         </div>
-
-                        <div class="score-item">
-                            <div class="score-item-header">
-                                <span class="score-item-name">표현의 톤과 자세</span>
-                                <span class="score-item-value">4/5</span>
-                            </div>
-                            <div class="score-progress">
-                                <div class="score-bar" data-score="4" data-max="5" style="--progress: 80%; --color: #51cf66;"></div>
-                            </div>
-                        </div>
-
-                        <div class="score-item">
-                            <div class="score-item-header">
-                                <span class="score-item-name">실행가능성</span>
-                                <span class="score-item-value">1/5</span>
-                            </div>
-                            <div class="score-progress">
-                                <div class="score-bar" data-score="1" data-max="5" style="--progress: 20%; --color: #fa5252;"></div>
-                            </div>
-                        </div>
-
-                        <div class="score-item">
-                            <div class="score-item-header">
-                                <span class="score-item-name">감정적 태도</span>
-                                <span class="score-item-value">5/5</span>
-                            </div>
-                            <div class="score-progress">
-                                <div class="score-bar" data-score="5" data-max="5" style="--progress: 100%; --color: #51cf66;"></div>
-                            </div>
-                        </div>
-
-                        <div class="score-item">
-                            <div class="score-item-header">
-                                <span class="score-item-name">수용적 입장성</span>
-                                <span class="score-item-value">0/5</span>
-                            </div>
-                            <div class="score-progress">
-                                <div class="score-bar" data-score="0" data-max="5" style="--progress: 0%; --color: #868e96;"></div>
-                            </div>
-                        </div>
-
-                        <div class="score-item">
-                            <div class="score-item-header">
-                                <span class="score-item-name">미래지향성</span>
-                                <span class="score-item-value">2/5</span>
-                            </div>
-                            <div class="score-progress">
-                                <div class="score-bar" data-score="2" data-max="5" style="--progress: 40%; --color: #fa5252;"></div>
-                            </div>
-                        </div>
+                    <div class="score-chart" id="scoreChart">
+                        <!-- 점수 차트는 동적으로 생성됩니다 -->
+                    </div>
                     </div>
                     
                     <!-- 개선 계획 섹션 추가 -->
@@ -283,11 +227,7 @@
                 
                 <!-- 설명 섹션 -->
                 <div class="optimization-explanation">
-                    <div class="explanation-text">이 피드백은 좋은 의도를 담고 있지만, 다음 몇 가지 항목을 보완하여 더욱 효과적인 피드백으로 최적화합니다.</div>
-                    
-                    <div class="improvement-list" id="improvementList">
-                        <!-- 개선 항목들이 여기에 동적으로 추가됩니다 -->
-                    </div>
+                    <div class="explanation-text">이 피드백은 좋은 의도를 담고 있지만, AI 최적화를 통해 더욱 효과적인 피드백으로 개선됩니다.</div>
                 </div>
                 
                 <!-- 하단 안내 문구 -->

@@ -1070,7 +1070,8 @@ body {
     margin-bottom: 24px;
 }
 
-.analysis-loader {
+.analysis-loader,
+.chart-loader {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1151,7 +1152,46 @@ body {
 }
 
 .improvement-plan-content {
-    /* Container for the unified plan box */
+    position: relative;
+}
+
+/* 개선 계획 스트리밍 스타일 */
+.streaming-plan-content {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #212529;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    white-space: pre-wrap;
+    overflow-y: auto;
+    max-height: 300px;
+    position: relative;
+}
+
+.streaming-plan-content.streaming {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    white-space: pre-wrap;
+    overflow-y: auto;
+    max-height: 300px;
+    position: relative;
+}
+
+.streaming-plan-content.streaming::after {
+    content: '|';
+    color: #228be6;
+    font-weight: bold;
+    animation: blink 1s infinite;
+    position: absolute;
+    margin-left: 2px;
+}
+
+/* 개선 계획 스트리밍 중 부드러운 애니메이션 */
+.streaming-plan-content.streaming {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0.8; }
+    to { opacity: 1; }
 }
 
 .plan-item-unified {
