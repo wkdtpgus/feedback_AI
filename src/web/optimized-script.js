@@ -420,8 +420,9 @@ async function handleFeedbackScore() {
         return;
     }
 
-    showLoading(true);
-    
+    // 탭을 먼저 열고 로딩 상태 표시
+    openScoreAnalysisTab(true); // isLoading = true
+
     try {
         // 백엔드 API 호출
         const response = await fetch('http://localhost:8000/api/score-feedback', {
@@ -444,10 +445,9 @@ async function handleFeedbackScore() {
         // 결과 처리
         state.feedbackScore = result.final_score;
         state.scoreAnalysisData = result.categories;
-        state.lastScoringResponse = result; // 전체 스코어링 응답 저장 (summary 포함)
+        state.lastScoringResponse = result;
         state.isScoreAnalyzed = true;
         
-        // 카테고리별 점수를 전역 변수에 저장 (차트용)
         window.currentScoreCategories = result.categories.map(category => ({
             name: translateCategoryName(category.category),
             score: category.total_score,
@@ -455,26 +455,23 @@ async function handleFeedbackScore() {
             color: getScoreColor(category.total_score)
         }));
         
-            showLoading(false);
+        // 로딩 상태를 숨기고 실제 데이터 표시
+        showScoreDataInTab();
         displayScoreResults(result.final_score);
-            updateButtonStates();
-        
-        // 분석 결과 텍스트 표시 및 추천 스타일 적용
+        updateButtonStates();
         await showAnalysisAndRecommendations();
         
         showNotification('피드백 점수가 분석되었습니다!', 'success');
         
     } catch (error) {
-        showLoading(false);
         console.error('Error analyzing feedback:', error);
         
         // API 연결 실패 시 모의 데이터로 폴백
-        console.warn('API 연결 실패, 모의 데이터로 폴백합니다.');
         const score = calculateMockFeedbackScore(feedbackContent);
-        
         state.feedbackScore = score;
         state.isScoreAnalyzed = true;
         
+        showScoreDataInTab();
         displayScoreResults(score);
         updateButtonStates();
         await showAnalysisAndRecommendations();
@@ -783,13 +780,13 @@ function updateButtonStates() {
     const aiOptimizeBtn = document.getElementById('aiOptimizeBtn');
     
     if (scoreBtn && state.isScoreAnalyzed) {
-        scoreBtn.classList.remove('btn-outline');
+        scoreBtn.classList.remove('btn-primary');
         scoreBtn.classList.add('btn-secondary');
         scoreBtn.classList.add('analyzed');
         
         // 버튼 클릭 이벤트를 점수 상세 진단으로 변경
         scoreBtn.removeEventListener('click', handleFeedbackScore);
-        scoreBtn.addEventListener('click', openScoreAnalysisTab);
+        scoreBtn.addEventListener('click', () => openScoreAnalysisTab(false)); // 이미 분석 완료
     }
     
     if (aiOptimizeBtn && state.isScoreAnalyzed) {
@@ -798,55 +795,54 @@ function updateButtonStates() {
 }
 
 // 점수 상세 진단 탭 열기
-function openScoreAnalysisTab() {
-    console.log('=== openScoreAnalysisTab 시작 ===');
-    
+function openScoreAnalysisTab(isLoading = false) {
     const scoreAnalysisTab = document.getElementById('scoreAnalysisTab');
     const mainContainer = document.querySelector('.main-container');
-    
-    console.log('scoreAnalysisTab 요소:', scoreAnalysisTab);
-    console.log('mainContainer 요소:', mainContainer);
-    console.log('state.isScoreAnalyzed:', state.isScoreAnalyzed);
-    console.log('state.feedbackScore:', state.feedbackScore);
-    
-    if (!state.isScoreAnalyzed) {
-        console.log('점수가 분석되지 않아서 함수 종료');
-        showNotification('먼저 피드백 점수를 확인해주세요.', 'warning');
+    const loader = scoreAnalysisTab.querySelector('.analysis-loader');
+    const contentWrapper = scoreAnalysisTab.querySelector('.analysis-content-wrapper');
+
+    if (!scoreAnalysisTab || !mainContainer || !loader || !contentWrapper) {
+        console.error('점수 상세 진단 탭의 필수 요소를 찾을 수 없습니다.');
         return;
     }
-    
-    if (scoreAnalysisTab && mainContainer) {
-        console.log('탭과 컨테이너가 존재함 - 탭 열기 시작');
-        
-        // 피드백 최적화 탭이 열려있으면 닫기
-        const optimizationTab = document.getElementById('feedbackOptimizationTab');
-        if (optimizationTab && optimizationTab.classList.contains('open')) {
-            optimizationTab.classList.remove('open');
-        }
-        
-        // 탭에 open 클래스 추가하여 표시
-        scoreAnalysisTab.classList.add('open');
-        console.log('탭에 open 클래스 추가');
-        
-        // 메인 컨테이너 확장
-        mainContainer.classList.add('expanded');
-        console.log('메인 컨테이너에 expanded 클래스 추가');
-        
-        // 점수 차트 데이터 채우기
-        console.log('populateScoreChart 호출 직전');
-        populateScoreChart();
-        console.log('populateScoreChart 호출 완료');
-        
-        // 개선 계획 표시
-        console.log('populateImprovementPlan 호출 직전');
-        populateImprovementPlan();
-        console.log('populateImprovementPlan 호출 완료');
-        
-    } else {
-        console.error('scoreAnalysisTab 또는 mainContainer를 찾을 수 없음');
+
+    // 다른 탭이 열려있으면 닫기
+    const optimizationTab = document.getElementById('feedbackOptimizationTab');
+    if (optimizationTab && optimizationTab.classList.contains('open')) {
+        optimizationTab.classList.remove('open');
     }
-    
-    console.log('=== openScoreAnalysisTab 완료 ===');
+
+    // 탭과 컨테이너 확장
+    scoreAnalysisTab.classList.add('open');
+    mainContainer.classList.add('expanded');
+
+    if (isLoading) {
+        loader.style.display = 'flex';
+        contentWrapper.style.display = 'none';
+    } else {
+        loader.style.display = 'none';
+        contentWrapper.style.display = 'block';
+        
+        // 데이터가 이미 분석된 경우, 차트와 내용을 채움
+        if (state.isScoreAnalyzed) {
+            populateScoreChart();
+            populateImprovementPlan();
+        }
+    }
+}
+
+// 탭에 실제 점수 데이터 표시
+function showScoreDataInTab() {
+    const scoreAnalysisTab = document.getElementById('scoreAnalysisTab');
+    const loader = scoreAnalysisTab.querySelector('.analysis-loader');
+    const contentWrapper = scoreAnalysisTab.querySelector('.analysis-content-wrapper');
+
+    if (loader && contentWrapper) {
+        loader.style.display = 'none';
+        contentWrapper.style.display = 'block';
+        populateScoreChart();
+        populateImprovementPlan();
+    }
 }
 
 // 점수 차트에 데이터 채우기 (실제 계산된 점수 사용)
@@ -932,8 +928,6 @@ function populateScoreChart() {
 
 // 개선 계획에 데이터 채우기
 function populateImprovementPlan() {
-    console.log('=== populateImprovementPlan 시작 ===');
-    
     const improvementPlanSection = document.getElementById('improvementPlanSection');
     const improvementPlanContent = document.getElementById('improvementPlanContent');
     
@@ -942,47 +936,32 @@ function populateImprovementPlan() {
         return;
     }
     
-    // 스코어링 응답에서 summary 가져오기
-    let summary = '';
-    if (state.lastScoringResponse && state.lastScoringResponse.summary) {
-        summary = state.lastScoringResponse.summary;
-        console.log('스코어링 응답에서 summary 가져옴:', summary);
-    } else {
-        console.log('스코어링 응답 또는 summary가 없음');
-        improvementPlanSection.style.display = 'none';
-        return;
-    }
-    
-    // summary를 개선 항목으로 파싱
+    let summary = state.lastScoringResponse?.summary || '';
     const improvements = parseSummaryToImprovements(summary);
-    console.log('파싱된 개선 항목들:', improvements);
     
     if (improvements.length === 0) {
-        console.log('개선 항목이 없어서 섹션 숨김');
         improvementPlanSection.style.display = 'none';
         return;
     }
     
-    // 개선 계획 콘텐츠 생성
-    improvementPlanContent.innerHTML = '';
-    
-    improvements.forEach((improvement, index) => {
-        const planItem = document.createElement('div');
-        planItem.className = 'plan-item';
-        planItem.innerHTML = `
-            <div class="plan-number">${index + 1}</div>
-            <div class="plan-content">
-                <div class="plan-description">${improvement}</div>
-            </div>
-        `;
-        improvementPlanContent.appendChild(planItem);
+    improvementPlanContent.innerHTML = ''; // Clear previous content
+
+    const unifiedBox = document.createElement('div');
+    unifiedBox.className = 'plan-item-unified';
+
+    const list = document.createElement('ol');
+    list.className = 'plan-list';
+
+    improvements.forEach(improvement => {
+        const listItem = document.createElement('li');
+        listItem.textContent = improvement;
+        list.appendChild(listItem);
     });
+
+    unifiedBox.appendChild(list);
+    improvementPlanContent.appendChild(unifiedBox);
     
-    // 섹션 표시
     improvementPlanSection.style.display = 'block';
-    console.log('개선 계획 섹션 표시 완료');
-    
-    console.log('=== populateImprovementPlan 완료 ===');
 }
 
 // 점수 상세 진단 탭 닫기

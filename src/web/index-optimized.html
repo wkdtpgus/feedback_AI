@@ -170,83 +170,89 @@
             </div>
 
             <div class="analysis-content">
-                <!-- 점수 분포 차트 -->
-                <div class="score-chart">
-                    <div class="score-item">
-                        <div class="score-item-header">
-                            <span class="score-item-name">목표 및 결과 중심성</span>
-                            <span class="score-item-value">1/5</span>
-                        </div>
-                        <div class="score-progress">
-                            <div class="score-bar" data-score="1" data-max="5" style="--progress: 20%; --color: #fa5252;"></div>
-                        </div>
-                    </div>
-
-                    <div class="score-item">
-                        <div class="score-item-header">
-                            <span class="score-item-name">표현의 톤과 자세</span>
-                            <span class="score-item-value">4/5</span>
-                        </div>
-                        <div class="score-progress">
-                            <div class="score-bar" data-score="4" data-max="5" style="--progress: 80%; --color: #51cf66;"></div>
-                        </div>
-                    </div>
-
-                    <div class="score-item">
-                        <div class="score-item-header">
-                            <span class="score-item-name">실행가능성</span>
-                            <span class="score-item-value">1/5</span>
-                        </div>
-                        <div class="score-progress">
-                            <div class="score-bar" data-score="1" data-max="5" style="--progress: 20%; --color: #fa5252;"></div>
-                        </div>
-                    </div>
-
-                    <div class="score-item">
-                        <div class="score-item-header">
-                            <span class="score-item-name">감정적 태도</span>
-                            <span class="score-item-value">5/5</span>
-                        </div>
-                        <div class="score-progress">
-                            <div class="score-bar" data-score="5" data-max="5" style="--progress: 100%; --color: #51cf66;"></div>
-                        </div>
-                    </div>
-
-                    <div class="score-item">
-                        <div class="score-item-header">
-                            <span class="score-item-name">수용적 입장성</span>
-                            <span class="score-item-value">0/5</span>
-                        </div>
-                        <div class="score-progress">
-                            <div class="score-bar" data-score="0" data-max="5" style="--progress: 0%; --color: #868e96;"></div>
-                        </div>
-                    </div>
-
-                    <div class="score-item">
-                        <div class="score-item-header">
-                            <span class="score-item-name">미래지향성</span>
-                            <span class="score-item-value">2/5</span>
-                        </div>
-                        <div class="score-progress">
-                            <div class="score-bar" data-score="2" data-max="5" style="--progress: 40%; --color: #fa5252;"></div>
-                        </div>
-                    </div>
+                <div class="analysis-loader" style="display: none;">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 16px; color: #868e96;">점수를 분석하고 있습니다...</p>
                 </div>
-                
-                <!-- 개선 계획 섹션 추가 -->
-                <div class="improvement-plan-section" id="improvementPlanSection" style="display: none;">
-                    <div class="improvement-plan-header">
-                        <h4>개선 계획</h4>
+                <div class="analysis-content-wrapper">
+                    <!-- 점수 분포 차트 -->
+                    <div class="score-chart">
+                        <div class="score-item">
+                            <div class="score-item-header">
+                                <span class="score-item-name">목표 및 결과 중심성</span>
+                                <span class="score-item-value">1/5</span>
+                            </div>
+                            <div class="score-progress">
+                                <div class="score-bar" data-score="1" data-max="5" style="--progress: 20%; --color: #fa5252;"></div>
+                            </div>
+                        </div>
+
+                        <div class="score-item">
+                            <div class="score-item-header">
+                                <span class="score-item-name">표현의 톤과 자세</span>
+                                <span class="score-item-value">4/5</span>
+                            </div>
+                            <div class="score-progress">
+                                <div class="score-bar" data-score="4" data-max="5" style="--progress: 80%; --color: #51cf66;"></div>
+                            </div>
+                        </div>
+
+                        <div class="score-item">
+                            <div class="score-item-header">
+                                <span class="score-item-name">실행가능성</span>
+                                <span class="score-item-value">1/5</span>
+                            </div>
+                            <div class="score-progress">
+                                <div class="score-bar" data-score="1" data-max="5" style="--progress: 20%; --color: #fa5252;"></div>
+                            </div>
+                        </div>
+
+                        <div class="score-item">
+                            <div class="score-item-header">
+                                <span class="score-item-name">감정적 태도</span>
+                                <span class="score-item-value">5/5</span>
+                            </div>
+                            <div class="score-progress">
+                                <div class="score-bar" data-score="5" data-max="5" style="--progress: 100%; --color: #51cf66;"></div>
+                            </div>
+                        </div>
+
+                        <div class="score-item">
+                            <div class="score-item-header">
+                                <span class="score-item-name">수용적 입장성</span>
+                                <span class="score-item-value">0/5</span>
+                            </div>
+                            <div class="score-progress">
+                                <div class="score-bar" data-score="0" data-max="5" style="--progress: 0%; --color: #868e96;"></div>
+                            </div>
+                        </div>
+
+                        <div class="score-item">
+                            <div class="score-item-header">
+                                <span class="score-item-name">미래지향성</span>
+                                <span class="score-item-value">2/5</span>
+                            </div>
+                            <div class="score-progress">
+                                <div class="score-bar" data-score="2" data-max="5" style="--progress: 40%; --color: #fa5252;"></div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="improvement-plan-content" id="improvementPlanContent">
-                        <!-- 개선 계획 내용이 여기에 표시됩니다 -->
+                    
+                    <!-- 개선 계획 섹션 추가 -->
+                    <div class="improvement-plan-section" id="improvementPlanSection" style="display: none;">
+                        <div class="improvement-plan-header">
+                            <h4>개선 계획</h4>
+                        </div>
+                        <div class="improvement-plan-content" id="improvementPlanContent">
+                            <!-- 개선 계획 내용이 여기에 표시됩니다 -->
+                        </div>
                     </div>
-                </div>
-                
-                <div class="scoring-policy">
-                    <a href="#" class="policy-link" target="_blank">
-                        📋 스코어링 정책 자세히 보기
-                    </a>
+                    
+                    <div class="scoring-policy">
+                        <a href="#" class="policy-link" target="_blank">
+                            📋 스코어링 정책 자세히 보기
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
