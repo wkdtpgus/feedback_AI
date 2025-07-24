@@ -52,3 +52,10 @@ class FeedbackOptimizationState(TypedDict):
     result: NotRequired[Dict[str, Any]]           # 스코어링 워크플로우의 최종 결과
     workflow_type: NotRequired[str]               # 실행된 워크플로우 타입 (e.g., 'scoring')
 
+
+class CoreValueState(TypedDict):
+    """핵심가치 추천 워크플로우의 상태를 정의"""
+    feedback_text: str #피드백 원문
+    current_tasks: list[dict] #수용자의 데이터(db)
+    allowed_core_values: str #디폴트로 주어지는 핵심가치
+    classified_result: dict[str, list[str]] #긍정/부정으로 분류된 핵심가치(결과)

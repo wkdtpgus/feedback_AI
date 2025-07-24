@@ -3,11 +3,11 @@ import json
 from dotenv import load_dotenv
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_google_vertexai import ChatVertexAI
-from langchain_core.output_parsers import StrOutputParser, JsonOutputParser 
+from langchain_core.output_parsers import JsonOutputParser 
 from langgraph.graph import StateGraph, END
-from typing import TypedDict, Any
 
 from src.config.config import GEMINI_MODEL_COREVALUE, GEMINI_TEMPERATURE
+from src.utils.schema import CoreValueState
 from src.prompts.core_value_recommendation_prompts import (
     COMBINED_CORE_VALUE_SYSTEM_INSTRUCTION,
     COMBINED_CORE_VALUE_HUMAN_TEMPLATE
@@ -16,30 +16,7 @@ from src.utils.mock_db import DEFAULT_CORE_VALUES
 
 load_dotenv()
 
-
-class CoreValueState(TypedDict):
-    """Represents the state of our core value recommendation workflow.
-
-    Attributes:
-        feedback_text: 피드백 원문
-        current_tasks: 수용자의 데이터(db)
-        allowed_core_values: 디폴트로 주어지는 핵심가치
-        classified_result: 긍정/부정으로 분류된 핵심가치
-    """
-    feedback_text: str
-    current_tasks: list[dict]
-    allowed_core_values: str
-    classified_result: dict[str, list[str]]
-
-def generate_core_values_section(core_values: list[str]) -> str:
-    """주어진 핵심가치 리스트를 바탕으로 프롬프트에 삽입할 핵심가치 섹션 문자열을 생성합니다."""
-    if not core_values:
-        return ""
-    
-    values_list = "\n".join([f"- {val}" for val in core_values])
-    return f"""### Core Values to Reflect:\n```\n{values_list}\n```"""
-
-def _call_llm_for_classification(
+def classify_core_values(
     state: CoreValueState
 ) -> dict[str, dict[str, list[str]]]:
     """
@@ -90,7 +67,7 @@ def recommend_core_values_for_recipient(
     workflow = StateGraph(CoreValueState)
 
     # 노드 추가
-    workflow.add_node("classify_core_values", _call_llm_for_classification)
+    workflow.add_node("classify_core_values", classify_core_values)
 
     # 시작점 설정
     workflow.set_entry_point("classify_core_values")
