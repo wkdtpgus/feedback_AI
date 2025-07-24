@@ -1,11 +1,15 @@
 import os
 import logging
-from typing import Optional
+import json
+from typing import Optional, Dict, Any, List, Callable
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from dotenv import load_dotenv
 from contextlib import asynccontextmanager
+from langgraph.graph.state import CompiledStateGraph
+from langchain_core.runnables import RunnableConfig
 
 # Import project modules
 from src.models.feedback_generator.feedback_graph import scoring_graph, optimization_graph
@@ -24,6 +28,36 @@ logger = logging.getLogger("feedback_api")
 
 # Initialize global services
 mock_db = None
+
+# Streaming utility function
+async def astream_graph_response(
+    graph: CompiledStateGraph,
+    inputs: Dict[str, Any],
+    config: RunnableConfig,
+    node_names: List[str] = [],
+    callback: Callable[[Dict[str, str]], None] = None,
+):
+    """
+    Stream graph execution responses in real-time
+    """
+    prev_node = ""
+    async for chunk_msg, metadata in graph.astream(
+        inputs, config, stream_mode="messages"
+    ):
+        curr_node = metadata["langgraph_node"]
+
+        if not node_names or curr_node in node_names:
+            message = {"node": curr_node, "content": chunk_msg.content}
+
+            if hasattr(chunk_msg, "additional_kwargs") and chunk_msg.additional_kwargs:
+                message["additional_kwargs"] = chunk_msg.additional_kwargs
+                logger.info(
+                    f"Additional kwargs for node {curr_node}: {chunk_msg.additional_kwargs}"
+                )
+
+            yield message
+
+        prev_node = curr_node
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -344,6 +378,211 @@ async def get_user_context(user_id: str):
             status_code=500,
             detail=f"Internal server error: {str(e)}"
         )
+
+@app.post("/api/stream-optimize-feedback")
+async def stream_optimize_feedback(request: FeedbackOptimizeRequest):
+    """
+    Stream feedback optimization using LangGraph workflow
+    """
+    async def generate_stream():
+        try:
+            # Validate input
+            if not request.feedback_text or len(request.feedback_text.strip()) < 10:
+                error_msg = {"error": "Feedback text must be at least 10 characters long", "type": "validation_error"}
+                yield f"data: {json.dumps(error_msg, ensure_ascii=False)}\n\n"
+                return
+
+            logger.info(f"Starting streaming optimization for recipient: {request.recipient_id}")
+            
+            # Get user context for optimization
+            user_context = mock_db.get_user_context(request.recipient_id)
+            current_tasks = user_context.get("current_tasks", []) if user_context else []
+            profile = user_context.get("recipient_profile", {}) if user_context else {}
+            
+            # First, score the original feedback
+            scoring_state = {
+                "original": request.feedback_text.strip(),
+                "feedback": request.feedback_text.strip(),
+                "profile": profile,
+                "current_tasks": current_tasks,
+                "iteration": 0,
+                "status": "initialized"
+            }
+            
+            # Add core values if available
+            if profile.get("use_core_values") and profile.get("core_values"):
+                scoring_state["core_values"] = profile.get("core_values")
+                scoring_state["use_core_values"] = True
+            
+            # Send initial status
+            initial_msg = {
+                "type": "status", 
+                "message": "피드백 분석을 시작합니다...", 
+                "stage": "scoring"
+            }
+            yield f"data: {json.dumps(initial_msg, ensure_ascii=False)}\n\n"
+            
+            # Score original feedback (non-streaming for now)
+            original_scoring_result = await scoring_graph.ainvoke(scoring_state)
+            
+            if not original_scoring_result or not original_scoring_result.get("scores"):
+                error_msg = {"error": "Initial feedback scoring failed", "type": "scoring_error"}
+                yield f"data: {json.dumps(error_msg, ensure_ascii=False)}\n\n"
+                return
+            
+            # Send original score
+            original_score_msg = {
+                "type": "original_score",
+                "score": original_scoring_result.get("scores", {}).get("final_score", 0),
+                "summary": original_scoring_result.get("improvement_plan", "")
+            }
+            yield f"data: {json.dumps(original_score_msg, ensure_ascii=False)}\n\n"
+            
+            # Prepare optimization state
+            optimization_state = {
+                "original": request.feedback_text.strip(),
+                "scores": original_scoring_result.get("scores"),
+                "best_feedback": request.feedback_text.strip(),
+                "best_scores": original_scoring_result.get("scores"),
+                "profile": profile,
+                "current_tasks": current_tasks,
+                "iteration": 0
+            }
+            
+            # Add core values if available
+            if profile.get("use_core_values") and profile.get("core_values"):
+                optimization_state["core_values"] = profile.get("core_values")
+                optimization_state["use_core_values"] = True
+            
+            # Send optimization start message
+            opt_start_msg = {
+                "type": "status",
+                "message": "AI 최적화를 진행합니다...",
+                "stage": "optimization"
+            }
+            yield f"data: {json.dumps(opt_start_msg, ensure_ascii=False)}\n\n"
+            
+            # RunnableConfig 생성
+            config = RunnableConfig()
+            
+            # Stream optimization process - rewriter 노드에서만 스트리밍
+            async for message in astream_graph_response(
+                optimization_graph, 
+                optimization_state, 
+                config,
+                node_names=["rewrite_feedback"]  # rewriter 노드만 스트리밍
+            ):
+                logger.info(f"Stream message from rewriter node: {message.get('content')[:50] if message.get('content') else 'No content'}...")
+                
+                # rewriter 노드에서 실시간 토큰 스트리밍
+                if message.get("content"):
+                    stream_msg = {
+                        "type": "token_stream",
+                        "node": "rewriter",
+                        "token": message.get("content", ""),
+                        "stage": "streaming"
+                    }
+                    yield f"data: {json.dumps(stream_msg, ensure_ascii=False)}\n\n"
+            
+            # 스트리밍 완료 후 최종 결과 가져오기
+            logger.info("Getting final optimization result...")
+            
+            # 스트리밍이 완료된 후 최종 상태를 가져오기 위해 다시 실행
+            # (스트리밍은 중간 과정만 보여주고 최종 결과는 별도로 필요)
+            final_result = await optimization_graph.ainvoke(optimization_state)
+            
+            if final_result:
+                # Send final result
+                final_msg = {
+                    "type": "final_result",
+                    "original_feedback": final_result.get("original", request.feedback_text.strip()),
+                    "original_score": original_scoring_result.get("scores", {}).get("final_score", 0),
+                    "optimized_feedback": final_result.get("best_feedback", request.feedback_text.strip()),
+                    "optimized_score": final_result.get("best_scores", {}).get("final_score", 0),
+                    "iterations": final_result.get("iteration", 0),
+                    "summary": original_scoring_result.get("improvement_plan", ""),
+                    "stage": "completed"
+                }
+                yield f"data: {json.dumps(final_msg, ensure_ascii=False)}\n\n"
+            
+            # Send completion message
+            complete_msg = {"type": "complete", "message": "최적화가 완료되었습니다."}
+            yield f"data: {json.dumps(complete_msg, ensure_ascii=False)}\n\n"
+            
+        except Exception as e:
+            logger.error(f"Error in stream_optimize_feedback: {e}", exc_info=True)
+            error_msg = {
+                "type": "error", 
+                "error": str(e),
+                "message": "최적화 중 오류가 발생했습니다."
+            }
+            yield f"data: {json.dumps(error_msg, ensure_ascii=False)}\n\n"
+    
+    return StreamingResponse(
+        generate_stream(), 
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Headers": "*",
+        }
+    )
+
+@app.post("/api/test-optimization-streaming")
+async def test_optimization_streaming(request: FeedbackOptimizeRequest):
+    """
+    참고 코드 스타일의 최적화 스트리밍 테스트 엔드포인트
+    """
+    async def generate_stream():
+        try:
+            logger.info(f"Starting test optimization streaming for recipient: {request.recipient_id}")
+            
+            # Get user context for optimization
+            user_context = mock_db.get_user_context(request.recipient_id)
+            current_tasks = user_context.get("current_tasks", []) if user_context else []
+            profile = user_context.get("recipient_profile", {}) if user_context else {}
+            
+            # Prepare optimization state
+            optimization_state = {
+                "original": request.feedback_text.strip(),
+                "feedback": request.feedback_text.strip(),
+                "profile": profile,
+                "current_tasks": current_tasks,
+                "iteration": 0
+            }
+            
+            # Add core values if available
+            if profile.get("use_core_values") and profile.get("core_values"):
+                optimization_state["core_values"] = profile.get("core_values")
+                optimization_state["use_core_values"] = True
+            
+            # RunnableConfig 생성
+            config = RunnableConfig()
+            
+            # astream_graph_response를 사용하여 rewriter 노드만 스트리밍 실행
+            async for message in astream_graph_response(
+                optimization_graph, 
+                optimization_state, 
+                config, 
+                node_names=["rewrite_feedback"]  # rewriter 노드만 스트리밍
+            ):
+                yield f"data: {json.dumps(message, ensure_ascii=False)}\n\n"
+                
+        except Exception as e:
+            error_message = {"error": str(e), "success": False}
+            yield f"data: {json.dumps(error_message, ensure_ascii=False)}\n\n"
+    
+    return StreamingResponse(
+        generate_stream(), 
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Headers": "*",
+        }
+    )
 
 if __name__ == "__main__":
     import uvicorn

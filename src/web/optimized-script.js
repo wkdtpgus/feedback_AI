@@ -837,6 +837,11 @@ function openScoreAnalysisTab() {
         populateScoreChart();
         console.log('populateScoreChart 호출 완료');
         
+        // 개선 계획 표시
+        console.log('populateImprovementPlan 호출 직전');
+        populateImprovementPlan();
+        console.log('populateImprovementPlan 호출 완료');
+        
     } else {
         console.error('scoreAnalysisTab 또는 mainContainer를 찾을 수 없음');
     }
@@ -925,6 +930,61 @@ function populateScoreChart() {
     console.log('=== populateScoreChart 완료 ===');
 }
 
+// 개선 계획에 데이터 채우기
+function populateImprovementPlan() {
+    console.log('=== populateImprovementPlan 시작 ===');
+    
+    const improvementPlanSection = document.getElementById('improvementPlanSection');
+    const improvementPlanContent = document.getElementById('improvementPlanContent');
+    
+    if (!improvementPlanSection || !improvementPlanContent) {
+        console.error('개선 계획 섹션 요소를 찾을 수 없습니다.');
+        return;
+    }
+    
+    // 스코어링 응답에서 summary 가져오기
+    let summary = '';
+    if (state.lastScoringResponse && state.lastScoringResponse.summary) {
+        summary = state.lastScoringResponse.summary;
+        console.log('스코어링 응답에서 summary 가져옴:', summary);
+    } else {
+        console.log('스코어링 응답 또는 summary가 없음');
+        improvementPlanSection.style.display = 'none';
+        return;
+    }
+    
+    // summary를 개선 항목으로 파싱
+    const improvements = parseSummaryToImprovements(summary);
+    console.log('파싱된 개선 항목들:', improvements);
+    
+    if (improvements.length === 0) {
+        console.log('개선 항목이 없어서 섹션 숨김');
+        improvementPlanSection.style.display = 'none';
+        return;
+    }
+    
+    // 개선 계획 콘텐츠 생성
+    improvementPlanContent.innerHTML = '';
+    
+    improvements.forEach((improvement, index) => {
+        const planItem = document.createElement('div');
+        planItem.className = 'plan-item';
+        planItem.innerHTML = `
+            <div class="plan-number">${index + 1}</div>
+            <div class="plan-content">
+                <div class="plan-description">${improvement}</div>
+            </div>
+        `;
+        improvementPlanContent.appendChild(planItem);
+    });
+    
+    // 섹션 표시
+    improvementPlanSection.style.display = 'block';
+    console.log('개선 계획 섹션 표시 완료');
+    
+    console.log('=== populateImprovementPlan 완료 ===');
+}
+
 // 점수 상세 진단 탭 닫기
 function closeScoreAnalysisTab() {
     const scoreAnalysisTab = document.getElementById('scoreAnalysisTab');
@@ -944,6 +1004,12 @@ function closeScoreAnalysisTab() {
         document.querySelectorAll('.tag.recommended').forEach(tag => {
             tag.classList.remove('recommended');
         });
+        
+        // 개선 계획 섹션 숨기기
+        const improvementPlanSection = document.getElementById('improvementPlanSection');
+        if (improvementPlanSection) {
+            improvementPlanSection.style.display = 'none';
+        }
     }
 }
 
@@ -956,7 +1022,7 @@ function resetScoreChart() {
     });
 }
 
-// AI 최적화 처리 - 최적화 모달 표시
+// AI 최적화 처리 - 스트리밍 버전
 async function handleAiOptimize() {
     const feedbackContent = document.getElementById('feedbackContent');
     const originalContent = feedbackContent.value;
@@ -971,11 +1037,12 @@ async function handleAiOptimize() {
         return;
     }
 
-    showLoading(true);
+    // 최적화 탭을 미리 열고 스트리밍 상태로 설정
+    showOptimizationTab(null, true); // streaming=true
     
     try {
-        // 백엔드 AI 최적화 API 호출
-        const response = await fetch('http://localhost:8000/api/optimize-feedback', {
+        // EventSource를 사용한 스트리밍 요청
+        const response = await fetch('http://localhost:8000/api/stream-optimize-feedback', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -990,15 +1057,35 @@ async function handleAiOptimize() {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
 
-        const result = await response.json();
-        showLoading(false);
+        // ReadableStream을 사용하여 스트리밍 처리
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
         
-        // 최적화 탭 표시
-        showOptimizationTab(result);
+        let buffer = '';
+        
+        while (true) {
+            const { done, value } = await reader.read();
+            
+            if (done) break;
+            
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || ''; // 마지막 불완전한 라인 보관
+            
+            for (const line of lines) {
+                if (line.startsWith('data: ')) {
+                    try {
+                        const data = JSON.parse(line.slice(6));
+                        handleStreamMessage(data);
+                    } catch (e) {
+                        console.error('Failed to parse stream message:', e);
+                    }
+                }
+            }
+        }
         
     } catch (error) {
-        showLoading(false);
-        console.error('AI 최적화 오류:', error);
+        console.error('스트리밍 AI 최적화 오류:', error);
         
         // API 연결 실패 시 모의 최적화로 폴백
         console.warn('API 연결 실패, 모의 최적화로 폴백합니다.');
@@ -1009,8 +1096,154 @@ async function handleAiOptimize() {
             optimized_score: (state.feedbackScore || 15) + 8
         };
         
-        showOptimizationTab(mockResult);
+        showOptimizationTab(mockResult, false);
     }
+}
+
+// 스트리밍 메시지 처리 함수
+function handleStreamMessage(data) {
+    console.log('스트리밍 메시지 수신:', data);
+    
+    const optimizedContent = document.getElementById('optimizedFeedbackContent');
+    const scoreInfo = document.getElementById('optimizationScoreInfo');
+    const improvementList = document.getElementById('improvementList');
+    const streamingStatus = document.getElementById('streamingStatus');
+    
+    switch (data.type) {
+        case 'status':
+            // 상태 메시지 표시
+            if (streamingStatus) {
+                streamingStatus.textContent = data.message;
+                streamingStatus.style.display = 'flex';
+            }
+            
+            if (optimizedContent) {
+                optimizedContent.textContent = data.message;
+                optimizedContent.classList.add('streaming');
+            }
+            break;
+            
+        case 'original_score':
+            // 원본 점수 정보 업데이트
+            state.originalScore = data.score;
+            state.improvementSummary = data.summary;
+            
+            if (streamingStatus) {
+                streamingStatus.textContent = `원본 점수: ${data.score}점 - 최적화 진행 중...`;
+            }
+            break;
+            
+        case 'token_stream':
+            console.log('토큰 스트리밍 수신:', data);
+            
+            // 실시간 토큰 스트리밍 표시
+            if (optimizedContent) {
+                // 첫 토큰인 경우 초기화
+                if (optimizedContent.textContent === '최적화를 시작합니다...' || 
+                    optimizedContent.textContent.includes('피드백 분석을 시작합니다') ||
+                    optimizedContent.textContent.includes('AI 최적화를 진행합니다') ||
+                    optimizedContent.textContent.includes('원본 점수:')) {
+                    optimizedContent.textContent = '';
+                }
+                
+                // 토큰을 하나씩 추가 (모든 노드에서)
+                if (data.token) {
+                    optimizedContent.textContent += data.token;
+                    optimizedContent.classList.add('streaming');
+                    
+                    // 자동 스크롤
+                    optimizedContent.scrollTop = optimizedContent.scrollHeight;
+                }
+                
+                // 스트리밍 상태 업데이트 (노드 정보 포함)
+                if (streamingStatus) {
+                    const nodeText = data.node ? ` (${data.node})` : '';
+                    streamingStatus.textContent = `최적화된 피드백을 실시간 생성 중${nodeText}...`;
+                }
+            }
+            break;
+            
+        case 'final_result':
+            // 스트리밍 상태 숨기기
+            if (streamingStatus) {
+                streamingStatus.style.display = 'none';
+            }
+            
+            // 최종 결과 표시 (스트리밍된 내용이 이미 있다면 그대로 두고, 없다면 설정)
+            if (optimizedContent) {
+                // 스트리밍된 내용이 비어있거나 상태 메시지만 있다면 최종 결과로 대체
+                if (!optimizedContent.textContent || 
+                    optimizedContent.textContent.includes('최적화를') ||
+                    optimizedContent.textContent.includes('피드백 분석을') ||
+                    optimizedContent.textContent.includes('원본 점수:')) {
+                    optimizedContent.textContent = data.optimized_feedback;
+                }
+                optimizedContent.classList.remove('streaming');
+            }
+            
+            if (scoreInfo) {
+                const improvement = data.optimized_score - data.original_score;
+                scoreInfo.textContent = `피드백 총점이 ${improvement}점 향상됩니다 (${data.original_score} > ${data.optimized_score}점)`;
+            }
+            
+            // 개선 항목 표시
+            if (data.summary && improvementList) {
+                const improvements = parseSummaryToImprovements(data.summary);
+                displayImprovementItems(improvements, improvementList);
+            }
+            
+            // 최적화 결과를 전역 상태에 저장
+            state.optimizationResult = {
+                optimized_feedback: data.optimized_feedback,
+                original_score: data.original_score,
+                optimized_score: data.optimized_score,
+                summary: data.summary
+            };
+            break;
+            
+        case 'complete':
+            // 스트리밍 상태 숨기기
+            if (streamingStatus) {
+                streamingStatus.style.display = 'none';
+            }
+            
+            if (optimizedContent) {
+                optimizedContent.classList.remove('streaming');
+            }
+            
+            showNotification(data.message, 'success');
+            break;
+            
+        case 'error':
+            // 스트리밍 상태 숨기기
+            if (streamingStatus) {
+                streamingStatus.style.display = 'none';
+            }
+            
+            if (optimizedContent) {
+                optimizedContent.classList.remove('streaming');
+            }
+            
+            showNotification(data.message || '최적화 중 오류가 발생했습니다.', 'error');
+            break;
+    }
+}
+
+// 개선 항목을 UI에 표시하는 함수
+function displayImprovementItems(improvements, container) {
+    container.innerHTML = '';
+    
+    improvements.forEach((improvement, index) => {
+        const improvementItem = document.createElement('div');
+        improvementItem.className = 'improvement-item';
+        improvementItem.innerHTML = `
+            <div class="improvement-number">${index + 1}</div>
+            <div class="improvement-content">
+                <div class="improvement-description">${improvement}</div>
+            </div>
+        `;
+        container.appendChild(improvementItem);
+    });
 }
 
 // 피드백 내용 최적화 (모의)
@@ -1056,8 +1289,8 @@ function parseSummaryToImprovements(summaryText) {
     return improvements;
 }
 
-// 최적화 탭 표시
-function showOptimizationTab(result) {
+// 최적화 탭 표시 (스트리밍 지원)
+function showOptimizationTab(result, streaming = false) {
     const optimizationTab = document.getElementById('feedbackOptimizationTab');
     const mainContainer = document.querySelector('.main-container');
     const optimizedContent = document.getElementById('optimizedFeedbackContent');
@@ -1074,59 +1307,72 @@ function showOptimizationTab(result) {
         scoreAnalysisTab.classList.remove('open');
     }
     
-    // 최적화된 피드백 내용 표시
-    optimizedContent.textContent = result.optimized_feedback || result.optimized_content;
-    
-    // 점수 정보 업데이트
-    const scoreInfoElement = document.getElementById('optimizationScoreInfo');
-    if (scoreInfoElement) {
-        const originalScore = result.original_score || state.feedbackScore || 20;
-        const optimizedScore = result.optimized_score || originalScore + 4;
-        const improvement = optimizedScore - originalScore;
-        scoreInfoElement.textContent = `피드백 총점이 ${improvement}점 향상됩니다 (${originalScore} > ${optimizedScore}점)`;
+    // 스트리밍 모드인 경우
+    if (streaming) {
+        // 초기 스트리밍 상태 설정
+        optimizedContent.textContent = '최적화를 시작합니다...';
+        
+        // 점수 정보 초기화
+        const scoreInfoElement = document.getElementById('optimizationScoreInfo');
+        if (scoreInfoElement) {
+            scoreInfoElement.textContent = '최적화 진행 중...';
+        }
+        
+        // 개선 항목 리스트 초기화
+        improvementList.innerHTML = '<div class="improvement-loading">개선 항목을 분석 중입니다...</div>';
+        
+        // 탭 열기
+        optimizationTab.classList.add('open');
+        mainContainer.classList.add('expanded');
+        return;
     }
     
-    // 개선 항목 리스트 생성
-    improvementList.innerHTML = '';
-    
-    // 피드백 스코어링 API의 summary에서 개선 항목 가져오기
-    let improvements = [];
-    
-    if (result.improvements && Array.isArray(result.improvements)) {
-        // 배열 형태의 improvements가 있으면 사용
-        improvements = result.improvements;
-    } else if (result.summary && typeof result.summary === 'string') {
-        // summary 필드에서 개선 항목 추출 (스코어링 API에서 온 경우)
-        // 번호가 매겨진 형태 (1., 2., 3. ...)로 구성된 텍스트를 파싱
-        improvements = parseSummaryToImprovements(result.summary);
-    } else if (state.lastScoringResponse && state.lastScoringResponse.summary) {
-        // 마지막 스코어링 응답에서 summary 사용
-        improvements = parseSummaryToImprovements(state.lastScoringResponse.summary);
+    // 일반 모드 (비스트리밍)인 경우
+    if (result) {
+        // 최적화된 피드백 내용 표시
+        optimizedContent.textContent = result.optimized_feedback || result.optimized_content;
+        
+        // 점수 정보 업데이트
+        const scoreInfoElement = document.getElementById('optimizationScoreInfo');
+        if (scoreInfoElement) {
+            const originalScore = result.original_score || state.feedbackScore || 20;
+            const optimizedScore = result.optimized_score || originalScore + 4;
+            const improvement = optimizedScore - originalScore;
+            scoreInfoElement.textContent = `피드백 총점이 ${improvement}점 향상됩니다 (${originalScore} > ${optimizedScore}점)`;
+        }
+        
+        // 개선 항목 리스트 생성
+        improvementList.innerHTML = '';
+        
+        // 피드백 스코어링 API의 summary에서 개선 항목 가져오기
+        let improvements = [];
+        
+        if (result.improvements && Array.isArray(result.improvements)) {
+            // 배열 형태의 improvements가 있으면 사용
+            improvements = result.improvements;
+        } else if (result.summary && typeof result.summary === 'string') {
+            // summary 필드에서 개선 항목 추출 (스코어링 API에서 온 경우)
+            // 번호가 매겨진 형태 (1., 2., 3. ...)로 구성된 텍스트를 파싱
+            improvements = parseSummaryToImprovements(result.summary);
+        } else if (state.lastScoringResponse && state.lastScoringResponse.summary) {
+            // 마지막 스코어링 응답에서 summary 사용
+            improvements = parseSummaryToImprovements(state.lastScoringResponse.summary);
+        }
+        
+        // 기본 개선 항목 (위의 모든 방법이 실패한 경우)
+        if (improvements.length === 0) {
+            improvements = [
+                '구체적인 개선 방향과 실행 가능한 방법을 더 명확히 제시했습니다.',
+                '상대방의 감정을 배려하며 건설적인 톤으로 수정했습니다.',
+                '개선점과 함께 구체적인 해결 방법을 함께 제시했습니다.'
+            ];
+        }
+        
+        displayImprovementItems(improvements, improvementList);
+        
+        // 최적화 결과를 전역 상태에 저장
+        state.optimizationResult = result;
     }
-    
-    // 기본 개선 항목 (위의 모든 방법이 실패한 경우)
-    if (improvements.length === 0) {
-        improvements = [
-            '구체적인 개선 방향과 실행 가능한 방법을 더 명확히 제시했습니다.',
-            '상대방의 감정을 배려하며 건설적인 톤으로 수정했습니다.',
-            '개선점과 함께 구체적인 해결 방법을 함께 제시했습니다.'
-        ];
-    }
-    
-    improvements.forEach((improvement, index) => {
-        const improvementItem = document.createElement('div');
-        improvementItem.className = 'improvement-item';
-        improvementItem.innerHTML = `
-            <div class="improvement-number">${index + 1}</div>
-            <div class="improvement-content">
-                <div class="improvement-description">${improvement}</div>
-            </div>
-        `;
-        improvementList.appendChild(improvementItem);
-    });
-    
-    // 최적화 결과를 전역 상태에 저장
-    state.optimizationResult = result;
     
     // 탭에 open 클래스 추가하여 표시
     optimizationTab.classList.add('open');

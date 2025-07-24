@@ -18,11 +18,11 @@ body {
     display: flex;
     max-width: 1200px;
     height: 900px;
+    overflow-y: auto;
     margin: 50px auto;
     min-height: calc(100vh - 100px);
     background: #ffffff;
     border-radius: 24px;
-    overflow: hidden;
     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
     transition: max-width 0.3s ease-in-out;
 }
@@ -57,7 +57,7 @@ body {
     width: 0;
     background: #ffffff;
     transition: all 0.3s ease-in-out; /* 부드러운 전환 효과 */
-    overflow: hidden;
+    overflow: auto;
     padding: 0;
     visibility: hidden;
     opacity: 0;
@@ -1113,6 +1113,61 @@ body {
     display: block;
 }
 
+/* 개선 계획 섹션 */
+.improvement-plan-section {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #f1f3f5;
+}
+
+.improvement-plan-header h4 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #000000;
+    margin-bottom: 16px;
+}
+
+.improvement-plan-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.plan-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 3px solid #fa5252;
+}
+
+.plan-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    background: #fa5252;
+    color: white;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.plan-content {
+    flex: 1;
+}
+
+.plan-description {
+    font-size: 13px;
+    color: #6c757d;
+    line-height: 1.4;
+}
+
 /* 스코어링 정책 링크 */
 .scoring-policy {
     margin-top: 24px;
@@ -1437,7 +1492,7 @@ button:focus {
     width: 0;
     background: #ffffff;
     transition: all 0.3s ease-in-out;
-    overflow: hidden;
+    overflow: auto;
     padding: 0;
     visibility: hidden;
     opacity: 0;
@@ -1592,6 +1647,83 @@ button:focus {
     padding-top: 24px;
     margin-top: 24px;
     border-top: 1px solid #e9ecef;
+}
+
+/* 스트리밍 관련 스타일 */
+.improvement-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    color: #6c757d;
+    font-size: 14px;
+    font-style: italic;
+}
+
+.streaming-text {
+    position: relative;
+}
+
+.streaming-text::after {
+    content: '|';
+    animation: blink 1s infinite;
+    color: #228be6;
+    font-weight: bold;
+}
+
+@keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+}
+
+.streaming-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #e3f2fd;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #1976d2;
+    margin-bottom: 16px;
+}
+
+.streaming-status::before {
+    content: '🔄';
+    animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.optimized-feedback-content.streaming {
+    min-height: 200px;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    white-space: pre-wrap;
+    overflow-y: auto;
+    max-height: 400px;
+    position: relative;
+}
+
+.optimized-feedback-content.streaming::after {
+    content: '|';
+    color: #228be6;
+    font-weight: bold;
+    animation: blink 1s infinite;
+    position: absolute;
+    margin-left: 2px;
+}
+
+/* 스트리밍 중 부드러운 애니메이션 */
+.optimized-feedback-content.streaming {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0.8; }
+    to { opacity: 1; }
 }
 
 /* 반응형 디자인 */
