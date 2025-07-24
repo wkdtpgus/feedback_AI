@@ -1825,7 +1825,7 @@ function startRecommendationTimer() {
         state.recommendationTimer = setTimeout(async () => {
             console.log('타이머 완료 - AI 추천 표시');
             await showAiRecommendations();
-        }, 3000); // 3초 후 추천 표시
+        }, 2000); // 3초 후 추천 표시
     } else {
         console.log('타이머 시작 조건 불만족');
     }
