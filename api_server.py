@@ -36,28 +36,95 @@ async def astream_graph_response(
     config: RunnableConfig,
     node_names: List[str] = [],
     callback: Callable[[Dict[str, str]], None] = None,
+    stream_final_rewrite_only: bool = False,
 ):
     """
     Stream graph execution responses in real-time
+    stream_final_rewrite_only: True이면 마지막 rewrite에서만 스트리밍
     """
-    prev_node = ""
-    async for chunk_msg, metadata in graph.astream(
-        inputs, config, stream_mode="messages"
-    ):
-        curr_node = metadata["langgraph_node"]
+    if not stream_final_rewrite_only:
+        # 일반 스트리밍 모드
+        prev_node = ""
+        async for chunk_msg, metadata in graph.astream(
+            inputs, config, stream_mode="messages"
+        ):
+            curr_node = metadata["langgraph_node"]
 
-        if not node_names or curr_node in node_names:
-            message = {"node": curr_node, "content": chunk_msg.content}
+            if not node_names or curr_node in node_names:
+                message = {"node": curr_node, "content": chunk_msg.content}
 
-            if hasattr(chunk_msg, "additional_kwargs") and chunk_msg.additional_kwargs:
-                message["additional_kwargs"] = chunk_msg.additional_kwargs
-                logger.info(
-                    f"Additional kwargs for node {curr_node}: {chunk_msg.additional_kwargs}"
-                )
+                if hasattr(chunk_msg, "additional_kwargs") and chunk_msg.additional_kwargs:
+                    message["additional_kwargs"] = chunk_msg.additional_kwargs
+                    logger.info(
+                        f"Additional kwargs for node {curr_node}: {chunk_msg.additional_kwargs}"
+                    )
 
-            yield message
+                yield message
 
-        prev_node = curr_node
+            prev_node = curr_node
+    else:
+        # 마지막 리라이트에서만 스트리밍하는 모드
+        prev_node = ""
+        current_rewrite_count = 0
+        current_state = {}
+        should_stream_this_rewrite = False
+        
+        async for chunk_msg, metadata in graph.astream(
+            inputs, config, stream_mode="messages"
+        ):
+            curr_node = metadata["langgraph_node"]
+            
+            # 현재 state 업데이트 (scoring_feedback 노드에서)
+            if curr_node == "scoring_feedback" and hasattr(chunk_msg, 'content'):
+                try:
+                    content = chunk_msg.content.strip()
+                    if content.startswith("```json"):
+                        content = content[7:]
+                    if content.endswith("```"):
+                        content = content[:-3]
+                    content = content.strip()
+                    
+                    if content.startswith("{") and content.endswith("}"):
+                        import json
+                        score_data = json.loads(content)
+                        if "final_score" in score_data:
+                            current_state.update({
+                                "final_score": score_data["final_score"],
+                                "iteration": current_rewrite_count
+                            })
+                            logger.info(f"Updated state: score={score_data['final_score']}, iteration={current_rewrite_count}")
+                except:
+                    pass
+
+            if not node_names or curr_node in node_names:
+                message = {"node": curr_node, "content": chunk_msg.content}
+
+                if hasattr(chunk_msg, "additional_kwargs") and chunk_msg.additional_kwargs:
+                    message["additional_kwargs"] = chunk_msg.additional_kwargs
+
+                # rewrite_feedback 노드인 경우
+                if curr_node == "rewrite_feedback":
+                    if prev_node != "rewrite_feedback":
+                        current_rewrite_count += 1
+                        
+                        # should_continue 로직을 사용하여 이번이 마지막 리라이트인지 판단
+                        # 점수 >= 25이거나 iteration >= 2이면 마지막
+                        final_score = current_state.get("final_score", 0)
+                        
+                        # 이전 iteration 결과를 기반으로 판단
+                        will_continue_after_this = (final_score < 25 and current_rewrite_count < 2)
+                        should_stream_this_rewrite = not will_continue_after_this
+                        
+                        logger.info(f"Rewrite {current_rewrite_count}: score={final_score}, will_continue={will_continue_after_this}, should_stream={should_stream_this_rewrite}")
+                    
+                    # 마지막 리라이트인 경우에만 스트리밍
+                    if should_stream_this_rewrite:
+                        yield message
+                elif curr_node != "rewrite_feedback":
+                    # rewrite_feedback가 아닌 다른 노드는 그대로 출력
+                    yield message
+
+            prev_node = curr_node
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -465,16 +532,17 @@ async def stream_optimize_feedback(request: FeedbackOptimizeRequest):
             # RunnableConfig 생성
             config = RunnableConfig()
             
-            # Stream optimization process - rewriter 노드에서만 스트리밍
+            # Stream optimization process - 마지막 rewriter에서만 스트리밍
             async for message in astream_graph_response(
                 optimization_graph, 
                 optimization_state, 
                 config,
-                node_names=["rewrite_feedback"]  # rewriter 노드만 스트리밍
+                node_names=["rewrite_feedback"],  # rewriter 노드만 스트리밍
+                stream_final_rewrite_only=True  # 마지막 리라이트에서만 스트리밍
             ):
-                logger.info(f"Stream message from rewriter node: {message.get('content')[:50] if message.get('content') else 'No content'}...")
+                logger.info(f"Stream message from final rewriter: {message.get('content')[:50] if message.get('content') else 'No content'}...")
                 
-                # rewriter 노드에서 실시간 토큰 스트리밍
+                # 마지막 rewriter 노드에서 실시간 토큰 스트리밍
                 if message.get("content"):
                     stream_msg = {
                         "type": "token_stream",
@@ -560,12 +628,13 @@ async def test_optimization_streaming(request: FeedbackOptimizeRequest):
             # RunnableConfig 생성
             config = RunnableConfig()
             
-            # astream_graph_response를 사용하여 rewriter 노드만 스트리밍 실행
+            # astream_graph_response를 사용하여 마지막 rewriter에서만 스트리밍 실행
             async for message in astream_graph_response(
                 optimization_graph, 
                 optimization_state, 
                 config, 
-                node_names=["rewrite_feedback"]  # rewriter 노드만 스트리밍
+                node_names=["rewrite_feedback"],  # rewriter 노드만 스트리밍
+                stream_final_rewrite_only=True  # 마지막 리라이트에서만 스트리밍
             ):
                 yield f"data: {json.dumps(message, ensure_ascii=False)}\n\n"
                 
