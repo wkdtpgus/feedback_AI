@@ -204,12 +204,52 @@ def generate_diff(state: FeedbackOptimizationState) -> dict:
         matcher = difflib.SequenceMatcher(None, original, best_feedback)
         for tag, i1, i2, j1, j2 in matcher.get_opcodes():
             if tag == 'replace':
-                comparison_result.append({"operation": "delete", "value": original[i1:i2]})
-                comparison_result.append({"operation": "insert", "value": best_feedback[j1:j2]})
+                deleted_text = original[i1:i2]
+                inserted_text = best_feedback[j1:j2]
+                
+                # 삭제된 텍스트 처리 - 의미있는 텍스트만 delete로 처리
+                deleted_stripped = deleted_text.strip()
+                # 이스케이프 문자 제거 후 실제 문자 길이 확인
+                deleted_clean = deleted_stripped.replace('\\', '')
+                should_delete = len(deleted_clean) >= 2 and any(c not in '.,!?;:' for c in deleted_clean)
+                
+                # 삽입된 텍스트 처리 - 의미있는 텍스트만 insert로 처리
+                inserted_stripped = inserted_text.strip()
+                # 이스케이프 문자 제거 후 실제 문자 길이 확인
+                inserted_clean = inserted_stripped.replace('\\', '')
+                should_insert = len(inserted_clean) >= 2 and any(c not in '.,!?;:' for c in inserted_clean)
+                
+                if should_delete:
+                    comparison_result.append({"operation": "delete", "value": deleted_text})
+                
+                if should_insert:
+                    comparison_result.append({"operation": "insert", "value": inserted_text})
+                
+                # 둘 다 하이라이트하지 않을 경우 equal로 처리
+                if not should_delete and not should_insert:
+                    comparison_result.append({"operation": "equal", "value": inserted_text})
+                    
             elif tag == 'delete':
-                comparison_result.append({"operation": "delete", "value": original[i1:i2]})
+                deleted_text = original[i1:i2]
+                # 의미있는 텍스트만 delete로 처리
+                deleted_stripped = deleted_text.strip()
+                # 이스케이프 문자 제거 후 실제 문자 길이 확인
+                deleted_clean = deleted_stripped.replace('\\', '')
+                if len(deleted_clean) >= 2 and any(c not in '.,!?;:' for c in deleted_clean):
+                    comparison_result.append({"operation": "delete", "value": deleted_text})
+                    
             elif tag == 'insert':
-                comparison_result.append({"operation": "insert", "value": best_feedback[j1:j2]})
+                inserted_text = best_feedback[j1:j2]
+                # 의미있는 텍스트만 insert로 처리
+                stripped_text = inserted_text.strip()
+                # 이스케이프 문자 제거 후 실제 문자 길이 확인
+                clean_text = stripped_text.replace('\\', '')
+                if len(clean_text) >= 2 and any(c not in '.,!?;:' for c in clean_text):
+                    comparison_result.append({"operation": "insert", "value": inserted_text})
+                else:
+                    # 짧은 텍스트나 구두점만 있는 경우는 equal로 처리 (하이라이트 안됨)
+                    comparison_result.append({"operation": "equal", "value": inserted_text})
+                    
             elif tag == 'equal':
                 comparison_result.append({"operation": "equal", "value": original[i1:i2]})
     
