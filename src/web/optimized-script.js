@@ -1872,17 +1872,39 @@ function showScoreComparisonTab(originalCategories, optimizedCategories, origina
         optimizationTab.classList.remove('open');
     }
     
-    // 총점 정보 업데이트
-    document.getElementById('comparisonScoreBefore').textContent = originalScore;
-    document.getElementById('comparisonScoreAfter').textContent = optimizedScore;
-    document.getElementById('comparisonScoreImprovement').textContent = `(+${optimizedScore - originalScore})`;
+    // 총점 정보 업데이트 (새로운 HTML 구조에 맞게)
+    const comparisonScoreValue = document.getElementById('comparisonScoreValue');
+    const comparisonScoreBarBefore = document.getElementById('comparisonScoreBarBefore');
+    const comparisonScoreBarAfter = document.getElementById('comparisonScoreBarAfter');
+    const comparisonScoreLabelBefore = document.getElementById('comparisonScoreLabelBefore');
+    const comparisonScoreLabelAfter = document.getElementById('comparisonScoreLabelAfter');
+    
+    if (comparisonScoreValue) {
+        comparisonScoreValue.textContent = `${optimizedScore}점 (+${optimizedScore - originalScore})`;
+    }
+    
+    // 점수 바 업데이트
+    if (comparisonScoreBarBefore && comparisonScoreBarAfter) {
+        const maxScore = 100; // 최대점수 (적절히 조정)
+        const beforePercentage = (originalScore / maxScore) * 100;
+        const afterPercentage = (optimizedScore / maxScore) * 100;
+        
+        comparisonScoreBarBefore.style.width = `${beforePercentage}%`;
+        comparisonScoreBarAfter.style.width = `${afterPercentage}%`;
+    }
+    
+    // 점수 라벨 업데이트
+    if (comparisonScoreLabelBefore) {
+        comparisonScoreLabelBefore.textContent = `이전: ${originalScore}점`;
+    }
+    if (comparisonScoreLabelAfter) {
+        comparisonScoreLabelAfter.textContent = `최적화 후: ${optimizedScore}점`;
+    }
     
     // 카테고리별 비교 차트 생성
     populateCategoryComparisonChart(originalCategories, optimizedCategories);
     
-    // 개선 요약 생성
-    populateImprovementSummary(originalCategories, optimizedCategories);
-    
+
     // 탭 열기
     console.log('탭 열기 시작');
     comparisonTab.classList.add('open');
@@ -1925,14 +1947,8 @@ function populateCategoryComparisonChart(originalCategories, optimizedCategories
                 </div>
             </div>
             <div class="category-progress-comparison">
-                <div class="progress-bar-container">
-                    <div class="progress-bar-before">
-                        <div class="progress-fill-before" style="width: 0%;"></div>
-                    </div>
-                    <div class="progress-bar-after">
-                        <div class="progress-fill-after" style="width: 0%;"></div>
-                    </div>
-                </div>
+                <div class="category-progress-bar category-progress-before"></div>
+                <div class="category-progress-bar category-progress-after"></div>
             </div>
         `;
         
@@ -1940,43 +1956,24 @@ function populateCategoryComparisonChart(originalCategories, optimizedCategories
         
         // 애니메이션 효과로 프로그레스 바 채우기
         setTimeout(() => {
-            const beforeFill = categoryItem.querySelector('.progress-fill-before');
-            const afterFill = categoryItem.querySelector('.progress-fill-after');
+            const beforeBar = categoryItem.querySelector('.category-progress-before');
+            const afterBar = categoryItem.querySelector('.category-progress-after');
             
-            if (beforeFill) beforeFill.style.width = `${originalPercentage}%`;
-            
-            setTimeout(() => {
-                if (afterFill) afterFill.style.width = `${optimizedPercentage}%`;
-            }, 500);
+            if (beforeBar) {
+                beforeBar.style.width = `${originalPercentage}%`;
+            }
+
+            if (afterBar) {
+                // Set color based on score
+                afterBar.style.backgroundColor = getScoreColor(optimizedScore);
+                
+                // Animate width
+                setTimeout(() => {
+                    afterBar.style.width = `${optimizedPercentage}%`;
+                }, 500);
+            }
         }, 200 + index * 100); // 순차적 애니메이션
     });
-}
-
-// 개선 요약 생성
-function populateImprovementSummary(originalCategories, optimizedCategories) {
-    const summaryContainer = document.getElementById('improvementSummaryContent');
-    if (!summaryContainer) return;
-    
-    const improvementsList = document.createElement('ul');
-    improvementsList.className = 'improvement-summary-list';
-    
-    // 주요 개선 사항들
-    const improvements = [
-        '피드백의 구체성과 명확성이 향상되었습니다',
-        '상대방을 배려하는 건설적인 톤으로 개선되었습니다',
-        '실행 가능한 개선 방안이 구체적으로 제시되었습니다',
-        '목표와 결과에 더욱 집중된 내용으로 수정되었습니다'
-    ];
-    
-    improvements.forEach(improvement => {
-        const listItem = document.createElement('li');
-        listItem.className = 'improvement-summary-item';
-        listItem.textContent = improvement;
-        improvementsList.appendChild(listItem);
-    });
-    
-    summaryContainer.innerHTML = '';
-    summaryContainer.appendChild(improvementsList);
 }
 
 // 점수 비교 탭 닫기

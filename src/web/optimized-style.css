@@ -1683,53 +1683,64 @@ button:focus {
     margin: 0;
 }
 
-/* 총점 비교 섹션 */
+/* 총점 비교 섹션 - 피드백 최적화 탭의 score-improvement 스타일과 동일 */
 .comparison-score-info {
-    margin-bottom: 32px;
-    padding: 20px;
-    background: #f8f9fa;
-    border-radius: 12px;
-    border: 1px solid #e9ecef;
-    text-align: center;
+    margin-bottom: 14px;
 }
 
 .total-score-comparison {
+    margin-bottom: 16px;
+}
+
+.comparison-score-header {
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    margin-bottom: 8px;
 }
 
 .comparison-title {
     font-size: 14px;
     font-weight: 600;
-    color: #495057;
+    color: #212529;
 }
 
-.score-change-display {
+.comparison-score-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #228be6;
+}
+
+.comparison-score-bar {
     display: flex;
-    align-items: center;
-    gap: 16px;
-    font-size: 24px;
-    font-weight: 700;
+    height: 12px;
+    border-radius: 6px;
+    background-color: #e9ecef;
+    overflow: hidden;
+    position: relative;
 }
 
-.score-before {
+.comparison-score-bar-before {
+    background-color: #adb5bd;
+    width: 0%;
+    border-radius: 6px 0 0 6px;
+}
+
+.comparison-score-bar-after {
+    background-color: #228be6;
+    width: 0%;
+    transition: width 1.5s ease-out;
+    background: linear-gradient(90deg, #228be6 0%, #339af0 100%);
+    border-radius: 0 6px 6px 0;
+    box-shadow: 0 0 8px rgba(34, 139, 230, 0.3);
+}
+
+.comparison-score-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 12px;
     color: #868e96;
-}
-
-.arrow {
-    color: #228be6;
-    font-size: 20px;
-}
-
-.score-after {
-    color: #228be6;
-}
-
-.score-improvement {
-    color: #51cf66;
-    font-size: 18px;
 }
 
 /* 카테고리 비교 섹션 */
@@ -1753,100 +1764,86 @@ button:focus {
     color: #868e96;
 }
 
-/* 카테고리별 비교 차트 */
+/* 카테고리별 비교 차트 - 점수 상세 진단 탭과 유사한 스타일 */
 .category-comparison-chart {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
+    padding: 16px;
+    background: #ffffff;
+    border-radius: 8px;
 }
 
 .category-comparison-item {
-    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
     background: #ffffff;
     border: 1px solid #dee2e6;
-    border-radius: 8px;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    transition: all 0.2s ease;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+.category-comparison-item:hover {
+    border-color: #228be6;
+    background-color: #f8f9fa;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
 }
 
 .category-comparison-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
+    cursor: pointer;
+    position: relative;
 }
 
 .category-name {
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 400;
     color: #212529;
+    font-family: 'Pretendard', sans-serif;
 }
 
 .category-score-change {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
-}
-
-.category-score-before {
-    color: #868e96;
-}
-
-.category-score-arrow {
-    color: #228be6;
-}
-
-.category-score-after {
-    color: #228be6;
-}
-
-.category-score-improvement {
-    color: #51cf66;
+    color: #212529;
+    font-family: 'Pretendard', sans-serif;
 }
 
 .category-progress-comparison {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.progress-bar-container {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.progress-bar-before, .progress-bar-after {
-    height: 6px;
-    border-radius: 3px;
-    transition: width 0.8s ease-in-out;
-}
-
-.progress-bar-before {
-    background: #e9ecef;
+    width: 100%;
+    height: 8px;
+    background: #f1f3f5;
+    border-radius: 4px;
+    overflow: hidden;
     position: relative;
 }
 
-.progress-bar-before .progress-fill-before {
+.category-progress-bar {
     height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s ease-in-out;
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.category-progress-before {
     background: #868e96;
-    border-radius: 3px;
     width: 0%;
-    transition: width 0.8s ease-in-out;
+    z-index: 1;
 }
 
-.progress-bar-after {
-    background: #e9ecef;
-    position: relative;
-}
-
-.progress-bar-after .progress-fill-after {
-    height: 100%;
-    background: #228be6;
-    border-radius: 3px;
+.category-progress-after {
+    background: var(--color, #228be6);
     width: 0%;
+    z-index: 2;
     transition: width 1.2s ease-in-out;
 }
 
