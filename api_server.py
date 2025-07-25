@@ -38,11 +38,15 @@ async def astream_graph_response(
     node_names: List[str] = [],
     callback: Callable[[Dict[str, str]], None] = None,
     stream_final_rewrite_only: bool = False,
+    return_final_state: bool = False,
 ):
     """
     Stream graph execution responses in real-time
     stream_final_rewrite_only: True이면 마지막 rewrite에서만 스트리밍
+    return_final_state: True이면 최종 상태도 함께 반환
     """
+    final_state = None
+    
     if not stream_final_rewrite_only:
         # 일반 스트리밍 모드
         prev_node = ""
@@ -69,6 +73,11 @@ async def astream_graph_response(
         current_rewrite_count = 0
         current_state = {}
         should_stream_this_rewrite = False
+        
+        # 전체 그래프 실행하여 최종 상태 캡처
+        if return_final_state:
+            # 스트리밍과 동시에 최종 상태도 수집
+            final_state_task = asyncio.create_task(graph.ainvoke(inputs, config))
         
         async for chunk_msg, metadata in graph.astream(
             inputs, config, stream_mode="messages"
@@ -126,6 +135,18 @@ async def astream_graph_response(
                     yield message
 
             prev_node = curr_node
+            
+        # 최종 상태 수집이 요청된 경우
+        if return_final_state and final_state_task:
+            try:
+                final_state = await final_state_task
+                logger.info("Final state captured from streaming process")
+            except Exception as e:
+                logger.error(f"Error capturing final state: {e}")
+    
+    # 최종 상태가 요청되고 수집된 경우 반환
+    if return_final_state and final_state:
+        yield {"final_state": final_state}
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -633,18 +654,30 @@ async def stream_optimize_feedback(request: FeedbackOptimizeRequest):
             # RunnableConfig 생성
             config = RunnableConfig()
             
-            # Stream optimization process - 마지막 rewriter에서만 스트리밍
+            # 최적화 워크플로우를 한 번만 실행하여 스트리밍과 최종 결과를 모두 처리
+            final_result = None
+            streamed_content = ""
+            
+            # Stream optimization process - 최종 상태도 함께 수집
             async for message in astream_graph_response(
                 optimization_graph, 
                 optimization_state, 
                 config,
                 node_names=["rewrite_feedback"],  # rewriter 노드만 스트리밍
-                stream_final_rewrite_only=True  # 마지막 리라이트에서만 스트리밍
+                stream_final_rewrite_only=True,  # 마지막 리라이트에서만 스트리밍
+                return_final_state=True  # 최종 상태도 함께 반환 받기
             ):
+                # 최종 상태가 반환된 경우
+                if "final_state" in message:
+                    final_result = message["final_state"]
+                    logger.info("Final state received from streaming process")
+                    continue
+                    
                 logger.info(f"Stream message from final rewriter: {message.get('content')[:50] if message.get('content') else 'No content'}...")
                 
                 # 마지막 rewriter 노드에서 실시간 토큰 스트리밍
                 if message.get("content"):
+                    streamed_content += message.get("content", "")
                     stream_msg = {
                         "type": "token_stream",
                         "node": "rewriter",
@@ -653,15 +686,11 @@ async def stream_optimize_feedback(request: FeedbackOptimizeRequest):
                     }
                     yield f"data: {json.dumps(stream_msg, ensure_ascii=False)}\n\n"
             
-            # 스트리밍 완료 후 최종 결과 가져오기
-            logger.info("Getting final optimization result...")
+            # 스트리밍에서 수집된 최종 결과 사용 (추가 그래프 호출 없음)
+            logger.info("Using final result collected from streaming process...")
             
-            # 스트리밍이 완료된 후 최종 상태를 가져오기 위해 다시 실행
-            # (스트리밍은 중간 과정만 보여주고 최종 결과는 별도로 필요)
-            final_result = await optimization_graph.ainvoke(optimization_state)
-            
-            if final_result:
-                # Send final result
+            if final_result and final_result.get("best_scores"):
+                # Send final result - 스트리밍에서 이미 최적화와 스코어링이 완료됨
                 final_msg = {
                     "type": "final_result",
                     "original_feedback": final_result.get("original", request.feedback_text.strip()),
@@ -671,6 +700,21 @@ async def stream_optimize_feedback(request: FeedbackOptimizeRequest):
                     "iterations": final_result.get("iteration", 0),
                     "summary": original_scoring_result.get("improvement_plan", ""),
                     "stage": "completed"
+                }
+                yield f"data: {json.dumps(final_msg, ensure_ascii=False)}\n\n"
+                logger.info(f"Final optimization completed without extra graph call - Score: {original_scoring_result.get('scores', {}).get('final_score', 0)} → {final_result.get('best_scores', {}).get('final_score', 0)}")
+            else:
+                # 최적화 결과가 없는 경우 원본 피드백 반환
+                logger.warning("No final result received from streaming, using original feedback")
+                final_msg = {
+                    "type": "final_result", 
+                    "original_feedback": request.feedback_text.strip(),
+                    "original_score": original_scoring_result.get("scores", {}).get("final_score", 0),
+                    "optimized_feedback": request.feedback_text.strip(),
+                    "optimized_score": original_scoring_result.get("scores", {}).get("final_score", 0),
+                    "iterations": 0,
+                    "summary": original_scoring_result.get("improvement_plan", ""),
+                    "stage": "no_improvement"
                 }
                 yield f"data: {json.dumps(final_msg, ensure_ascii=False)}\n\n"
             
