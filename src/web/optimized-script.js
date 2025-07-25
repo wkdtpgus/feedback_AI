@@ -1873,32 +1873,10 @@ function showScoreComparisonTab(originalCategories, optimizedCategories, origina
     }
     
     // 총점 정보 업데이트 (새로운 HTML 구조에 맞게)
-    const comparisonScoreValue = document.getElementById('comparisonScoreValue');
-    const comparisonScoreBarBefore = document.getElementById('comparisonScoreBarBefore');
-    const comparisonScoreBarAfter = document.getElementById('comparisonScoreBarAfter');
-    const comparisonScoreLabelBefore = document.getElementById('comparisonScoreLabelBefore');
-    const comparisonScoreLabelAfter = document.getElementById('comparisonScoreLabelAfter');
-    
-    if (comparisonScoreValue) {
-        comparisonScoreValue.textContent = `${optimizedScore}점 (+${optimizedScore - originalScore})`;
-    }
-    
-    // 점수 바 업데이트
-    if (comparisonScoreBarBefore && comparisonScoreBarAfter) {
-        const maxScore = 100; // 최대점수 (적절히 조정)
-        const beforePercentage = (originalScore / maxScore) * 100;
-        const afterPercentage = (optimizedScore / maxScore) * 100;
-        
-        comparisonScoreBarBefore.style.width = `${beforePercentage}%`;
-        comparisonScoreBarAfter.style.width = `${afterPercentage}%`;
-    }
-    
-    // 점수 라벨 업데이트
-    if (comparisonScoreLabelBefore) {
-        comparisonScoreLabelBefore.textContent = `이전: ${originalScore}점`;
-    }
-    if (comparisonScoreLabelAfter) {
-        comparisonScoreLabelAfter.textContent = `최적화 후: ${optimizedScore}점`;
+    const scoreChangeDisplay = document.getElementById('scoreChangeDisplay');
+    if (scoreChangeDisplay) {
+        const diff = optimizedScore - originalScore;
+        scoreChangeDisplay.innerHTML = `총점 <span class="score-before">${originalScore}</span> → <span class="score-after">${optimizedScore}</span> <span class="score-diff">(+${diff})</span>`;
     }
     
     // 카테고리별 비교 차트 생성
@@ -1964,8 +1942,7 @@ function populateCategoryComparisonChart(originalCategories, optimizedCategories
             }
 
             if (afterBar) {
-                // Set color based on score
-                afterBar.style.backgroundColor = getScoreColor(optimizedScore);
+
                 
                 // Animate width
                 setTimeout(() => {
