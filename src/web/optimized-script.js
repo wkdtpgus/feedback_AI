@@ -784,6 +784,12 @@ function calculateFutureOrientation(content) {
 
 // 점수 결과 표시
 function displayScoreResults(score) {
+    // 총점 표시 업데이트
+    const totalScoreDisplay = document.getElementById('totalScoreDisplay');
+    if (totalScoreDisplay) {
+        totalScoreDisplay.textContent = `총점: ${score}점`;
+    }
+
     // 핵심가치 분석 결과 표시
     const analysisResult = document.getElementById('analysisResult');
     if (analysisResult) {
