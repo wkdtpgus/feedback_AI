@@ -781,14 +781,6 @@ function calculateFutureOrientation(content) {
 
 // 점수 결과 표시
 function displayScoreResults(score) {
-    // 점수 뱃지 표시
-    const scoreBadge = document.getElementById('scoreBadge');
-    const scoreValue = document.getElementById('scoreValue');
-    if (scoreBadge && scoreValue) {
-        scoreValue.textContent = `${score}/30`;
-        scoreBadge.style.display = 'flex';
-    }
-
     // 핵심가치 분석 결과 표시
     const analysisResult = document.getElementById('analysisResult');
     if (analysisResult) {
