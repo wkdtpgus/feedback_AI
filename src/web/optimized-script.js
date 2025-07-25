@@ -633,7 +633,7 @@ function calculateMockFeedbackScore(content) {
     const futureScore = calculateFutureOrientation(content);
     totalScore += futureScore;
     categories.push({
-        name: "미래지향성과 실행가능성",
+        name: "미래지향성과 실행 가능성",
         score: futureScore,
         maxScore: 5,
         color: futureScore >= 3 ? '#51cf66' : futureScore >= 2 ? '#fab005' : '#fa5252'
@@ -870,6 +870,181 @@ function showScoreDataInTab() {
     }
 }
 
+// 평가 기준 데이터 반환 함수
+function getCriteriaData(categoryName) {
+    const criteriaMap = {
+        '목표 및 결과 중심성': {
+            description: '피드백을 평가할 때 개인의 특성보다는 목표와 결과에 집중합니다. 객관적인 결과물이 개인의 행동과 얼마나 잘 연결되는지 평가합니다.',
+            items: [
+                {
+                    name: '결과 중심성 (Result-Centered Expression)',
+                    description: '피드백이 구체적인 \'결과물\' 또는 그 구성 요소를 직접 언급하는가?'
+                },
+                {
+                    name: '업무 목표와 연결 (Goal Connection)',
+                    description: '피드백 내용이 조직원의 \'업무 목표\' 또는 \'프로젝트 목표\'와 명확히 연결되는가?'
+                },
+                {
+                    name: '성과/비성과 근거 언급 (Objective Data Utilization)',
+                    description: '피드백에 객관적인 \'수치\', \'데이터\', 또는 \'사실\'이 근거로 제시되는가?'
+                },
+                {
+                    name: '개인이 아닌 행위 지적 (Behavior-Oriented Language)',
+                    description: '피드백이 조직원의 개선 가능한 \'행위\'를 지적하는가? (개인 성향/태도 제외)'
+                },
+                {
+                    name: '실행 가능한 가이드 (Actionable Guidance)',
+                    description: '피드백이 수신자에게 특정 \'행동\'을 통해 \'즉각적 변화\'를 유도하는가?'
+                }
+            ]
+        },
+        '톤 앤 매너': {
+            description: '건설적이고 존중하는 어조로 긍정적인 피드백 문화를 조성합니다.',
+            items: [
+                {
+                    name: '존중하는 언어 (Respectful Language)',
+                    description: '피드백에 \'비난\'하거나 \'감정\'을 표현하는 단어나 문장이 없는가?'
+                },
+                {
+                    name: '격려 및 인정 (Encouragement/Recognition)',
+                    description: '수신자의 노력이나 장점을 진심으로 인정하고 격려하는가?'
+                },
+                {
+                    name: '협력적 어조 (Cooperative Tone)',
+                    description: '"같이 해결하자"는 협력적 분위기로 전달되는가?'
+                },
+                {
+                    name: '수용 가능한 표현 (Easy to Accept Feedback)',
+                    description: '방어적 반응을 유발하지 않고 수용하기 쉬운 어조인가?'
+                },
+                {
+                    name: '자기 성찰 유도 (Fostering Self-Reflection)',
+                    description: '스스로 개선 방안을 도출하도록 유도하는가? (예: 질문형 어투)'
+                }
+            ]
+        },
+        '구체성과 명확성': {
+            description: '피드백은 내용과 맥락 측면에서 명확하고 오해의 여지가 없도록 구체적인 근거와 예시를 포함합니다.',
+            items: [
+                {
+                    name: '구체적 사례 제시 (Concrete Examples)',
+                    description: '실제 사례, 상황, 이벤트를 기반으로 설명하는가?'
+                },
+                {
+                    name: '개선점 명시 (Improvement Point Specification)',
+                    description: '개선 사항이 구체적으로 제시되어 있는가?'
+                },
+                {
+                    name: '수치/기준 사용 (Using Specific Figures/Standards)',
+                    description: '수치, 퍼센트, 마감일 등 구체적 기준이 포함되어 있는가?'
+                },
+                {
+                    name: '업무 단계 구분 (Business Stage Classification)',
+                    description: '기획안, 초안, 최종 등 업무 단계에 맞는 맥락이 반영되어 있는가?'
+                },
+                {
+                    name: '모호한 표현 회피 (Avoiding Vague Statements)',
+                    description: '모호하고 추상적인 표현 사용을 피하는가?'
+                }
+            ]
+        },
+        '명료성과 구조화': {
+            description: '문장과 문단의 전달력 측면에서 수신자가 쉽게 이해할 수 있도록 명확하고 체계적인 표현을 사용합니다.',
+            items: [
+                {
+                    name: '쉬운 언어 사용 (Easy Language Use)',
+                    description: '업무적 영역 외 전문 용어나 어려운 단어를 과도하게 쓰지 않고 이해하기 쉬운 언어로 작성되었는가?'
+                },
+                {
+                    name: '논리적 흐름 (Logical Flow)',
+                    description: '문장 내 주어와 서술어가 일치하며, 문장들의 배열과 구성도 논리적 일관성 있는가? 배경 → 관찰 → 영향 → 제안 순의 논리 흐름 지향'
+                },
+                {
+                    name: '중복 없는 표현 (No Overlapping Expression)',
+                    description: '중복 없이 간결하고 핵심만 담고 있는가?'
+                },
+                {
+                    name: '이중 부정 회피 (Double Negation Avoidance)',
+                    description: '부정이 중복되어 의미가 모호해지지 않는가?'
+                },
+                {
+                    name: '가독성 높은 분량 (Easy-to-Read Lengthy)',
+                    description: '긴 문장은 문단 구분 또는 시각적 구성을 통해 가독성을 확보했는가?'
+                }
+            ]
+        },
+        '수신자 맥락 반영': {
+            description: '수신자의 역할, 경험, 상황을 충분히 고려한 피드백을 제공합니다.',
+            items: [
+                {
+                    name: '역할 고려 (Recipient\'s Role Consideration)',
+                    description: '수신자의 고유한 직무와 책임에 맞는 내용인가?'
+                },
+                {
+                    name: '경험 수준 고려 (Recipient\'s Experience Level)',
+                    description: '피드백이 수신자의 경력 수준에 맞는 기대를 포함하는가?'
+                },
+                {
+                    name: '자원 제약 고려 (Resource Situation Consideration)',
+                    description: '피드백이 인력 배분, 시간 가용성, 자금 및 장비 자원 등 현재 조직 내 구체적 자원과 물리적 조건의 제한 사항을 명확히 언급하거나 현실적인 상황을 반영하는가?'
+                },
+                {
+                    name: '과업 상황 반영 (Task Context Reflection)',
+                    description: '피드백이 프로젝트의 중단 여부, 변화, 태스크별 노트와 댓글, 팀 관련 데이터 등 조직과 환경 전반에 걸친 다양한 맥락을 포괄적으로 언급하거나 반영하는가?'
+                },
+                {
+                    name: '피드백 이력 반영 (Feedback History Reference)',
+                    description: '피드백에 조직원의 \'이전 피드백\' 내용 또는 그에 대한 \'개선 노력\'이 명시적으로 언급되는가?'
+                }
+            ]
+        },
+        '미래지향성과 실행 가능성': {
+            description: '즉각적인 개선뿐 아니라 장기적인 성장까지 연결되도록 유도합니다.',
+            items: [
+                {
+                    name: '기대 표현 (Expression of Expectation)',
+                    description: '미래에 대한 긍정적인 기대와 신뢰를 표현하는가?'
+                },
+                {
+                    name: '미래지향적 개선 제안 (Future-Oriented Improvement Proposal)',
+                    description: '피드백이 당장의 개선사항을 넘어, 향후 유사한 과제나 상황에서 더 나은 전략을 취할 수 있도록 사고방식 또는 접근법을 제시하는가?'
+                },
+                {
+                    name: '실행 가능성 고려 (Possibility of Execution)',
+                    description: '피드백에서 제시된 목표나 방안이 조직원의 \'현실적 상황\'에서 실제로 \'실행 가능\'한가?'
+                },
+                {
+                    name: '장기적 성장 연결 (Long-term Growth Perspective)',
+                    description: '피드백이 수신자의 \'장기적인 역량 강화\'나 \'커리어 성장\'과 연결되는 내용을 포함하는가?'
+                },
+                {
+                    name: '전략적 자기 개발 유도 (Strategic Self-Development)',
+                    description: '수신자가 주도적으로 성장 계획을 세울 수 있도록 스스로 \'문제 해결 방안\'을 \'모색\'하거나 \'결정\'하도록 유도하는가?'
+                }
+            ]
+        }
+    };
+    
+    return criteriaMap[categoryName] || {
+        description: '해당 카테고리의 평가 기준을 찾을 수 없습니다.',
+        items: []
+    };
+}
+
+// 토글 함수
+function toggleScoreItem(headerElement) {
+    const scoreItem = headerElement.closest('.score-item');
+    const isCollapsed = scoreItem.classList.contains('collapsed');
+    
+    if (isCollapsed) {
+        scoreItem.classList.remove('collapsed');
+        scoreItem.classList.add('expanded');
+    } else {
+        scoreItem.classList.remove('expanded');
+        scoreItem.classList.add('collapsed');
+    }
+}
+
 // 점수 차트에 데이터 채우기 (실제 계산된 점수 사용)  
 function populateScoreChart() {
     console.log('=== populateScoreChart 시작 ===');
@@ -901,17 +1076,32 @@ function populateScoreChart() {
     
     scoreData.forEach((data, index) => {
         const scoreItem = document.createElement('div');
-        scoreItem.className = 'score-item';
+        scoreItem.className = 'score-item collapsed';
         
         const percentage = (data.score / data.maxScore) * 100;
         
+        // 평가 기준 데이터 생성
+        const criteriaData = getCriteriaData(data.name);
+        
         scoreItem.innerHTML = `
-            <div class="score-item-header">
+            <div class="score-item-header" onclick="toggleScoreItem(this)">
                 <span class="score-item-name">${data.name}</span>
                 <span class="score-item-value">${data.score}/${data.maxScore}</span>
             </div>
             <div class="score-progress">
                 <div class="score-bar" style="width: ${percentage}%; background-color: ${data.color};"></div>
+            </div>
+            <div class="score-item-details" style="--color: ${data.color};">
+                <div class="details-header">평가 기준</div>
+                <div class="criteria-description">${criteriaData.description}</div>
+                <div class="criteria-items">
+                    ${criteriaData.items.map(item => `
+                        <div class="criteria-item">
+                            <div class="criteria-item-name">${item.name}</div>
+                            <div class="criteria-item-description">${item.description}</div>
+                        </div>
+                    `).join('')}
+                </div>
             </div>
         `;
         

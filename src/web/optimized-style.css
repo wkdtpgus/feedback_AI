@@ -1075,12 +1075,36 @@ body {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    border: 1px solid #f1f3f5;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 8px;
+    transition: all 0.2s ease;
+}
+
+.score-item:hover {
+    border-color: #dee2e6;
+    background-color: #f8f9fa;
 }
 
 .score-item-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    cursor: pointer;
+    position: relative;
+}
+
+.score-item-header::after {
+    content: '▼';
+    font-size: 10px;
+    color: #868e96;
+    transition: transform 0.2s ease;
+    margin-left: 8px;
+}
+
+.score-item.collapsed .score-item-header::after {
+    transform: rotate(-90deg);
 }
 
 .score-item-name {
@@ -1112,6 +1136,122 @@ body {
     border-radius: 4px;
     transition: width 0.8s ease-in-out;
     display: block;
+}
+
+/* 세부 평가 기준 스타일 */
+.score-item-details {
+    margin-top: 12px;
+    padding: 12px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border-left: 3px solid var(--color, #868e96);
+    display: none;
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        max-height: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        max-height: 500px;
+        transform: translateY(0);
+    }
+}
+
+.score-item.expanded .score-item-details {
+    display: block;
+}
+
+.score-item.collapsed .score-item-details {
+    display: none;
+}
+
+.details-header {
+    font-size: 13px;
+    font-weight: 600;
+    color: #212529;
+    margin-bottom: 12px;
+}
+
+.criteria-description {
+    font-size: 12px;
+    color: #495057;
+    line-height: 1.4;
+    margin-bottom: 16px;
+    padding: 8px;
+    background: #ffffff;
+    border-radius: 4px;
+    border: 1px solid #e9ecef;
+}
+
+.criteria-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.criteria-item {
+    padding: 8px;
+    background: #ffffff;
+    border: 1px solid #e9ecef;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.criteria-item:hover {
+    border-color: #dee2e6;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.criteria-item-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #212529;
+    margin-bottom: 4px;
+}
+
+.criteria-item-description {
+    font-size: 11px;
+    color: #6c757d;
+    line-height: 1.3;
+}
+
+.details-description {
+    font-size: 12px;
+    color: #6c757d;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.criteria-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.criteria-item {
+    margin-bottom: 8px;
+    padding: 8px;
+    background: white;
+    border-radius: 4px;
+    border-left: 2px solid #dee2e6;
+}
+
+.criteria-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 4px;
+}
+
+.criteria-desc {
+    font-size: 11px;
+    color: #6c757d;
+    line-height: 1.4;
 }
 
 /* 개선 계획 섹션 */
