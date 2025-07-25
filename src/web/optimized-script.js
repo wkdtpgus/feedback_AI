@@ -46,6 +46,7 @@ function initializeApp() {
     updateTaskPanelTitle();
     initializeDefaultSelections();
     loadFeedbackHistory();
+    loadUserTasks(); // 사용자별 태스크 로드
 }
 
 // 이벤트 리스너 설정
@@ -319,6 +320,9 @@ function handleRecipientChange(e) {
     state.selectedRecipient = e.target.value;
     updateTaskPanelTitle();
     console.log('선택된 대상자:', state.selectedRecipient);
+    
+    // 대상자 변경 시 업무내역 다시 로드
+    loadUserTasks();
 }
 
 // 태스크 패널 제목 업데이트
@@ -432,7 +436,8 @@ async function handleFeedbackScore() {
             },
             body: JSON.stringify({
                 feedback_text: feedbackContent.trim(),
-                recipient_id: state.selectedRecipient || 'default_user'
+                recipient_id: state.selectedRecipient || 'default_user',
+                selected_tasks: state.selectedTasks
             })
         });
 
@@ -981,7 +986,8 @@ async function startImprovementPlanStreaming() {
             },
             body: JSON.stringify({
                 feedback_text: document.getElementById('feedbackContent')?.value || '',
-                recipient_id: state.selectedRecipient || 'default_user'
+                recipient_id: state.selectedRecipient || 'default_user',
+                selected_tasks: state.selectedTasks
             })
         });
 
@@ -1263,7 +1269,8 @@ async function handleAiOptimize() {
             },
             body: JSON.stringify({
                 feedback_text: originalContent.trim(),
-                recipient_id: state.selectedRecipient || 'default_user'
+                recipient_id: state.selectedRecipient || 'default_user',
+                selected_tasks: state.selectedTasks
             })
         });
 
@@ -1928,7 +1935,8 @@ async function getSmartRecommendations() {
             },
             body: JSON.stringify({
                 feedback_text: feedbackContent.trim(),
-                recipient_id: state.selectedRecipient || 'default_user'
+                recipient_id: state.selectedRecipient || 'default_user',
+                selected_tasks: state.selectedTasks
             })
         });
 
@@ -1997,6 +2005,192 @@ function getSmartRecommendationsFallback(feedbackContent) {
     return {
         strengths: strengths.slice(0, 2), // 최대 2개
         improvements: improvements.slice(0, 2) // 최대 2개
+    };
+}
+
+// 사용자별 업무내역 로드
+async function loadUserTasks() {
+    const tasksContent = document.getElementById('tasksContent');
+    const tasksLoading = tasksContent.querySelector('.tasks-loading');
+    const noTasks = tasksContent.querySelector('.no-tasks');
+    
+    if (!state.selectedRecipient) {
+        // 대상자가 선택되지 않은 경우 빈 상태 표시
+        clearTasksContent();
+        noTasks.style.display = 'block';
+        return;
+    }
+    
+    // 로딩 상태 표시
+    clearTasksContent();
+    tasksLoading.style.display = 'block';
+    
+    try {
+        console.log('업무내역 로드 시작:', state.selectedRecipient);
+        
+        // API 연결 상태 확인
+        const response = await fetch(`http://localhost:8000/api/user-tasks/${state.selectedRecipient}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log('업무내역 로드 결과:', result);
+        
+        // 로딩 상태 숨기기
+        tasksLoading.style.display = 'none';
+        
+        if (result.projects && Object.keys(result.projects).length > 0) {
+            renderUserTasks(result.projects);
+        } else {
+            noTasks.style.display = 'block';
+        }
+        
+    } catch (error) {
+        console.error('업무내역 로드 오류:', error);
+        
+        // API 연결 실패 시 모의 데이터로 폴백
+        console.warn('API 연결 실패, 로컬 모의 데이터를 사용합니다.');
+        tasksLoading.style.display = 'none';
+        
+        // 로컬 모의 데이터 생성
+        const mockProjects = generateMockProjects();
+        if (mockProjects && Object.keys(mockProjects).length > 0) {
+            renderUserTasks(mockProjects);
+        } else {
+            noTasks.style.display = 'block';
+        }
+    }
+}
+
+// 업무내역 콘텐츠 초기화
+function clearTasksContent() {
+    const tasksContent = document.getElementById('tasksContent');
+    const dynamicElements = tasksContent.querySelectorAll('.project-section, .divider');
+    dynamicElements.forEach(element => element.remove());
+    
+    // 로딩과 빈 상태 메시지 숨기기
+    const tasksLoading = tasksContent.querySelector('.tasks-loading');
+    const noTasks = tasksContent.querySelector('.no-tasks');
+    if (tasksLoading) tasksLoading.style.display = 'none';
+    if (noTasks) noTasks.style.display = 'none';
+}
+
+// 사용자 업무내역 렌더링
+function renderUserTasks(projects) {
+    const tasksContent = document.getElementById('tasksContent');
+    
+    const projectNames = Object.keys(projects);
+    projectNames.forEach((projectName, projectIndex) => {
+        const tasks = projects[projectName];
+        
+        // 프로젝트 섹션 생성
+        const projectSection = document.createElement('div');
+        projectSection.className = 'project-section';
+        
+        // 프로젝트 헤더
+        const projectHeader = document.createElement('div');
+        projectHeader.className = 'project-header';
+        
+        const projectTitle = document.createElement('span');
+        projectTitle.className = 'project-title';
+        projectTitle.textContent = projectName;
+        
+        projectHeader.appendChild(projectTitle);
+        projectSection.appendChild(projectHeader);
+        
+        // 태스크 아이템들 생성
+        tasks.forEach(task => {
+            const taskItem = createTaskElement(task);
+            projectSection.appendChild(taskItem);
+        });
+        
+        tasksContent.appendChild(projectSection);
+        
+        // 마지막 프로젝트가 아닌 경우 구분선 추가
+        if (projectIndex < projectNames.length - 1) {
+            const divider = document.createElement('div');
+            divider.className = 'divider';
+            tasksContent.appendChild(divider);
+        }
+    });
+    
+    console.log(`업무내역 렌더링 완료: ${projectNames.length}개 프로젝트`);
+}
+
+// 태스크 요소 생성
+function createTaskElement(task) {
+    const taskItem = document.createElement('div');
+    taskItem.className = 'task-item';
+    
+    // 완료된 태스크인 경우 클래스 추가
+    if (task.todo_state === 'done') {
+        taskItem.classList.add('completed');
+    }
+    
+    // 체크박스 라벨
+    const checkbox = document.createElement('label');
+    checkbox.className = 'task-checkbox';
+    
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    if (task.todo_state === 'done') {
+        input.checked = true;
+    }
+    
+    const checkmark = document.createElement('span');
+    checkmark.className = 'checkmark';
+    
+    checkbox.appendChild(input);
+    checkbox.appendChild(checkmark);
+    
+    // 태스크 라벨
+    const taskLabel = document.createElement('span');
+    taskLabel.className = 'task-label';
+    taskLabel.textContent = task.todo_title || '제목 없음';
+    
+    // 액션 버튼
+    const taskAction = document.createElement('button');
+    taskAction.className = 'task-action';
+    taskAction.setAttribute('data-action', 'add');
+    taskAction.textContent = '+';
+    
+    taskItem.appendChild(checkbox);
+    taskItem.appendChild(taskLabel);
+    taskItem.appendChild(taskAction);
+    
+    return taskItem;
+}
+
+// 모의 프로젝트 데이터 생성 (폴백용)
+function generateMockProjects() {
+    if (!state.selectedRecipient) return {};
+    
+    // 간단한 모의 데이터
+    return {
+        "피드백 스코어링&피드백 최적화": [
+            {
+                "todo_title": "모델 성능 비교 완료",
+                "todo_state": "done",
+                "priority": "high"
+            },
+            {
+                "todo_title": "프롬프트 최적화 작업",
+                "todo_state": "progress",
+                "priority": "high"
+            },
+            {
+                "todo_title": "AI 최적화 기능 개선",
+                "todo_state": "progress",
+                "priority": "medium"
+            }
+        ]
     };
 }
 

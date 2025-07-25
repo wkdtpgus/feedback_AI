@@ -190,6 +190,7 @@ app.add_middleware(
 class FeedbackScoreRequest(BaseModel):
     feedback_text: str
     recipient_id: Optional[str] = "kim_joon_hee"
+    selected_tasks: Optional[List[str]] = []
 
 class FeedbackScoreResponse(BaseModel):
     final_score: int
@@ -200,6 +201,7 @@ class FeedbackScoreResponse(BaseModel):
 class FeedbackOptimizeRequest(BaseModel):
     feedback_text: str
     recipient_id: Optional[str] = "kim_joon_hee"
+    selected_tasks: Optional[List[str]] = []
 
 class FeedbackOptimizeResponse(BaseModel):
     original_feedback: str
@@ -214,6 +216,7 @@ class FeedbackOptimizeResponse(BaseModel):
 class CoreValueRecommendRequest(BaseModel):
     feedback_text: str
     recipient_id: Optional[str] = "kim_joon_hee"
+    selected_tasks: Optional[List[str]] = []
 
 class CoreValueRecommendResponse(BaseModel):
     strengths: list[str]
@@ -244,7 +247,15 @@ async def score_feedback(request: FeedbackScoreRequest):
         # Get user context for scoring
         logger.info(f"Getting user context for: {request.recipient_id}")
         user_context = mock_db.get_user_context(request.recipient_id)
-        current_tasks = user_context.get("current_tasks", []) if user_context else []
+        
+        # 선택된 태스크만 가져오기
+        if request.selected_tasks:
+            current_tasks = mock_db.get_selected_tasks_only(request.recipient_id, request.selected_tasks)
+            logger.info(f"Using selected tasks: {len(current_tasks)} out of {request.selected_tasks}")
+        else:
+            current_tasks = user_context.get("current_tasks", []) if user_context else []
+            logger.info(f"Using all tasks: {len(current_tasks)}")
+            
         profile = user_context.get("recipient_profile", {}) if user_context else {}
         logger.info(f"User context loaded. Profile: {bool(profile)}, Tasks: {len(current_tasks)}")
         
@@ -344,7 +355,13 @@ async def optimize_feedback(request: FeedbackOptimizeRequest):
         
         # Get user context for optimization
         user_context = mock_db.get_user_context(request.recipient_id)
-        current_tasks = user_context.get("current_tasks", []) if user_context else []
+        
+        # 선택된 태스크만 가져오기
+        if request.selected_tasks:
+            current_tasks = mock_db.get_selected_tasks_only(request.recipient_id, request.selected_tasks)
+        else:
+            current_tasks = user_context.get("current_tasks", []) if user_context else []
+            
         profile = user_context.get("recipient_profile", {}) if user_context else {}
         
         # Prepare optimization state
@@ -414,7 +431,12 @@ async def recommend_core_values(request: CoreValueRecommendRequest):
         
         # Get user context from mock database
         user_context = mock_db.get_user_context(request.recipient_id)
-        current_tasks = user_context.get("current_tasks", []) if user_context else []
+        
+        # 선택된 태스크만 가져오기
+        if request.selected_tasks:
+            current_tasks = mock_db.get_selected_tasks_only(request.recipient_id, request.selected_tasks)
+        else:
+            current_tasks = user_context.get("current_tasks", []) if user_context else []
         
         logger.info(f"Starting core value recommendation for recipient: {request.recipient_id}")
         
@@ -468,6 +490,24 @@ async def get_user_context(user_id: str):
             detail=f"Internal server error: {str(e)}"
         )
 
+@app.get("/api/user-tasks/{user_id}")
+async def get_user_tasks_by_project(user_id: str):
+    """
+    Get user tasks grouped by project from mock database
+    """
+    try:
+        projects = mock_db.get_user_tasks_by_project(user_id)
+        if projects:
+            return {"user_id": user_id, "projects": projects, "status": "success"}
+        else:
+            return {"user_id": user_id, "projects": {}, "status": "success"}
+    except Exception as e:
+        logger.error(f"Error in get_user_tasks_by_project: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Internal server error: {str(e)}"
+        )
+
 @app.post("/api/stream-improvement-plan")
 async def stream_improvement_plan(request: FeedbackScoreRequest):
     """
@@ -486,7 +526,13 @@ async def stream_improvement_plan(request: FeedbackScoreRequest):
 
             # Get user context
             user_context = mock_db.get_user_context(request.recipient_id)
-            current_tasks = user_context.get("current_tasks", []) if user_context else []
+            
+            # 선택된 태스크만 가져오기
+            if request.selected_tasks:
+                current_tasks = mock_db.get_selected_tasks_only(request.recipient_id, request.selected_tasks)
+            else:
+                current_tasks = user_context.get("current_tasks", []) if user_context else []
+                
             profile = user_context.get("recipient_profile", {}) if user_context else {}
 
             # Send initial status
@@ -585,7 +631,13 @@ async def stream_optimize_feedback(request: FeedbackOptimizeRequest):
             
             # Get user context for optimization
             user_context = mock_db.get_user_context(request.recipient_id)
-            current_tasks = user_context.get("current_tasks", []) if user_context else []
+            
+            # 선택된 태스크만 가져오기
+            if request.selected_tasks:
+                current_tasks = mock_db.get_selected_tasks_only(request.recipient_id, request.selected_tasks)
+            else:
+                current_tasks = user_context.get("current_tasks", []) if user_context else []
+                
             profile = user_context.get("recipient_profile", {}) if user_context else {}
             
             # First, score the original feedback
@@ -753,7 +805,13 @@ async def test_optimization_streaming(request: FeedbackOptimizeRequest):
             
             # Get user context for optimization
             user_context = mock_db.get_user_context(request.recipient_id)
-            current_tasks = user_context.get("current_tasks", []) if user_context else []
+            
+            # 선택된 태스크만 가져오기
+            if request.selected_tasks:
+                current_tasks = mock_db.get_selected_tasks_only(request.recipient_id, request.selected_tasks)
+            else:
+                current_tasks = user_context.get("current_tasks", []) if user_context else []
+                
             profile = user_context.get("recipient_profile", {}) if user_context else {}
             
             # Prepare optimization state

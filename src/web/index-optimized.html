@@ -277,66 +277,15 @@
                 </div>
             </div>
 
-            <div class="tasks-content">
-                <!-- 프로젝트 섹션 1 -->
-                <div class="project-section">
-                    <div class="project-header">
-                        <span class="project-title">티키타카 앱 1차 마일스톤 개발</span>
-                    </div>
-                    
-                    <div class="task-item completed">
-                        <label class="task-checkbox">
-                            <input type="checkbox" checked>
-                            <span class="checkmark"></span>
-                        </label>
-                        <span class="task-label">완료한 할 일이 나와요</span>
-                        <button class="task-action" data-action="add">+</button>
-                    </div>
-
-                    <div class="task-item selected">
-                        <label class="task-checkbox">
-                            <input type="checkbox" checked>
-                            <span class="checkmark"></span>
-                        </label>
-                        <span class="task-label">계획안했지만 완료한 할 일도 나와요</span>
-                        <button class="task-action" data-action="remove">-</button>
-                    </div>
+            <div class="tasks-content" id="tasksContent">
+                <!-- 동적으로 생성되는 프로젝트 섹션들 -->
+                <div class="tasks-loading" style="text-align: center; padding: 40px; color: #868e96; display: none;">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 16px;">업무내역을 불러오는 중...</p>
                 </div>
-
-                <div class="divider"></div>
-
-                <!-- 프로젝트 섹션 2 -->
-                <div class="project-section">
-                    <div class="project-header">
-                        <span class="project-title">티키타카 앱 1차 마일스톤 개발</span>
-                    </div>
-                    
-                    <div class="task-item">
-                        <label class="task-checkbox">
-                            <input type="checkbox">
-                            <span class="checkmark"></span>
-                        </label>
-                        <span class="task-label">이 워크스페이스의 태스크 안의 할 일들만 나와요</span>
-                        <button class="task-action" data-action="add">+</button>
-                    </div>
-
-                    <div class="task-item selected">
-                        <label class="task-checkbox">
-                            <input type="checkbox">
-                            <span class="checkmark"></span>
-                        </label>
-                        <span class="task-label">팀에 관계없이 나와요</span>
-                        <button class="task-action" data-action="remove">-</button>
-                    </div>
-
-                    <div class="task-item completed">
-                        <label class="task-checkbox">
-                            <input type="checkbox" checked>
-                            <span class="checkmark"></span>
-                        </label>
-                        <span class="task-label">완료한 할 일</span>
-                        <button class="task-action" data-action="add">+</button>
-                    </div>
+                
+                <div class="no-tasks" style="text-align: center; padding: 40px; color: #868e96; display: none;">
+                    <p>표시할 업무내역이 없습니다.</p>
                 </div>
             </div>
         </div>

@@ -317,3 +317,34 @@ class MockDB:
         """
         print(f"모의 DB에서 '{user_id}'의 컨텍스트를 조회합니다.")
         return MOCK_CONTEXT_DB.get(user_id, {})
+    
+    def get_user_tasks_by_project(self, user_id: str) -> dict:
+        """
+        사용자의 태스크를 프로젝트별로 그룹화하여 반환합니다.
+        """
+        user_context = self.get_user_context(user_id)
+        current_tasks = user_context.get("current_tasks", [])
+        
+        # 프로젝트별로 태스크 그룹화
+        projects = {}
+        for task in current_tasks:
+            project_name = task.get("task_name", "기타 프로젝트")
+            if project_name not in projects:
+                projects[project_name] = []
+            projects[project_name].append(task)
+        
+        return projects
+    
+    def get_selected_tasks_only(self, user_id: str, selected_task_titles: list) -> list:
+        """
+        선택된 태스크 제목들에 해당하는 태스크 객체들만 반환합니다.
+        """
+        user_context = self.get_user_context(user_id)
+        current_tasks = user_context.get("current_tasks", [])
+        
+        selected_tasks = []
+        for task in current_tasks:
+            if task.get("todo_title") in selected_task_titles:
+                selected_tasks.append(task)
+        
+        return selected_tasks
