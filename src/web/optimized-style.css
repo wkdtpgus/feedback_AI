@@ -1043,7 +1043,7 @@ body {
 .score-chart {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 8px; /* 항목 간 간격 조정 */
     margin-bottom: 24px;
 }
 
@@ -1075,27 +1075,36 @@ body {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    border: 1px solid #f1f3f5;
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 8px;
     transition: all 0.2s ease;
 }
 
+.score-item:last-child {
+    border-bottom: none; /* 마지막 항목은 구분선 제거 */
+}
+
 .score-item:hover {
-    border-color: #dee2e6;
-    background-color: #f8f9fa;
+    background-color: #f8f9fa; /* 호버 시 배경색 변경 */
 }
 
 .score-item-header {
     display: flex;
-    justify-content: space-between;
+    justify-content: space-between; /* 양쪽 끝으로 정렬 */
     align-items: center;
     cursor: pointer;
     position: relative;
 }
 
-.score-item-header::after {
+.score-item-category {
+    flex-grow: 1; /* 카테고리가 남은 공간을 모두 차지하도록 설정 */
+}
+
+.score-item-value {
+    display: flex;
+    align-items: center;
+    gap: 10px; /* 점수와 아이콘 사이 간격 */
+}
+
+.score-item-value::after {
     content: '▼';
     font-size: 10px;
     color: #868e96;
@@ -1256,9 +1265,14 @@ body {
 
 /* 개선 계획 섹션 */
 .improvement-plan-section {
-    margin-top: 24px;
-    padding-top: 24px;
-    border-top: 1px solid #f1f3f5;
+    margin-top: 32px; /* 위쪽 여백 증가 */
+}
+
+.unified-plan-container {
+    background-color: #f8f9fa; /* 새로운 디자인의 배경색 */
+    border-radius: 8px;
+    padding: 20px;
+    border: 1px solid #f1f3f5;
 }
 
 .improvement-plan-header h4 {
@@ -1315,7 +1329,7 @@ body {
     padding: 16px;
     background: #f8f9fa;
     border-radius: 8px;
-    border-left: 3px solid #fa5252;
+    /* border-left는 제거하고 unified-plan-container에서 처리 */
 }
 
 .plan-list {
