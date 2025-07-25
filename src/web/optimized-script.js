@@ -1257,6 +1257,14 @@ async function handleAiOptimize() {
         return;
     }
 
+    // 이미 최적화 결과가 있고 탭이 열려있는 경우 그대로 유지
+    const optimizationTab = document.getElementById('feedbackOptimizationTab');
+    if (state.optimizationResult && optimizationTab && optimizationTab.classList.contains('open')) {
+        // 현재 화면을 그대로 유지하고 알림만 표시
+        showNotification('이미 최적화된 결과가 표시되고 있습니다.', 'info');
+        return;
+    }
+
     // 최적화 탭을 미리 열고 스트리밍 상태로 설정
     showOptimizationTab(null, true); // streaming=true
     
