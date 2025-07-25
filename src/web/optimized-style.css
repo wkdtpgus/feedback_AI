@@ -246,6 +246,32 @@ body {
     background-color: #f1f3f5;
 }
 
+/* AI 최적화 버튼 활성화 상태 - 파란색 */
+.feedback-actions .btn-secondary:not(:disabled) {
+    background: #3b82f6;
+    color: white;
+    border: 1px solid #3b82f6;
+    cursor: pointer;
+}
+
+.feedback-actions .btn-secondary:not(:disabled):hover {
+    background: #2563eb;
+    border-color: #2563eb;
+}
+
+/* 피드백 점수 확인 버튼 분석 완료 상태 - 흰색 */
+.feedback-actions .btn-secondary.analyzed {
+    background: white;
+    color: #495057;
+    border: 1px solid #dee2e6;
+    cursor: pointer;
+}
+
+.feedback-actions .btn-secondary.analyzed:hover {
+    background: #f8f9fa;
+    border-color: #dee2e6;
+}
+
 /* AI 토글 섹션 */
 .ai-toggle-section {
     display: flex;
