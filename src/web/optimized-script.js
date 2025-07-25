@@ -1911,18 +1911,13 @@ function populateCategoryComparisonChart(originalCategories, optimizedCategories
         const optimizedScore = optimizedCategory.score || originalScore;
         const improvement = optimizedScore - originalScore;
         
-        const originalPercentage = (originalScore / 5) * 100;
-        const optimizedPercentage = (optimizedScore / 5) * 100;
+        const MIN_PERCENTAGE = 2;
+        const originalPercentage = originalScore === 0 ? MIN_PERCENTAGE : Math.max(MIN_PERCENTAGE, (originalScore / 5) * 100);
+        const optimizedPercentage = optimizedScore === 0 ? MIN_PERCENTAGE : Math.max(MIN_PERCENTAGE, (optimizedScore / 5) * 100);
         
         categoryItem.innerHTML = `
             <div class="category-comparison-header">
                 <span class="category-name">${originalCategory.name}</span>
-                <div class="category-score-change">
-                    <span class="category-score-before">${originalScore}</span>
-                    <span class="category-score-arrow">→</span>
-                    <span class="category-score-after">${optimizedScore}</span>
-                    <span class="category-score-improvement">(+${improvement})</span>
-                </div>
             </div>
             <div class="category-progress-comparison">
                 <div class="category-progress-bar category-progress-before"></div>

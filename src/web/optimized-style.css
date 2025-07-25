@@ -1745,22 +1745,23 @@ button:focus {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    cursor: pointer;
-    position: relative;
+    margin-bottom: 12px;
 }
 
 .category-name {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 400;
     color: #212529;
     font-family: 'Pretendard', sans-serif;
 }
 
-.category-score-change {
-    font-size: 14px;
-    font-weight: 600;
-    color: #212529;
-    font-family: 'Pretendard', sans-serif;
+.chart-axis {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 10px; /* 막대그래프와 정렬을 맞추기 위함 */
+    margin-top: 8px;
+    font-size: 12px;
+    color: #adb5bd;
 }
 
 .category-progress-comparison {
