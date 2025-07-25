@@ -1369,10 +1369,23 @@ function handleStreamMessage(data) {
                 streamingStatus.style.display = 'none';
             }
             if (optimizedContent) {
-                // 최적화된 피드백으로 설정 (스트리밍된 내용이 없거나 불완전한 경우)
-                if (data.optimized_feedback && 
-                    (!optimizedContent.textContent || optimizedContent.textContent.length < 50)) {
-                    optimizedContent.textContent = data.optimized_feedback;
+                // Diff 결과가 있으면 하이라이트로 표시, 없으면 일반 텍스트로 표시
+                if (data.comparison_result && data.comparison_result.length > 0) {
+                    console.log('Diff 결과로 하이라이트 표시:', data.comparison_result);
+                    const highlightedHtml = renderDiffHighlight(data.comparison_result);
+                    if (highlightedHtml) {
+                        optimizedContent.innerHTML = highlightedHtml;
+                        optimizedContent.classList.add('diff-content');
+                    } else {
+                        // diff 렌더링 실패 시 일반 텍스트로 폴백
+                        optimizedContent.textContent = data.optimized_feedback || '';
+                    }
+                } else {
+                    // Diff 결과가 없는 경우 일반 텍스트로 표시
+                    if (data.optimized_feedback && 
+                        (!optimizedContent.textContent || optimizedContent.textContent.length < 50)) {
+                        optimizedContent.textContent = data.optimized_feedback;
+                    }
                 }
                 optimizedContent.classList.remove('streaming');
             }
@@ -1382,7 +1395,8 @@ function handleStreamMessage(data) {
             state.optimizationResult = {
                 optimized_feedback: data.optimized_feedback,
                 original_score: data.original_score,
-                optimized_score: data.optimized_score
+                optimized_score: data.optimized_score,
+                comparison_result: data.comparison_result
             };
             break;
             
@@ -1959,6 +1973,49 @@ async function getSmartRecommendations() {
         // API 실패 시 폴백 로직 (기존 하드코딩된 로직)
         return getSmartRecommendationsFallback(feedbackContent);
     }
+}
+
+// Diff 결과를 HTML로 변환하여 하이라이트 표시
+function renderDiffHighlight(comparisonResult) {
+    if (!comparisonResult || comparisonResult.length === 0) {
+        return '';
+    }
+    
+    let html = '';
+    
+    comparisonResult.forEach((diff, index) => {
+        const operation = diff.operation;
+        const value = diff.value;
+        
+        if (!value) return; // 빈 값은 스킵
+        
+        switch (operation) {
+            case 'equal':
+                // 변경되지 않은 텍스트
+                html += `<span class="diff-highlight equal">${escapeHtml(value)}</span>`;
+                break;
+            case 'insert':
+                // 추가된 텍스트 (초록색)
+                html += `<span class="diff-highlight inserted" data-operation="추가된 내용">${escapeHtml(value)}</span>`;
+                break;
+            case 'delete':
+                // 삭제된 텍스트 (빨간색, 취소선)
+                html += `<span class="diff-highlight deleted" data-operation="삭제된 내용">${escapeHtml(value)}</span>`;
+                break;
+            default:
+                // 알 수 없는 operation은 일반 텍스트로 처리
+                html += escapeHtml(value);
+        }
+    });
+    
+    return html;
+}
+
+// HTML 이스케이프 함수
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
 }
 
 // 폴백 추천 로직 (API 실패 시 사용)

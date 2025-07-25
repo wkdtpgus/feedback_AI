@@ -749,6 +749,7 @@ async def stream_optimize_feedback(request: FeedbackOptimizeRequest):
                     "original_score": original_scoring_result.get("scores", {}).get("final_score", 0),
                     "optimized_feedback": final_result.get("best_feedback", request.feedback_text.strip()),
                     "optimized_score": final_result.get("best_scores", {}).get("final_score", 0),
+                    "comparison_result": final_result.get("comparison_result", []),
                     "iterations": final_result.get("iteration", 0),
                     "summary": original_scoring_result.get("improvement_plan", ""),
                     "stage": "completed"
@@ -764,6 +765,7 @@ async def stream_optimize_feedback(request: FeedbackOptimizeRequest):
                     "original_score": original_scoring_result.get("scores", {}).get("final_score", 0),
                     "optimized_feedback": request.feedback_text.strip(),
                     "optimized_score": original_scoring_result.get("scores", {}).get("final_score", 0),
+                    "comparison_result": [],
                     "iterations": 0,
                     "summary": original_scoring_result.get("improvement_plan", ""),
                     "stage": "no_improvement"
