@@ -253,8 +253,8 @@ async def score_feedback(request: FeedbackScoreRequest):
             current_tasks = mock_db.get_selected_tasks_only(request.recipient_id, request.selected_tasks)
             logger.info(f"Using selected tasks: {len(current_tasks)} out of {request.selected_tasks}")
         else:
-            current_tasks = user_context.get("current_tasks", []) if user_context else []
-            logger.info(f"Using all tasks: {len(current_tasks)}")
+            current_tasks = []
+            logger.info(f"No tasks selected, using empty list.")
             
         profile = user_context.get("recipient_profile", {}) if user_context else {}
         logger.info(f"User context loaded. Profile: {bool(profile)}, Tasks: {len(current_tasks)}")
@@ -360,7 +360,7 @@ async def optimize_feedback(request: FeedbackOptimizeRequest):
         if request.selected_tasks:
             current_tasks = mock_db.get_selected_tasks_only(request.recipient_id, request.selected_tasks)
         else:
-            current_tasks = user_context.get("current_tasks", []) if user_context else []
+            current_tasks = []
             
         profile = user_context.get("recipient_profile", {}) if user_context else {}
         
@@ -436,7 +436,7 @@ async def recommend_core_values(request: CoreValueRecommendRequest):
         if request.selected_tasks:
             current_tasks = mock_db.get_selected_tasks_only(request.recipient_id, request.selected_tasks)
         else:
-            current_tasks = user_context.get("current_tasks", []) if user_context else []
+            current_tasks = []
         
         logger.info(f"Starting core value recommendation for recipient: {request.recipient_id}")
         
@@ -531,7 +531,7 @@ async def stream_improvement_plan(request: FeedbackScoreRequest):
             if request.selected_tasks:
                 current_tasks = mock_db.get_selected_tasks_only(request.recipient_id, request.selected_tasks)
             else:
-                current_tasks = user_context.get("current_tasks", []) if user_context else []
+                current_tasks = []
                 
             profile = user_context.get("recipient_profile", {}) if user_context else {}
 
@@ -636,7 +636,7 @@ async def stream_optimize_feedback(request: FeedbackOptimizeRequest):
             if request.selected_tasks:
                 current_tasks = mock_db.get_selected_tasks_only(request.recipient_id, request.selected_tasks)
             else:
-                current_tasks = user_context.get("current_tasks", []) if user_context else []
+                current_tasks = []
                 
             profile = user_context.get("recipient_profile", {}) if user_context else {}
             
@@ -812,7 +812,7 @@ async def test_optimization_streaming(request: FeedbackOptimizeRequest):
             if request.selected_tasks:
                 current_tasks = mock_db.get_selected_tasks_only(request.recipient_id, request.selected_tasks)
             else:
-                current_tasks = user_context.get("current_tasks", []) if user_context else []
+                current_tasks = []
                 
             profile = user_context.get("recipient_profile", {}) if user_context else {}
             
