@@ -1916,12 +1916,12 @@ function populateCategoryComparisonChart(originalCategories, optimizedCategories
         const optimizedPercentage = optimizedScore === 0 ? MIN_PERCENTAGE : Math.max(MIN_PERCENTAGE, (optimizedScore / 5) * 100);
         
         categoryItem.innerHTML = `
-            <div class="category-comparison-header">
-                <span class="category-name">${originalCategory.name}</span>
-            </div>
             <div class="category-progress-comparison">
                 <div class="category-progress-bar category-progress-before"></div>
                 <div class="category-progress-bar category-progress-after"></div>
+            </div>
+            <div class="category-name-container">
+                <span class="category-name">${originalCategory.name}</span>
             </div>
         `;
         

@@ -1710,7 +1710,7 @@ button:focus {
 }
 
 .section-title {
-    margin-bottom: 16px;
+    margin-bottom: 32px;
 }
 
 .section-title h4 {
@@ -1769,6 +1769,17 @@ button:focus {
     display: flex;
     flex-direction: column;
     gap: 8px; /* 막대 사이 간격 */
+}
+
+.category-comparison-item {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    margin-bottom: 24px; /* 아이템 간의 수직 간격 */
+}
+
+.category-name-container {
+    text-align: left;
 }
 
 .category-progress-bar {
