@@ -424,8 +424,18 @@ async function handleFeedbackScore() {
         return;
     }
 
-    // 탭을 먼저 열고 로딩 상태 표시
-    openScoreAnalysisTab(true); // isLoading = true
+    // 기존 최적화 결과 보존
+    const existingOptimizationResult = state.optimizationResult;
+
+    // 탭을 먼저 열되 자동 스트리밍은 시작하지 않음
+    openScoreAnalysisTab(false); // isLoading = false, 자동 스트리밍 방지
+    
+    // 수동으로 로딩 상태 표시
+    const scoreAnalysisTab = document.getElementById('scoreAnalysisTab');
+    const chartLoader = scoreAnalysisTab.querySelector('.chart-loader');
+    if (chartLoader) {
+        chartLoader.style.display = 'flex';
+    }
 
     try {
         // 백엔드 API 호출
@@ -453,6 +463,11 @@ async function handleFeedbackScore() {
         state.lastScoringResponse = result;
         state.isScoreAnalyzed = true;
         
+        // 기존 최적화 결과 복원
+        if (existingOptimizationResult) {
+            state.optimizationResult = existingOptimizationResult;
+        }
+        
         window.currentScoreCategories = result.categories.map(category => ({
             name: translateCategoryName(category.category),
             score: category.total_score,
@@ -466,7 +481,8 @@ async function handleFeedbackScore() {
         updateButtonStates();
         await showAnalysisAndRecommendations();
         
-        // 개선 계획 스트리밍은 탭 열기 시 이미 시작됨
+        // 점수 분석 완료 후 수동으로 개선 계획 스트리밍 시작
+        await startImprovementPlanStreaming();
         
         showNotification('피드백 점수가 분석되었습니다!', 'success');
         
@@ -1257,11 +1273,19 @@ async function handleAiOptimize() {
         return;
     }
 
-    // 이미 최적화 결과가 있고 탭이 열려있는 경우 그대로 유지
-    const optimizationTab = document.getElementById('feedbackOptimizationTab');
-    if (state.optimizationResult && optimizationTab && optimizationTab.classList.contains('open')) {
-        // 현재 화면을 그대로 유지하고 알림만 표시
-        showNotification('이미 최적화된 결과가 표시되고 있습니다.', 'info');
+    // 이미 최적화 결과가 있는 경우 처리
+    if (state.optimizationResult) {
+        const optimizationTab = document.getElementById('feedbackOptimizationTab');
+        
+        // 탭이 열려있는 경우 그대로 유지
+        if (optimizationTab && optimizationTab.classList.contains('open')) {
+            showNotification('이미 최적화된 결과가 표시되고 있습니다.', 'info');
+            return;
+        }
+        
+        // 탭이 닫혀있는 경우 기존 결과로 다시 열기
+        showOptimizationTab(state.optimizationResult, false);
+        showNotification('기존 최적화 결과를 다시 표시합니다.', 'info');
         return;
     }
 
