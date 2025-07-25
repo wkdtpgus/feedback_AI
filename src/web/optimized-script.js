@@ -419,6 +419,11 @@ function setupOptimizationModal() {
 async function handleFeedbackScore() {
     const feedbackContent = document.getElementById('feedbackContent').value;
     
+    if (!state.selectedRecipient) {
+        showNotification('피드백 대상자를 먼저 선택해주세요.', 'error');
+        return;
+    }
+
     if (!feedbackContent.trim()) {
         showNotification('피드백 내용을 입력해주세요.', 'error');
         return;
@@ -1262,6 +1267,11 @@ function resetScoreChart() {
 async function handleAiOptimize() {
     const feedbackContent = document.getElementById('feedbackContent');
     const originalContent = feedbackContent.value;
+
+    if (!state.selectedRecipient) {
+        showNotification('피드백 대상자를 먼저 선택해주세요.', 'error');
+        return;
+    }
     
     if (!originalContent.trim()) {
         showNotification('피드백 내용을 입력해주세요.', 'error');
