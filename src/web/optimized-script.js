@@ -2009,7 +2009,7 @@ async function getSmartRecommendations() {
     }
 }
 
-// Diff 결과를 HTML로 변환하여 하이라이트 표시
+// Diff 결과를 HTML로 변환하여 insert된 부분만 하이라이트 표시
 function renderDiffHighlight(comparisonResult) {
     if (!comparisonResult || comparisonResult.length === 0) {
         return '';
@@ -2017,7 +2017,7 @@ function renderDiffHighlight(comparisonResult) {
     
     let html = '';
     
-    comparisonResult.forEach((diff, index) => {
+    comparisonResult.forEach((diff) => {
         const operation = diff.operation;
         const value = diff.value;
         
@@ -2025,16 +2025,15 @@ function renderDiffHighlight(comparisonResult) {
         
         switch (operation) {
             case 'equal':
-                // 변경되지 않은 텍스트
-                html += `<span class="diff-highlight equal">${escapeHtml(value)}</span>`;
+                // 변경되지 않은 텍스트 (일반 텍스트로 표시)
+                html += escapeHtml(value);
                 break;
             case 'insert':
-                // 추가된 텍스트 (초록색)
-                html += `<span class="diff-highlight inserted" data-operation="추가된 내용">${escapeHtml(value)}</span>`;
+                // 추가된 텍스트만 하이라이트 (초록색 배경)
+                html += `<span class="diff-highlight inserted" data-operation="개선된 내용">${escapeHtml(value)}</span>`;
                 break;
             case 'delete':
-                // 삭제된 텍스트 (빨간색, 취소선)
-                html += `<span class="diff-highlight deleted" data-operation="삭제된 내용">${escapeHtml(value)}</span>`;
+                // 삭제된 텍스트는 표시하지 않음 (건너뛰기)
                 break;
             default:
                 // 알 수 없는 operation은 일반 텍스트로 처리
