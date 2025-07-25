@@ -202,6 +202,8 @@ class FeedbackOptimizeRequest(BaseModel):
     feedback_text: str
     recipient_id: Optional[str] = "kim_joon_hee"
     selected_tasks: Optional[List[str]] = []
+    selected_strengths: Optional[List[str]] = []
+    selected_improvements: Optional[List[str]] = []
 
 class FeedbackOptimizeResponse(BaseModel):
     original_feedback: str
@@ -640,6 +642,12 @@ async def stream_optimize_feedback(request: FeedbackOptimizeRequest):
                 
             profile = user_context.get("recipient_profile", {}) if user_context else {}
             
+            # Add selected core values to the profile
+            if request.selected_strengths:
+                profile["selected_strengths"] = request.selected_strengths
+            if request.selected_improvements:
+                profile["selected_improvements"] = request.selected_improvements
+
             # First, score the original feedback
             scoring_state = {
                 "original": request.feedback_text.strip(),

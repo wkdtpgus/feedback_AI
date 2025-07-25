@@ -1497,7 +1497,9 @@ async function handleAiOptimize() {
             body: JSON.stringify({
                 feedback_text: originalContent.trim(),
                 recipient_id: state.selectedRecipient || 'default_user',
-                selected_tasks: state.selectedTasks
+                selected_tasks: state.selectedTasks,
+                selected_strengths: state.selectedStrengths,
+                selected_improvements: state.selectedImprovements
             })
         });
 
