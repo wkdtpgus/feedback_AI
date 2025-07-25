@@ -184,6 +184,56 @@
             </div>
         </div>
 
+        <!-- 점수 비교 탭 (AI 최적화 후 카테고리별 점수 증가 표시) -->
+        <div class="score-comparison-tab" id="scoreComparisonTab">
+            <div class="comparison-header">
+                <h3>AI 최적화 결과</h3>
+                <button class="close-tab-btn" id="closeComparisonTabBtn">×</button>
+            </div>
+            
+            <div class="comparison-score-info">
+                <div class="total-score-comparison">
+                    <span class="comparison-title">총점</span>
+                    <div class="score-change-display">
+                        <span class="score-before" id="comparisonScoreBefore">13</span>
+                        <span class="arrow">→</span>
+                        <span class="score-after" id="comparisonScoreAfter">24</span>
+                        <span class="score-improvement" id="comparisonScoreImprovement">(+11)</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="comparison-content">
+                <!-- 카테고리별 점수 비교 차트 -->
+                <div class="category-comparison-section">
+                    <div class="section-title">
+                        <h4>점수 변화 (카테고리)</h4>
+                        <span class="section-subtitle">각 카테고리별 점수 증가량 확인</span>
+                    </div>
+                    <div class="category-comparison-chart" id="categoryComparisonChart">
+                        <!-- 카테고리별 비교 차트가 동적으로 생성됩니다 -->
+                    </div>
+                </div>
+                
+                <!-- 개선 요약 -->
+                <div class="improvement-summary-section">
+                    <div class="section-title">
+                        <h4>개선 요약</h4>
+                        <span class="section-subtitle">AI가 분석한 주요 개선 사항</span>
+                    </div>
+                    <div class="improvement-summary-content" id="improvementSummaryContent">
+                        <!-- 개선 요약 내용이 여기에 표시됩니다 -->
+                    </div>
+                </div>
+                
+                <!-- 적용 버튼 -->
+                <div class="comparison-actions">
+                    <button class="btn-cancel" id="cancelComparisonBtn">취소</button>
+                    <button class="btn-primary" id="applyComparisonBtn">적용</button>
+                </div>
+            </div>
+        </div>
+
         <!-- 피드백 최적화 탭 (피드백 보내기와 업무내역 사이) -->
         <div class="feedback-optimization-tab" id="feedbackOptimizationTab">
             <div class="optimization-header">
