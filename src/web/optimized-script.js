@@ -593,7 +593,7 @@ function calculateMockFeedbackScore(content) {
     const toneScore = calculateToneAndManner(content);
     totalScore += toneScore;
     categories.push({
-        name: "표현의 톤과 자세", 
+        name: "톤 앤 매너", 
         score: toneScore,
         maxScore: 5,
         color: toneScore >= 3 ? '#51cf66' : toneScore >= 2 ? '#fab005' : '#fa5252'
@@ -603,7 +603,7 @@ function calculateMockFeedbackScore(content) {
     const specificityScore = calculateSpecificityAndConcreteness(content);
     totalScore += specificityScore;
     categories.push({
-        name: "실행가능성",
+        name: "구체성과 명확성",
         score: specificityScore,
         maxScore: 5,
         color: specificityScore >= 3 ? '#51cf66' : specificityScore >= 2 ? '#fab005' : '#fa5252'  
@@ -613,7 +613,7 @@ function calculateMockFeedbackScore(content) {
     const clarityScore = calculateClarityAndStructure(content);
     totalScore += clarityScore;
     categories.push({
-        name: "감정적 태도",
+        name: "명료성과 구조화",
         score: clarityScore,
         maxScore: 5,
         color: clarityScore >= 3 ? '#51cf66' : clarityScore >= 2 ? '#fab005' : '#fa5252'
@@ -623,7 +623,7 @@ function calculateMockFeedbackScore(content) {
     const adaptationScore = calculateRecipientAdaptation(content);
     totalScore += adaptationScore;
     categories.push({
-        name: "수용적 입장성",
+        name: "수신자 맥락 반영",
         score: adaptationScore,
         maxScore: 5,
         color: adaptationScore >= 3 ? '#51cf66' : adaptationScore >= 2 ? '#fab005' : '#868e96'
@@ -633,7 +633,7 @@ function calculateMockFeedbackScore(content) {
     const futureScore = calculateFutureOrientation(content);
     totalScore += futureScore;
     categories.push({
-        name: "미래지향성",
+        name: "미래지향성과 실행가능성",
         score: futureScore,
         maxScore: 5,
         color: futureScore >= 3 ? '#51cf66' : futureScore >= 2 ? '#fab005' : '#fa5252'
