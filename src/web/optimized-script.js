@@ -432,6 +432,9 @@ async function handleFeedbackScore() {
         return;
     }
 
+    // 총점 계산 중 상태 시작
+    setTotalScoreCalculating(true);
+
     // 기존 최적화 결과 보존
     const existingOptimizationResult = state.optimizationResult;
 
@@ -496,6 +499,9 @@ async function handleFeedbackScore() {
         
     } catch (error) {
         console.error('Error analyzing feedback:', error);
+        
+        // 총점 계산 중 상태 해제 (에러 발생 시)
+        setTotalScoreCalculating(false);
         
         // API 연결 실패 시 모의 데이터로 폴백
         const score = calculateMockFeedbackScore(feedbackContent);
@@ -784,10 +790,14 @@ function calculateFutureOrientation(content) {
 
 // 점수 결과 표시
 function displayScoreResults(score) {
-    // 총점 표시 업데이트
+    // 총점 계산 완료 상태로 업데이트
+    setTotalScoreCalculating(false);
+    
+    // 총점 표시 업데이트 (애니메이션과 함께)
     const totalScoreDisplay = document.getElementById('totalScoreDisplay');
     if (totalScoreDisplay) {
-        totalScoreDisplay.textContent = `총점: ${score}점`;
+        // 카운트업 애니메이션
+        animateScoreCountUp(0, score, totalScoreDisplay);
     }
 
     // 핵심가치 분석 결과 표시
@@ -804,6 +814,48 @@ function displayScoreResults(score) {
     }, 800);
 }
 
+
+// 총점 계산 중 상태 설정
+function setTotalScoreCalculating(isCalculating) {
+    const totalScoreBadge = document.getElementById('totalScoreBadge');
+    const totalScoreDisplay = document.getElementById('totalScoreDisplay');
+    
+    if (totalScoreBadge && totalScoreDisplay) {
+        if (isCalculating) {
+            totalScoreBadge.classList.add('calculating');
+            totalScoreDisplay.textContent = '총점: 계산중...';
+        } else {
+            totalScoreBadge.classList.remove('calculating');
+        }
+    }
+}
+
+// 점수 카운트업 애니메이션
+function animateScoreCountUp(start, end, element) {
+    const duration = 1000; // 1초
+    const startTime = performance.now();
+    
+    element.classList.add('animating');
+    
+    function updateCount(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Ease-out 애니메이션 효과
+        const easeOutProgress = 1 - Math.pow(1 - progress, 3);
+        const currentScore = Math.round(start + (end - start) * easeOutProgress);
+        
+        element.textContent = `총점: ${currentScore}점`;
+        
+        if (progress < 1) {
+            requestAnimationFrame(updateCount);
+        } else {
+            element.classList.remove('animating');
+        }
+    }
+    
+    requestAnimationFrame(updateCount);
+}
 
 // 버튼 상태 업데이트
 function updateButtonStates() {
