@@ -65,8 +65,8 @@ body {
 }
 
 .score-analysis-tab.open {
-    flex: 0 0 424px;
-    width: 424px;
+    flex: 0 0 500px;
+    width: 500px;
     padding: 32px;
     visibility: visible;
     opacity: 1;
