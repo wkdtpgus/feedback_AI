@@ -2457,7 +2457,7 @@ function showRecommendedValues(recommendedValues) {
     recommendedValues.forEach(value => {
         // 강점 영역 체크
         const strengthOption = document.querySelector(`.strength-option input[value="${value}"]`);
-        if (strengthOption && !strengthOption.checked) {
+        if (strengthOption) {
             const optionItem = strengthOption.closest('.option-item');
             if (optionItem && !optionItem.classList.contains('disabled')) {
                 optionItem.classList.add('recommended');
@@ -2466,7 +2466,7 @@ function showRecommendedValues(recommendedValues) {
         
         // 개선 영역 체크
         const improvementOption = document.querySelector(`.improvement-option input[value="${value}"]`);
-        if (improvementOption && !improvementOption.checked) {
+        if (improvementOption) {
             const optionItem = improvementOption.closest('.option-item');
             if (optionItem && !optionItem.classList.contains('disabled')) {
                 optionItem.classList.add('recommended');
@@ -3129,7 +3129,8 @@ async function showAiRecommendations() {
     if (recommendations.strengths && recommendations.strengths.length > 0) {
         recommendations.strengths.forEach(value => {
             const strengthOption = document.querySelector(`.strength-option input[value="${value}"]`);
-            if (strengthOption && !strengthOption.checked && !strengthOption.disabled) {
+            // 선택 여부와 관계없이 추천 표시 (disabled만 체크)
+            if (strengthOption && !strengthOption.disabled) {
                 const optionItem = strengthOption.closest('.option-item');
                 if (optionItem) {
                     optionItem.classList.add('recommended');
@@ -3149,7 +3150,8 @@ async function showAiRecommendations() {
     if (recommendations.improvements && recommendations.improvements.length > 0) {
         recommendations.improvements.forEach(value => {
             const improvementOption = document.querySelector(`.improvement-option input[value="${value}"]`);
-            if (improvementOption && !improvementOption.checked && !improvementOption.disabled) {
+            // 선택 여부와 관계없이 추천 표시 (disabled만 체크)
+            if (improvementOption && !improvementOption.disabled) {
                 const optionItem = improvementOption.closest('.option-item');
                 if (optionItem) {
                     optionItem.classList.add('recommended');
