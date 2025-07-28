@@ -642,11 +642,14 @@ async def stream_optimize_feedback(request: FeedbackOptimizeRequest):
                 
             profile = user_context.get("recipient_profile", {}) if user_context else {}
             
-            # Add selected core values to the profile
-            if request.selected_strengths:
-                profile["selected_strengths"] = request.selected_strengths
-            if request.selected_improvements:
-                profile["selected_improvements"] = request.selected_improvements
+            # Prepare selected core values (separate from profile)
+            use_core_values = bool(request.selected_strengths or request.selected_improvements)
+            core_values = {}
+            if use_core_values:
+                core_values = {
+                    "positive_core_values": request.selected_strengths or [],
+                    "negative_core_values": request.selected_improvements or []
+                }
 
             # First, score the original feedback
             scoring_state = {
@@ -659,8 +662,8 @@ async def stream_optimize_feedback(request: FeedbackOptimizeRequest):
             }
             
             # Add core values if available
-            if profile.get("use_core_values") and profile.get("core_values"):
-                scoring_state["core_values"] = profile.get("core_values")
+            if use_core_values and core_values:
+                scoring_state["core_values"] = core_values
                 scoring_state["use_core_values"] = True
             
             # Send initial status
@@ -699,8 +702,8 @@ async def stream_optimize_feedback(request: FeedbackOptimizeRequest):
             }
             
             # Add core values if available
-            if profile.get("use_core_values") and profile.get("core_values"):
-                optimization_state["core_values"] = profile.get("core_values")
+            if use_core_values and core_values:
+                optimization_state["core_values"] = core_values
                 optimization_state["use_core_values"] = True
             
             # Send optimization start message
