@@ -479,12 +479,16 @@ async function handleFeedbackScore() {
             state.optimizationResult = existingOptimizationResult;
         }
         
-        window.currentScoreCategories = result.categories.map(category => ({
-            name: translateCategoryName(category.category),
-            score: category.total_score,
-            maxScore: 5,
-            color: getScoreColor(category.total_score)
-        }));
+        window.currentScoreCategories = result.categories.map(category => {
+            console.log(`카테고리: ${category.category}, 세부점수:`, category.scores);
+            return {
+                name: translateCategoryName(category.category),
+                score: category.total_score,
+                maxScore: 5,
+                color: getScoreColor(category.total_score),
+                detailScores: category.scores || [] // 세부 항목별 점수 추가
+            };
+        });
         
         // 로딩 상태를 숨기고 실제 데이터 표시
         showScoreDataInTab();
@@ -1156,12 +1160,21 @@ function populateScoreChart() {
                 <div class="details-header">평가 기준</div>
                 <div class="criteria-description">${criteriaData.description}</div>
                 <div class="criteria-items">
-                    ${criteriaData.items.map(item => `
-                        <div class="criteria-item">
-                            <div class="criteria-item-name">${item.name}</div>
+                    ${criteriaData.items.map((item, idx) => {
+                        const itemScore = data.detailScores && data.detailScores[idx] !== undefined ? data.detailScores[idx] : 0;
+                        const dotClass = itemScore === 1 ? 'criteria-dot filled' : 'criteria-dot empty';
+                        const scoreClass = itemScore === 1 ? 'score-high' : 'score-low';
+                        console.log(`항목 ${idx}: ${item.name}, 점수: ${itemScore}, 클래스: ${dotClass}`);
+                        return `
+                        <div class="criteria-item ${scoreClass}">
+                            <div class="criteria-item-header">
+                                <span class="${dotClass}"></span>
+                                <div class="criteria-item-name">${item.name}</div>
+                            </div>
                             <div class="criteria-item-description">${item.description}</div>
                         </div>
-                    `).join('')}
+                        `;
+                    }).join('')}
                 </div>
             </div>
         `;
