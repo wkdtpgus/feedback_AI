@@ -523,11 +523,11 @@ async function handleFeedbackScore() {
 function translateCategoryName(categoryName) {
     const translations = {
         'Goal and Outcome Focus': '목표 및 결과 중심성',
-        'Tone and Manner': '표현의 톤과 자세', 
-        'Specificity and Concreteness': '실행가능성',
-        'Clarity and Structure': '감정적 태도',
-        'Recipient Adaptation': '수용적 입장성',
-        'Future Orientation and Actionability': '미래지향성'
+        'Tone and Manner': '톤 앤 매너', 
+        'Specificity and Concreteness': '구체성과 명확성',
+        'Clarity and Structure': '명료성과 구조화',
+        'Recipient Adaptation': '수신자 맥락 반영',
+        'Future Orientation and Actionability': '미래지향성과 실행 가능성'
     };
     return translations[categoryName] || categoryName;
 }
