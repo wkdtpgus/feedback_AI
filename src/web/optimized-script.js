@@ -2838,7 +2838,6 @@ window.debugRecommendation = function() {
 window.forceStartTimer = function() {
     console.log('강제 타이머 시작...');
     state.hasFeedbackContent = true;
-    state.hasSelectedTasks = true;
     state.isRecommendationShown = false;
     startRecommendationTimer();
 }; 
@@ -3036,6 +3035,7 @@ function handleFeedbackContentChange(e) {
 }
 
 // 추천 타이머 리셋 (타이머만 취소, 추천은 유지)
+// 텍스트 수정이나 태스크 변경 시에만 호출되어야 함
 function resetRecommendationTimer() {
     if (state.recommendationTimer) {
         console.log('기존 타이머 취소');
@@ -3056,14 +3056,17 @@ function startRecommendationTimer() {
         isRecommendationShown: state.isRecommendationShown
     });
     
-    if (state.hasFeedbackContent && state.hasSelectedTasks && !state.isRecommendationShown) {
+    if (state.hasFeedbackContent && !state.isRecommendationShown) {
         console.log('3초 타이머 시작!');
         state.recommendationTimer = setTimeout(async () => {
             console.log('타이머 완료 - AI 추천 표시');
             await showAiRecommendations();
-        }, 2000); // 3초 후 추천 표시
+        }, 3000); // 3초 후 추천 표시
     } else {
-        console.log('타이머 시작 조건 불만족');
+        console.log('타이머 시작 조건 불만족:', {
+            hasFeedbackContent: state.hasFeedbackContent,
+            isRecommendationShown: state.isRecommendationShown
+        });
     }
 }
 
@@ -3072,9 +3075,9 @@ function setupActivityDetection() {
     // 클릭 감지만 (마우스 움직임이나 호버는 제외)
     document.addEventListener('click', () => {
         state.lastActivityTime = Date.now();
-        // 추천이 표시된 상태에서는 단순 클릭으로 추천을 숨기지 않음
-        // 타이머만 리셋
-        resetRecommendationTimer();
+        // 단순 클릭으로는 타이머를 리셋하지 않음
+        // 텍스트 수정이나 태스크 변경 시에만 타이머 리셋
+        // (handleFeedbackContentChange와 handleTaskCheckboxChange에서 처리)
     });
     
     // 키보드 입력 감지 (실제 타이핑 활동)
@@ -3088,7 +3091,7 @@ function setupActivityDetection() {
 
 // 추천 조건 확인
 function checkRecommendationConditions() {
-    const shouldShowRecommendation = state.hasFeedbackContent && state.hasSelectedTasks;
+    const shouldShowRecommendation = state.hasFeedbackContent; // 태스크 선택 조건 제거
     
     console.log('추천 조건 확인:', {
         hasFeedbackContent: state.hasFeedbackContent,
