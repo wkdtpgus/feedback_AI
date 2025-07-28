@@ -536,11 +536,11 @@ function translateCategoryName(categoryName) {
     return translations[categoryName] || categoryName;
 }
 
-// 점수에 따른 색상 결정
+// 점수에 따른 색상 결정 - 그라데이션 배경 사용
 function getScoreColor(score) {
-    if (score >= 3) return '#51cf66';
-    if (score >= 2) return '#fab005';
-    return '#fa5252';
+    if (score >= 3) return 'linear-gradient(90deg, #51cf66, #8ce99a)'; // 초록색 그라데이션
+    if (score >= 2) return 'linear-gradient(90deg, #fd7e14, #ffa94d)'; // 주황색 그라데이션  
+    return 'linear-gradient(90deg, #fa5252, #ff8787)'; // 빨간색 그라데이션
 }
 
 // 분석 결과 표시 및 AI 추천 스타일 적용
@@ -599,7 +599,7 @@ function calculateMockFeedbackScore(content) {
         name: "목표 및 결과 중심성",
         score: goalScore,
         maxScore: 5,
-        color: goalScore >= 3 ? '#51cf66' : goalScore >= 2 ? '#fab005' : '#fa5252'
+        color: getScoreColor(goalScore)
     });
     
     // 2. Tone and Manner (표현의 톤과 자세) - 5점
@@ -609,7 +609,7 @@ function calculateMockFeedbackScore(content) {
         name: "톤 앤 매너", 
         score: toneScore,
         maxScore: 5,
-        color: toneScore >= 3 ? '#51cf66' : toneScore >= 2 ? '#fab005' : '#fa5252'
+        color: getScoreColor(toneScore)
     });
     
     // 3. Specificity and Concreteness (실행가능성) - 5점
@@ -619,7 +619,7 @@ function calculateMockFeedbackScore(content) {
         name: "구체성과 명확성",
         score: specificityScore,
         maxScore: 5,
-        color: specificityScore >= 3 ? '#51cf66' : specificityScore >= 2 ? '#fab005' : '#fa5252'  
+        color: getScoreColor(specificityScore)  
     });
     
     // 4. Clarity and Structure (감정적 태도) - 5점
@@ -629,7 +629,7 @@ function calculateMockFeedbackScore(content) {
         name: "명료성과 구조화",
         score: clarityScore,
         maxScore: 5,
-        color: clarityScore >= 3 ? '#51cf66' : clarityScore >= 2 ? '#fab005' : '#fa5252'
+        color: getScoreColor(clarityScore)
     });
     
     // 5. Recipient Adaptation (수용적 입장성) - 5점  
@@ -639,7 +639,7 @@ function calculateMockFeedbackScore(content) {
         name: "수신자 맥락 반영",
         score: adaptationScore,
         maxScore: 5,
-        color: adaptationScore >= 3 ? '#51cf66' : adaptationScore >= 2 ? '#fab005' : '#868e96'
+        color: getScoreColor(adaptationScore)
     });
     
     // 6. Future Orientation (미래지향성) - 5점
@@ -649,7 +649,7 @@ function calculateMockFeedbackScore(content) {
         name: "미래지향성과 실행 가능성",
         score: futureScore,
         maxScore: 5,
-        color: futureScore >= 3 ? '#51cf66' : futureScore >= 2 ? '#fab005' : '#fa5252'
+        color: getScoreColor(futureScore)
     });
     
     // 전역 변수에 저장하여 차트에서 사용
@@ -1163,7 +1163,7 @@ function populateScoreChart() {
                 </div>
             </div>
             <div class="score-progress">
-                <div class="score-bar" style="width: ${percentage}%; background-color: ${data.color};"></div>
+                <div class="score-bar" style="width: ${percentage}%; background: ${data.color};"></div>
             </div>
             <div class="score-item-details" style="--color: ${data.color};">
                 <div class="details-header">평가 기준</div>
