@@ -126,9 +126,10 @@ function handleValueSelection(value, type, isChecked) {
     const currentCheckbox = document.querySelector(`input[name="${type}"][value="${value}"]`);
     const currentOptionItem = currentCheckbox ? currentCheckbox.closest('.option-item') : null;
 
-    if (currentOptionItem) {
-        currentOptionItem.classList.remove('recommended');
-    }
+    // 추천 표시는 유지 (제거하지 않음)
+    // if (currentOptionItem) {
+    //     currentOptionItem.classList.remove('recommended');
+    // }
 
     if (isChecked) {
         // 체크된 경우: 해당 배열에 추가하고 반대편에서 같은 값 비활성화
