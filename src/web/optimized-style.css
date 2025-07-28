@@ -1191,11 +1191,28 @@ body {
     font-family: 'Pretendard', sans-serif;
 }
 
-.score-item-value {
-    font-size: 14px;
-    font-weight: 600;
-    color: #212529;
-    font-family: 'Pretendard', sans-serif;
+/* 헤더 점수 도트 컨테이너 */
+.header-dots-container {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* 헤더 점수 도트 스타일 */
+.header-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    transition: all 0.2s ease;
+}
+
+.header-dot.filled {
+    background-color: #228be6;  /* 1점: 파란색 */
+}
+
+.header-dot.empty {
+    background-color: #adb5bd;  /* 0점: 회색 */
 }
 
 

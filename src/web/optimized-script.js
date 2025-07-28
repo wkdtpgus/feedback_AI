@@ -1148,10 +1148,19 @@ function populateScoreChart() {
         // 평가 기준 데이터 생성
         const criteriaData = getCriteriaData(data.name);
         
+        // 헤더용 점수 도트 생성 (5개 고정)
+        const headerDots = Array.from({length: 5}, (_, idx) => {
+            const hasScore = data.detailScores && data.detailScores[idx] === 1;
+            const dotClass = hasScore ? 'header-dot filled' : 'header-dot empty';
+            return `<span class="${dotClass}"></span>`;
+        }).join('');
+
         scoreItem.innerHTML = `
             <div class="score-item-header" onclick="toggleScoreItem(this)">
                 <span class="score-item-name">${data.name}</span>
-                <span class="score-item-value">${data.score}/${data.maxScore}</span>
+                <div class="header-dots-container">
+                    ${headerDots}
+                </div>
             </div>
             <div class="score-progress">
                 <div class="score-bar" style="width: ${percentage}%; background-color: ${data.color};"></div>
