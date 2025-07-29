@@ -1,130 +1,92 @@
 MOCK_CONTEXT_DB = {
-    "park_ji_hoon": {
-        "recipient_profile": {
-            "name": "박지훈",
-            "team": "데이터옵스팀",
-            "role": "프로젝트 책임자",
-            "experience_level": "5년차",
-            "past_feedback_summary": [
-                "지표는 충분히 상승, 추가 실험 제안",
-                "배포 정상 확인",
-            ],
-            "use_core_values": False,
-            "core_values": [],
-        },
-        "current_tasks": [
-            {
-                "project_name": "AI 피드백 최적화 시스템",
-                "task_title": "프롬프트 템플릿 개선",
-                "task_status": "진행중",
-                "priority": "가장높음",
-                "details": "기준 불일치 사례 분석 후 프롬프트 수정",
-                "kpi": "평가 일치도 ≥ 95 %",
-                "due_date": "2025-07-15",
-                "notes": [
-                    "Gemini 전용 프롬프트와 Claude 전용 프롬프트 별도 관리 필요",
-                    "Claude쪽 온도 민감도도 테스트해 주세요",
-                ],
-            }
-        ],
-    },
-    "kim_min_seo": {
-        "recipient_profile": {
-            "name": "김민서",
-            "team": "추천시스템팀",
-            "role": "프로젝트 책임자",
-            "past_feedback_summary": [
-                "실습 데이터를 더 늘려보자",
-                "UX 디자이너 피드백 반영 예정",
-                "Latency 크게 줄었음",
-            ],
-            "use_core_values": True,
-            "core_values": ["성장", "소통", "투명성"],
-        },
-        "current_tasks": [
-            {
-                "project_name": "Baekjoon 문제 추천 봇 고도화",
-                "task_title": "personalized 모드 정밀도 개선",
-                "task_status": "진행중",
-                "priority": "가장높음",
-                "details": "태그 유사도 + 난이도 적합도 파라미터 튜닝",
-                "kpi": "추천 Top 3 정답률 ≥ 80 %",
-                "due_date": "2025-07-18",
-                "notes": ["인기 문제 fallback logic 유지", "Optuna로 탐색 계획"],
-            },
-            {
-                "project_name": "Baekjoon 문제 추천 봇 고도화",
-                "task_title": "Discord 봇 인터랙션 최적화",
-                "task_status": "계획됨",
-                "priority": "높음",
-                "details": "슬래시 커맨드 추가, 비동기 처리 개선",
-                "kpi": "응답 ≤ 1.0 s",
-                "due_date": "2025-07-25",
-                "notes": ["Preview 환경 배포 포함"],
-            },
-            {
-                "project_name": "Baekjoon 문제 추천 봇 고도화",
-                "task_title": "tier 모드 추천 로직 개선",
-                "task_status": "진행중",
-                "priority": "보통",
-                "details": "solver ≥ 100 조건 → 동적 조정",
-                "kpi": "사용자 만족도 4 / 5 이상",
-                "due_date": "2025-07-10",
-                "notes": ["비정상적인 낮은 tier는 예외 처리", "edge case 수집 중"],
-            },
-            {
-                "project_name": "Baekjoon 문제 추천 봇 고도화",
-                "task_title": "사용 패턴 기반 AB 테스트 설계",
-                "task_status": "백로그",
-                "priority": "보통",
-                "details": "실험군/대조군 정의, 메트릭 설정",
-                "kpi": "성공 임계 p < 0.05",
-                "due_date": "미정",
-                "notes": ["Notion에 기획 초안 업로드 예정"],
-            },
-            {
-                "project_name": "Baekjoon 문제 추천 봇 고도화",
-                "task_title": "solved.ac API 캐싱 모듈",
-                "task_status": "완료",
-                "priority": "높음",
-                "details": "Redis + TTL 설정, 장애 테스트",
-                "kpi": "API 호출 감소 50 %",
-                "due_date": "2025-07-02",
-                "notes": ["운영 환경에 적용 완료", "메모리 사용량 모니터링"],
-            },
-        ],
-    },
     "kim_joon_hee": {
         "recipient_profile": {
             "name": "김준희",
             "team": "AI 개발팀",
             "role": "피드백 최적화 AI 개발",
             "experience_level": "인턴",
-            "past_feedback_summary": [],
-            "use_core_values": True,
-            "core_values": ["도전", "주도성"],
+            "past_feedback_summary": [
+                "코드 머지 전 컨벤션 체크 습관과 코드 리뷰 강화 제안",
+            ],
         },
-        "current_tasks": [
+        "core_values": {
+            "use_core_values": True,
+            "positive_core_values": ["도전", "주도성", '리더십'],
+            "negative_core_values": ["협력"]
+        },
+        "current_tasks" : [
             {
-                "project_name": "피드백 개인화 기능",
-                "task_title": "데이터팀에 사용자 로그 데이터 요청 및 협업",
-                "task_status": "진행중",
-                "priority": "높음",
-                "details": "피드백 수신자의 과거 피드백 반응 데이터를 모델 컨텍스트에 추가하기 위한 데이터 요청",
-                "kpi": "데이터팀으로부터 주간 배치 데이터 수신 완료",
-                "due_date": "2025-07-20",
-                "notes": ["개인정보 비식별화 처리 방안 논의 필요"],
+                "task_name": "피드백 스코어링&피드백 최적화",
+                "todo_title": "Gemini 붙여서 배포",
+                "todo_state" : "done",
+                "priority": "high",                 
+                "kpi": "모델 성능 비교 완료",
+                "due_date": "2025-07-31",
+                "notes": "Gemini 모델 배포 및 운영 환경 구축"
             },
             {
-                "project_name": "차세대 피드백 시스템 기획",
-                "task_title": "경영진 및 기획팀과 2분기 로드맵 회의",
-                "task_status": "계획됨",
-                "priority": "가장높음",
-                "details": "동영 이사, 세현 기획자와 함께 다음 분기 피드백 시스템의 핵심 기능과 목표 설정",
-                "kpi": "회의록 작성 및 주요 결정사항 요약",
-                "due_date": "2025-07-22",
-                "notes": ["회의 전 기획 초안 공유 필수"],
+                "task_name": "피드백 스코어링&피드백 최적화",
+                "todo_title": "temperature 테스트 결과 해석 및 공유",
+                "todo_state" : "done",
+                "priority": "high", 
+                "kpi": "최적 temperature 값 도출",
+                "due_date": "2025-07-25",
+                "notes": "temperature 파라미터 테스트 결과 분석 및 팀 공유"
             },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화",
+                "todo_title": "Use of Numbers/Standards/Objective Data Utilization 디스크립션 수정",
+                "todo_state" : "progress",
+                "priority": "high", 
+                "kpi": "평가 기준 명확화",
+                "due_date": "2025-07-24",
+                "notes": "객관적 데이터 활용 평가 항목 설명 개선"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화",
+                "todo_title": "프롬프트 내용 뜯어보기",
+                "todo_state" : "progress",
+                "priority": "high", 
+                "kpi": "프롬프트 최적화 완료",
+                "due_date": "2025-07-26",
+                "notes": "기존 프롬프트 구조 분석 및 개선점 도출"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화",
+                "todo_title": "dev에 feat/gemini-env-improvements PR 및 머지",
+                "todo_state" : "done",
+                "priority": "high", 
+                "kpi": "",
+                "due_date": "2025-07-23",
+                "notes": "Gemini 환경 개선 사항 개발 브랜치 반영"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화",
+                "todo_title": "쿼리 100개 gpt/gemini 테스트 진행",
+                "todo_state" : "done",
+                "priority": "high", 
+                "kpi": "모델 비교 데이터 100건 확보",
+                "due_date": "2025-07-27",
+                "notes": "GPT와 Gemini 모델 성능 비교 테스트 실행"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화",
+                "todo_title": "모델 선정 평가 기준 정하기",
+                "todo_state" : "done",
+                "priority": "high", 
+                "kpi": "평가 기준 문서화 완료",
+                "due_date": "2025-07-24",
+                "notes": "AI 모델 선택을 위한 객관적 평가 기준 수립"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화",
+                "todo_title": "app.py 한글 번역 개선",
+                "todo_state" : "done",
+                "priority": "high", 
+                "kpi": "한글 지원 품질 향상",
+                "due_date": "2025-07-26",
+                "notes": "애플리케이션 한국어 번역 품질 개선"
+            }
         ],
     },
     "jang_se_hyeon": {
@@ -137,19 +99,201 @@ MOCK_CONTEXT_DB = {
                 "새로운 기술 도입에 적극적",
                 "문제 해결 능력 우수",
             ],
+        },
+        "core_values": {
             "use_core_values": True,
-            "core_values": ["도전"],
+            "positive_core_values": ["도전"],
+            "negative_core_values": ["리더십"]
         },
         "current_tasks": [
             {
-                "project_name": "오블릿 기획회의",
-                "task_title": "제품팀 기획회의 시 회의록 작성 제안",
-                "task_status": "완료",
-                "priority": "높음",
-                "details": "문제 분석 및 팀 상황에 맞는 템플릿 제작 및 반영 후 로드맵 제안",
-                "kpi": "회의 후 정리시간 30분 절감",
-                "due_date": "2025-06-31",
-                "notes": ["회의록 제안 배경 자료", "회의록 템플릿"],
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "회의록 제안 준비", 
+                "todo_state": "progress", 
+                "priority": "high", 
+                "kpi": "업무 효율성 30% 향상 및 회의시간 단축", 
+                "due_date": "2025-07-24", 
+                "notes": "회의록 제안 준비"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "리뷰4", 
+                "todo_state": "done", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "리뷰4"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "리뷰 준비", 
+                "todo_state": "done", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "리뷰 준비"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "피드백 반영 - 시스템/유저 프롬프트 분리", 
+                "todo_state": "progress", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "피드백 반영 - 시스템/유저 프롬프트 분리"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "피드백 반영 - 프롬프트 내 함수 위치 조정(utils로 빼거나 없애기)", 
+                "todo_state": "progress", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "피드백 반영 - 프롬프트 내 함수 위치 조정(utils로 빼거나 없애기)"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "피드백 반영 - 프롬프트 내 함수 위치 조정(utils로 빼거나 없애기)", 
+                "todo_state": "done", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "피드백 반영 - 프롬프트 내 함수 위치 조정(utils로 빼거나 없애기)"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "피드백 반영 - 안쓰는 gpt, claude관련 파일/폴더 archive + app.py정리", 
+                "todo_state": "done", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "피드백 반영 - 안쓰는 gpt, claude관련 파일/폴더 archive + app.py정리"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "프롬프트 응답 안정화 테스트", 
+                "todo_state": "done", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "프롬프트 응답 안정화 테스트"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "프롬프트 엔지니어링 - Inducing Change and Action, Subjective Improvement Induction, Self-directed Induction 디스크립션 디벨롭", 
+                "todo_state": "done", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "프롬프트 엔지니어링 - Inducing Change and Action, Subjective Improvement Induction, Self-directed Induction 디스크립션 디벨롭"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "<피드백 개선> 관련 핵심 피처/형태 기획 초안 작성 ~ 공유(준희)", 
+                "todo_state": "progress", 
+                "priority": "높음", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "<피드백 개선> 관련 핵심 피처/형태 기획 초안 작성 ~ 공유(준희)"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "프롬프트 엔지니어링 - Presenting Results/Performance with Data 수정",
+                "todo_state": "progress", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "프롬프트 엔지니어링 - Presenting Results/Performance with Data 수정"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "깃허브 dev 브랜치 변경/정리", 
+                "todo_state": "done", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "깃허브 dev 브랜치 변경/정리"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "temperature 실험", 
+                "todo_state": "done", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "temperature 실험"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "제미나이 프롬프트 엔지니어링", 
+                "todo_state": "done", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "제미나이 프롬프트 엔지니어링"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "셀렉한 모델 선정배경 설명", 
+                "todo_state": "done", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "셀렉한 모델 선정배경 설명"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "모델선정", 
+                "todo_state": "done", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "모델선정"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "테스트파일 및 스트림릿 실행 오류 해결", 
+                "todo_state": "done", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "테스트파일 및 스트림릿 실행 오류 해결"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "스트림릿 실행파일 및 프롬프트 오류 해결", 
+                "todo_state": "done", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24",   
+                "notes": "스트림릿 실행파일 및 프롬프트 오류 해결"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "제미나이 프롬프트엔지니어링", 
+                "todo_state": "progress", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "제미나이 프롬프트엔지니어링"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "모델선정기준 확립", 
+                "todo_state": "progress", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "모델선정기준 확립"
+            },
+            {
+                "task_name": "피드백 스코어링&피드백 최적화", 
+                "todo_title": "모델별 아웃풋 정성 평가", 
+                "todo_state": "progress", 
+                "priority": "high", 
+                "kpi": "", 
+                "due_date": "2025-07-24", 
+                "notes": "모델별 아웃풋 정성 평가"
             }
         ],
     },

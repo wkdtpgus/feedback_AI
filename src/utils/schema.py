@@ -31,7 +31,8 @@ class FeedbackOptimizationState(TypedDict):
     original: str                                 # 최적화할 피드백 원문
     profile: NotRequired[Dict[str, Any]]          # 수용자 정보 (직무/경력/팀 등)
     current_tasks: Optional[List[Dict[str, Any]]] # 현재 수행 중인 작업 목록
-    core_values: NotRequired[List[str]]           # 피드백에 반영할 조직의 핵심가치 리스트
+    core_values: NotRequired[Dict[str, List[str]]]           # 피드백에 반영할 조직의 핵심가치 리스트
+    use_core_values: NotRequired[bool]            # 피드백 최적화에 핵심가치 사용 여부
     
     # --- 평가 및 개선 계획 ---
     scores: NotRequired[FeedbackEvaluation]       # 현재 피드백 평가 결과
@@ -51,3 +52,10 @@ class FeedbackOptimizationState(TypedDict):
     result: NotRequired[Dict[str, Any]]           # 스코어링 워크플로우의 최종 결과
     workflow_type: NotRequired[str]               # 실행된 워크플로우 타입 (e.g., 'scoring')
 
+
+class CoreValueState(TypedDict):
+    """핵심가치 추천 워크플로우의 상태를 정의"""
+    feedback_text: str #피드백 원문
+    current_tasks: list[dict] #수용자의 데이터(db)
+    allowed_core_values: str #디폴트로 주어지는 핵심가치
+    classified_result: dict[str, list[str]] #긍정/부정으로 분류된 핵심가치(결과)
