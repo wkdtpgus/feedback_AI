@@ -20,7 +20,9 @@ const state = {
     isRecommendationShown: false,
     lastActivityTime: Date.now(),
     lastFeedbackContent: '', // 마지막 피드백 내용 저장
-    optimizationResult: null // 최적화 결과 저장
+    optimizationResult: null, // 최적화 결과 저장
+    isOptimizationCompleted: false, // AI 최적화 완료 여부
+    originalFeedbackBeforeOptimization: '' // 최적화 전 원본 피드백 내용
 };
 
 // DOM 로드 완료 후 초기화
@@ -47,6 +49,9 @@ function initializeApp() {
     initializeDefaultSelections();
     loadFeedbackHistory();
     loadUserTasks(); // 사용자별 태스크 로드
+    
+    // 최적화 알림 초기 상태 설정 (숨김)
+    hideOptimizationNotice();
 }
 
 // 이벤트 리스너 설정
@@ -1735,6 +1740,9 @@ async function handleAiOptimize() {
         return;
     }
 
+    // 최적화 시작 전 원본 피드백 내용 저장
+    state.originalFeedbackBeforeOptimization = originalContent.trim();
+    
     // 최적화 탭을 미리 열고 스트리밍 상태로 설정
     showOptimizationTab(null, true); // streaming=true
     
@@ -1887,6 +1895,9 @@ function handleStreamMessage(data) {
             if (optimizedContent) {
                 optimizedContent.classList.remove('streaming');
             }
+            // AI 최적화 완료 플래그 설정
+            state.isOptimizationCompleted = true;
+            console.log('AI 최적화 완료 - 원문 수정 감지 활성화');
             showNotification(data.message, 'success');
             break;
             
@@ -2278,6 +2289,12 @@ function applyOptimizedFeedbackFromComparison() {
         
         // 탭 닫기
         closeScoreComparisonTab();
+        
+        // 최적화 상태 초기화 (새로운 피드백이 적용되었으므로)
+        state.isOptimizationCompleted = false;
+        state.originalFeedbackBeforeOptimization = '';
+        hideOptimizationNotice();
+        console.log('최적화 피드백 적용 완료 - 최적화 상태 초기화');
         
         // 최적화 결과 정리
         state.optimizationResult = null;
@@ -3041,6 +3058,12 @@ function resetForm() {
     state.scoreAnalysisData = null;
     state.lastScoringResponse = null;
     state.isScoreAnalyzed = false;
+    
+    // 최적화 상태 초기화
+    state.isOptimizationCompleted = false;
+    state.originalFeedbackBeforeOptimization = '';
+    state.optimizationResult = null;
+    hideOptimizationNotice();
 
     // 모든 체크박스 초기화
     const allCheckboxes = document.querySelectorAll('input[name="strength"], input[name="improvement"]');
@@ -3188,6 +3211,16 @@ function handleFeedbackContentChange(e) {
     
     // 활동 시간 업데이트
     state.lastActivityTime = Date.now();
+    
+    // AI 최적화 완료 후 원문 수정 시 알림 표시
+    if (state.isOptimizationCompleted && state.originalFeedbackBeforeOptimization) {
+        // 최적화 전 원본과 현재 내용이 다른 경우 알림 표시
+        if (trimmedContent !== state.originalFeedbackBeforeOptimization.trim()) {
+            showOptimizationNotice();
+        } else {
+            hideOptimizationNotice();
+        }
+    }
     
     // 피드백 내용이 실제로 의미있게 변경되었을 때만 추천 숨기기
     // (단순 공백 추가/제거나 한 글자 변경은 무시)
@@ -3379,6 +3412,28 @@ function hideAnalysisResults() {
     
     if (strengthText) strengthText.classList.remove('show');
     if (improvementText) improvementText.classList.remove('show');
+}
+
+// 최적화 알림 표시
+function showOptimizationNotice() {
+    const noticeElement = document.querySelector('.optimization-notice');
+    if (noticeElement) {
+        noticeElement.style.display = 'block';
+        noticeElement.style.visibility = 'visible';
+        noticeElement.style.opacity = '1';
+        console.log('최적화 알림 표시됨: 원문 수정 감지');
+    }
+}
+
+// 최적화 알림 숨기기
+function hideOptimizationNotice() {
+    const noticeElement = document.querySelector('.optimization-notice');
+    if (noticeElement) {
+        noticeElement.style.display = 'none';
+        noticeElement.style.visibility = 'hidden';
+        noticeElement.style.opacity = '0';
+        console.log('최적화 알림 숨김: 원문으로 복원됨');
+    }
 }
 
 // 로딩 표시
