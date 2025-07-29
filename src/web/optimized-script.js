@@ -419,7 +419,7 @@ function setupOptimizationModal() {
     }
 }
 
-// 피드백 점수 확인 - 실제 Python 백엔드 API 호출
+// 피드백 점수 확인 - 통합 스트리밍 API 사용 (스코어링 + 개선계획)
 async function handleFeedbackScore() {
     const feedbackContent = document.getElementById('feedbackContent').value;
     
@@ -439,19 +439,12 @@ async function handleFeedbackScore() {
     // 기존 최적화 결과 보존
     const existingOptimizationResult = state.optimizationResult;
 
-    // 탭을 먼저 열되 자동 스트리밍은 시작하지 않음
-    openScoreAnalysisTab(false); // isLoading = false, 자동 스트리밍 방지
+    // 탭을 먼저 열고 로딩 상태 표시
+    openScoreAnalysisTab(true); // isLoading = true
     
-    // 수동으로 로딩 상태 표시
-    const scoreAnalysisTab = document.getElementById('scoreAnalysisTab');
-    const chartLoader = scoreAnalysisTab.querySelector('.chart-loader');
-    if (chartLoader) {
-        chartLoader.style.display = 'flex';
-    }
-
     try {
-        // 백엔드 API 호출
-        const response = await fetch('http://localhost:8000/api/score-feedback', {
+        // 통합 스트리밍 API 호출 (스코어링 + 개선계획)
+        const response = await fetch('http://localhost:8000/api/score-and-stream-plan', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -467,43 +460,48 @@ async function handleFeedbackScore() {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
 
-        const result = await response.json();
+        // ReadableStream을 사용하여 스트리밍 처리
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
         
-        // 결과 처리
-        state.feedbackScore = result.final_score;
-        state.scoreAnalysisData = result.categories;
-        state.lastScoringResponse = result;
-        state.isScoreAnalyzed = true;
+        let buffer = '';
+        let scoringCompleted = false;
         
-        // 기존 최적화 결과 복원
-        if (existingOptimizationResult) {
-            state.optimizationResult = existingOptimizationResult;
+        while (true) {
+            const { done, value } = await reader.read();
+            
+            if (done) {
+                console.log('통합 스트리밍 완료');
+                break;
+            }
+            
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\\n');
+            buffer = lines.pop() || ''; // 마지막 불완전한 라인 보관
+            
+            for (const line of lines) {
+                if (line.startsWith('data: ')) {
+                    try {
+                        const data = JSON.parse(line.slice(6));
+                        console.log('통합 스트리밍 메시지 수신:', data);
+                        await handleUnifiedStreamMessage(data, existingOptimizationResult);
+                        
+                        if (data.type === 'scoring_result') {
+                            scoringCompleted = true;
+                        }
+                    } catch (e) {
+                        console.error('통합 스트리밍 메시지 파싱 실패:', e, 'Line:', line);
+                    }
+                }
+            }
         }
         
-        window.currentScoreCategories = result.categories.map(category => {
-            console.log(`카테고리: ${category.category}, 세부점수:`, category.scores);
-            return {
-                name: translateCategoryName(category.category),
-                score: category.total_score,
-                maxScore: 5,
-                color: getScoreColor(category.total_score),
-                detailScores: category.scores || [] // 세부 항목별 점수 추가
-            };
-        });
-        
-        // 로딩 상태를 숨기고 실제 데이터 표시
-        showScoreDataInTab();
-        displayScoreResults(result.final_score);
-        updateButtonStates();
-        await showAnalysisAndRecommendations();
-        
-        // 점수 분석 완료 후 수동으로 개선 계획 스트리밍 시작
-        await startImprovementPlanStreaming();
-        
-        showNotification('피드백 점수가 분석되었습니다!', 'success');
+        if (scoringCompleted) {
+            showNotification('피드백 점수 분석 및 개선 계획 생성이 완료되었습니다!', 'success');
+        }
         
     } catch (error) {
-        console.error('Error analyzing feedback:', error);
+        console.error('Error in unified score and stream:', error);
         
         // 총점 계산 중 상태 해제 (에러 발생 시)
         setTotalScoreCalculating(false);
@@ -513,12 +511,19 @@ async function handleFeedbackScore() {
         state.feedbackScore = score;
         state.isScoreAnalyzed = true;
         
+        // 기존 최적화 결과 복원
+        if (existingOptimizationResult) {
+            state.optimizationResult = existingOptimizationResult;
+        }
+        
         showScoreDataInTab();
         displayScoreResults(score);
         updateButtonStates();
         await showAnalysisAndRecommendations();
         
-        // 개선 계획 스트리밍은 탭 열기 시 이미 시작됨 (폴백 모드에서도)
+        // 에러 시에도 폴백 개선 계획 표시
+        const mockResult = { summary: "1. 피드백의 구체성을 높여 실행 가능한 개선 방안을 제시합니다.\n2. 상대방의 입장을 고려한 건설적인 톤으로 수정합니다.\n3. 강점과 개선점의 균형을 맞춰 동기부여 효과를 높입니다." };
+        await displayImprovementPlanFromResult(mockResult);
         
         showNotification('피드백 점수가 분석되었습니다! (로컬 모드)', 'warning');
     }
@@ -906,9 +911,8 @@ function openScoreAnalysisTab(isLoading = false) {
 
     if (isLoading) {
         chartLoader.style.display = 'flex';
-        // 개선 계획 섹션은 준비만 하고 즉시 스트리밍 시작
+        // 개선 계획 섹션은 준비만 함 (스트리밍은 handleFeedbackScore에서 담당)
         populateImprovementPlan();
-        startImprovementPlanStreaming();
     } else {
         chartLoader.style.display = 'none';
         
@@ -1490,6 +1494,172 @@ function displayFallbackImprovementPlan(contentElement) {
     });
     
     parentContainer.appendChild(list);
+}
+
+// 통합 스트리밍 메시지 처리 함수
+async function handleUnifiedStreamMessage(data, existingOptimizationResult) {
+    switch (data.type) {
+        case 'status':
+            // 상태 메시지 처리
+            console.log('상태:', data.message);
+            break;
+            
+        case 'scoring_result':
+            // 스코어링 결과 처리
+            state.feedbackScore = data.final_score;
+            state.scoreAnalysisData = data.categories;
+            state.isScoreAnalyzed = true;
+            
+            // 기존 최적화 결과 복원
+            if (existingOptimizationResult) {
+                state.optimizationResult = existingOptimizationResult;
+            }
+            
+            // 카테고리 데이터 변환
+            window.currentScoreCategories = data.categories.map(category => {
+                console.log(`카테고리: ${category.category}, 세부점수:`, category.scores);
+                return {
+                    name: translateCategoryName(category.category),
+                    score: category.total_score,
+                    maxScore: 5,
+                    color: getScoreColor(category.total_score),
+                    detailScores: category.scores || []
+                };
+            });
+            
+            // UI 업데이트
+            showScoreDataInTab();
+            displayScoreResults(data.final_score);
+            updateButtonStates();
+            await showAnalysisAndRecommendations();
+            break;
+            
+        case 'plan_start':
+            // 개선 계획 스트리밍 시작
+            console.log('개선 계획 스트리밍 시작:', data.message);
+            startImprovementPlanDisplay();
+            break;
+            
+        case 'token_stream':
+            // 개선 계획 토큰 스트리밍
+            if (data.token) {
+                appendImprovementPlanToken(data.token);
+            }
+            break;
+            
+        case 'final_result':
+            // 최종 결과 처리
+            if (data.improvement_plan) {
+                finalizeImprovementPlanDisplay(data.improvement_plan);
+            }
+            break;
+            
+        case 'complete':
+            // 완료 처리
+            console.log('통합 스트리밍 완료:', data.message);
+            break;
+            
+        case 'error':
+            // 에러 처리
+            console.error('통합 스트리밍 에러:', data.message);
+            setTotalScoreCalculating(false);
+            showNotification(data.message || '오류가 발생했습니다.', 'error');
+            break;
+    }
+}
+
+// 개선 계획 표시 시작
+function startImprovementPlanDisplay() {
+    const improvementPlanSection = document.getElementById('improvementPlanSection');
+    const improvementPlanContent = document.getElementById('improvementPlanContent');
+    
+    if (!improvementPlanSection || !improvementPlanContent) {
+        console.error('개선 계획 섹션 요소를 찾을 수 없습니다.');
+        return;
+    }
+    
+    // 섹션 표시 및 초기화
+    improvementPlanSection.style.display = 'block';
+    improvementPlanContent.innerHTML = '';
+    
+    // 스트리밍 컨테이너 생성
+    const streamingContainer = document.createElement('div');
+    streamingContainer.className = 'plan-item-unified streaming-plan';
+    streamingContainer.id = 'activeStreamingContainer';
+    
+    const streamingContent = document.createElement('div');
+    streamingContent.className = 'streaming-plan-content';
+    streamingContent.id = 'activeStreamingContent';
+    streamingContent.classList.add('streaming');
+    
+    streamingContainer.appendChild(streamingContent);
+    improvementPlanContent.appendChild(streamingContainer);
+}
+
+// 개선 계획 토큰 추가
+function appendImprovementPlanToken(token) {
+    const streamingContent = document.getElementById('activeStreamingContent');
+    if (streamingContent) {
+        streamingContent.textContent += token;
+        streamingContent.scrollTop = streamingContent.scrollHeight;
+    }
+}
+
+// 개선 계획 표시 완료
+function finalizeImprovementPlanDisplay(improvementPlan) {
+    const streamingContent = document.getElementById('activeStreamingContent');
+    if (streamingContent) {
+        streamingContent.classList.remove('streaming');
+        
+        // 최종 내용 설정 (스트리밍된 내용이 부족한 경우를 위해)
+        if (!streamingContent.textContent.trim() && improvementPlan) {
+            streamingContent.textContent = improvementPlan;
+        }
+        
+        // 텍스트를 리스트 형태로 변환
+        convertTextToImprovementList(streamingContent);
+    }
+}
+
+// 기존 스코어링 결과에서 개선 계획 표시 (중복 API 호출 방지)
+async function displayImprovementPlanFromResult(scoringResult) {
+    const improvementPlanSection = document.getElementById('improvementPlanSection');
+    const improvementPlanContent = document.getElementById('improvementPlanContent');
+    
+    if (!improvementPlanSection || !improvementPlanContent) {
+        console.error('개선 계획 섹션 요소를 찾을 수 없습니다.');
+        return;
+    }
+    
+    // 섹션 표시 및 초기화
+    improvementPlanSection.style.display = 'block';
+    improvementPlanContent.innerHTML = '';
+    
+    // 스코어링 결과에서 개선 계획 추출
+    const improvementPlan = scoringResult.summary || '';
+    
+    if (improvementPlan && improvementPlan.trim()) {
+        console.log('기존 스코어링 결과에서 개선 계획 표시:', improvementPlan.substring(0, 100) + '...');
+        
+        // 개선 계획 컨테이너 생성
+        const planContainer = document.createElement('div');
+        planContainer.className = 'plan-item-unified';
+        
+        const planContent = document.createElement('div');
+        planContent.className = 'plan-content';
+        planContent.textContent = improvementPlan;
+        
+        planContainer.appendChild(planContent);
+        improvementPlanContent.appendChild(planContainer);
+        
+        // 텍스트를 리스트 형태로 변환
+        convertTextToImprovementList(planContent);
+        
+        console.log('기존 결과를 사용한 개선 계획 표시 완료');
+    } else {
+        console.log('스코어링 결과에 개선 계획이 없어 폴백 계획 표시');
+        displayFallbackImprovementPlan(improvementPlanContent);
+    }
 }
 
 // 점수 상세 진단 탭 닫기
