@@ -2132,6 +2132,16 @@ button#applyComparisonBtn.btn-cancel:hover {
     white-space: pre-wrap;
 }
 
+/* 스트리밍 placeholder 스타일 */
+.streaming-placeholder {
+    color: #adb5bd;
+    font-size: 14px;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
 /* 설명 섹션 */
 .optimization-explanation {
     margin-bottom: 24px;
@@ -2255,28 +2265,29 @@ button#applyComparisonBtn.btn-cancel:hover {
 }
 
 /* 점(...)이 움직이는 애니메이션 */
-.streaming-status.loading-dots::after {
-    content: '';
+.dots-animation {
     display: inline-block;
+    color: #adb5bd;
     width: 20px;
     text-align: left;
-    overflow: hidden;
-    vertical-align: bottom;
-    animation: loading-dots 1.5s steps(4, end) infinite;
+    font-weight: bold;
 }
 
-.streaming-status.loading-dots::after {
-    content: '...';
-    width: 0px;
-    animation: loading-dots-width 1.5s steps(4, end) infinite;
+.dots-animation::after {
+    content: '.';
+    animation: dots-sequence 1.2s infinite;
 }
 
-@keyframes loading-dots-width {
-    0% { width: 0px; }
-    25% { width: 5px; }
-    50% { width: 10px; }
-    75% { width: 15px; }
-    100% { width: 0px; }
+@keyframes dots-sequence {
+    0% { content: '.'; }
+    33% { content: '..'; }
+    66% { content: '...'; }
+    100% { content: '.'; }
+}
+
+/* 스트리밍 placeholder 내부의 점 애니메이션 */
+.streaming-placeholder .dots-animation {
+    margin-left: 4px;
 }
 
 @keyframes pulse {
@@ -2298,14 +2309,15 @@ button#applyComparisonBtn.btn-cancel:hover {
     position: relative;
 }
 
-.optimized-feedback-content.streaming::after {
+/* 커서 애니메이션 제거 */
+/* .optimized-feedback-content.streaming::after {
     content: '|';
     color: #228be6;
     font-weight: bold;
     animation: blink 1s infinite;
     position: absolute;
     margin-left: 2px;
-}
+} */
 
 /* 스트리밍 중 부드러운 애니메이션 */
 .optimized-feedback-content.streaming {

@@ -1818,25 +1818,20 @@ function handleStreamMessage(data) {
     
     switch (data.type) {
         case 'status':
-            // 스트리밍 상태 숨김, content는 건드리지 않음
-            if (streamingStatus) {
-                streamingStatus.style.display = 'none';
-            }
+            // 스트리밍 상태는 유지하고 메시지만 업데이트 가능
             // optimizedContent는 건드리지 않음 (스트리밍 방해 방지)
             break;
             
         case 'original_score':
             state.originalScore = data.score;
-            if (streamingStatus) {
-                streamingStatus.style.display = 'none';
-            }
             // 원본 점수는 이미 차트에 표시되어 있으므로 별도 업데이트 불필요
             break;
             
         case 'token_stream':
             if (optimizedContent) {
-                // 첫 토큰이 올 때만 초기화 (실제 피드백 내용이 시작될 때)
-                if (data.token && optimizedContent.textContent.length === 0) {
+                // 첫 토큰이 올 때 placeholder 제거 및 dots 애니메이션 중지
+                if (data.token && optimizedContent.querySelector('.streaming-placeholder')) {
+                    stopDotsAnimation();
                     optimizedContent.textContent = '';
                     optimizedContent.classList.add('streaming');
                 }
@@ -1846,9 +1841,6 @@ function handleStreamMessage(data) {
                     optimizedContent.classList.add('streaming');
                     optimizedContent.scrollTop = optimizedContent.scrollHeight;
                 }
-                if (streamingStatus) {
-                    streamingStatus.style.display = 'none';
-                }
             }
             break;
             
@@ -1856,6 +1848,8 @@ function handleStreamMessage(data) {
             if (streamingStatus) {
                 streamingStatus.style.display = 'none';
             }
+            // dots 애니메이션 중지
+            stopDotsAnimation();
             if (optimizedContent) {
                 // Diff 결과가 있으면 하이라이트로 표시, 없으면 일반 텍스트로 표시
                 if (data.comparison_result && data.comparison_result.length > 0) {
@@ -1895,6 +1889,8 @@ function handleStreamMessage(data) {
             if (optimizedContent) {
                 optimizedContent.classList.remove('streaming');
             }
+            // dots 애니메이션 중지
+            stopDotsAnimation();
             // AI 최적화 완료 플래그 설정
             state.isOptimizationCompleted = true;
             console.log('AI 최적화 완료 - 원문 수정 감지 활성화');
@@ -1908,6 +1904,8 @@ function handleStreamMessage(data) {
             if (optimizedContent) {
                 optimizedContent.classList.remove('streaming');
             }
+            // dots 애니메이션 중지
+            stopDotsAnimation();
             showNotification(data.message || '최적화 중 오류가 발생했습니다.', 'error');
             break;
     }
@@ -1982,6 +1980,39 @@ function updateScoreVisualizer(originalScore, optimizedScore) {
 }
 
 
+// 점 애니메이션 함수
+let dotsAnimationInterval = null;
+
+function startDotsAnimation() {
+    const dotsElement = document.getElementById('dotsAnimation');
+    if (!dotsElement) return;
+    
+    let dotCount = 0;
+    
+    // 기존 애니메이션이 있다면 정리
+    if (dotsAnimationInterval) {
+        clearInterval(dotsAnimationInterval);
+    }
+    
+    dotsAnimationInterval = setInterval(() => {
+        dotCount = (dotCount + 1) % 4;
+        let dots = '';
+        for (let i = 0; i < dotCount; i++) {
+            dots += '.';
+        }
+        if (dotsElement) {
+            dotsElement.textContent = dots;
+        }
+    }, 400);
+}
+
+function stopDotsAnimation() {
+    if (dotsAnimationInterval) {
+        clearInterval(dotsAnimationInterval);
+        dotsAnimationInterval = null;
+    }
+}
+
 // 피드백 내용 최적화 (모의)
 function optimizeFeedbackContent(content) {
     // 여기에 실제 AI 최적화 로직을 추가할 수 있습니다
@@ -2049,18 +2080,20 @@ function showOptimizationTab(result, streaming = false) {
     scoreInfoText.style.display = 'none';
 
     if (streaming) {
-        optimizedContent.textContent = '';
+        // 최적화된 피드백 내용 상자에 스트리밍 메시지 표시
+        optimizedContent.innerHTML = '<span class="streaming-placeholder">더 좋은 피드백으로 업그레이드 중<span class="dots-animation" id="dotsAnimation"></span></span>';
         optimizedContent.classList.add('streaming');
+        
+        // 점 애니메이션 시작
+        startDotsAnimation();
         
         // 스트리밍 중 원본 점수로 차트 바로 표시
         const originalScore = state.feedbackScore || 20;
         initializeScoreChartWithScore(originalScore);
         
-        // 스트리밍 상태 메시지 표시
+        // 기존 스트리밍 상태 메시지는 숨김
         if (streamingStatus) {
-            streamingStatus.textContent = '더 좋은 피드백으로 업그레이드 중';
-            streamingStatus.style.display = 'block';
-            streamingStatus.classList.add('loading-dots');
+            streamingStatus.style.display = 'none';
         }
         
         optimizationTab.classList.add('open');
