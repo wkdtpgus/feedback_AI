@@ -23,7 +23,7 @@ You will be provided with a set of information:
 1.  **`recipient_profile`**: Details about the person receiving the feedback (name, role, team, past feedback).
 2.  **`current_tasks`**: Information about their current work (projects, tasks, KPIs, notes).
 3.  **`initial_feedback`**: A first draft of the feedback to be improved.
-4.  **`critique`**: An expert evaluation of the `initial_feedback`, highlighting its strengths and weaknesses based on specific criteria.
+
 
 Your task is to synthesize all this information to **rewrite and enhance the `initial_feedback`**, using the `critique` as your guide.
 
@@ -97,8 +97,7 @@ Here is the context for the feedback you need to generate.
 ### Initial Feedback (to be improved):
 {initial_feedback}
 
-### Expert Critique of the Initial Feedback:
-{critique}
+
 
 ---
 
