@@ -2032,6 +2032,7 @@ function showOptimizationTab(result, streaming = false) {
     const optimizedContent = document.getElementById('optimizedFeedbackContent');
     const visualizer = document.getElementById('scoreImprovementVisualizer');
     const scoreInfoText = document.getElementById('optimizationScoreInfo');
+    const streamingStatus = document.getElementById('streamingStatus');
 
     if (!optimizationTab || !mainContainer || !optimizedContent || !visualizer || !scoreInfoText) {
         console.error('최적화 탭 또는 관련 요소를 찾을 수 없습니다.');
@@ -2055,10 +2056,11 @@ function showOptimizationTab(result, streaming = false) {
         const originalScore = state.feedbackScore || 20;
         initializeScoreChartWithScore(originalScore);
         
-        // 스트리밍 상태 표시 숨김
-        const streamingStatus = document.getElementById('streamingStatus');
+        // 스트리밍 상태 메시지 표시
         if (streamingStatus) {
-            streamingStatus.style.display = 'none';
+            streamingStatus.textContent = '더 좋은 피드백으로 업그레이드 중';
+            streamingStatus.style.display = 'block';
+            streamingStatus.classList.add('loading-dots');
         }
         
         optimizationTab.classList.add('open');
@@ -2226,15 +2228,10 @@ function closeScoreComparisonTab() {
 // 점수 비교 탭 이벤트 설정
 function setupScoreComparisonTab() {
     const closeComparisonBtn = document.getElementById('closeComparisonTabBtn');
-    const cancelComparisonBtn = document.getElementById('cancelComparisonBtn');
     const applyComparisonBtn = document.getElementById('applyComparisonBtn');
     
     if (closeComparisonBtn) {
         closeComparisonBtn.addEventListener('click', closeScoreComparisonTab);
-    }
-    
-    if (cancelComparisonBtn) {
-        cancelComparisonBtn.addEventListener('click', closeScoreComparisonTab);
     }
     
     if (applyComparisonBtn) {
