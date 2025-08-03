@@ -1880,24 +1880,11 @@ function handleStreamMessage(data) {
             // dots 애니메이션 중지
             stopDotsAnimation('dotsAnimation');
             if (optimizedContent) {
-                // Diff 결과가 있으면 하이라이트로 표시, 없으면 일반 텍스트로 표시
-                if (data.comparison_result && data.comparison_result.length > 0) {
-                    console.log('Diff 결과로 하이라이트 표시:', data.comparison_result);
-                    const highlightedHtml = renderDiffHighlight(data.comparison_result);
-                    if (highlightedHtml) {
-                        optimizedContent.innerHTML = highlightedHtml;
-                        optimizedContent.classList.add('diff-content');
-                    } else {
-                        // diff 렌더링 실패 시 일반 텍스트로 폴백
-                        optimizedContent.textContent = data.optimized_feedback || '';
-                    }
-                } else {
-                    // Diff 결과가 없는 경우 일반 텍스트로 표시
-                    if (data.optimized_feedback && 
-                        (!optimizedContent.textContent || optimizedContent.textContent.length < 50)) {
-                        optimizedContent.textContent = data.optimized_feedback;
-                    }
-                }
+                // 스트리밍이 완료된 후 잠시 기다렸다가 하이라이트 적용
+                setTimeout(() => {
+                    applyDiffHighlightGradually(optimizedContent, data);
+                }, 300); // 0.3초 후에 하이라이트 시작
+                
                 optimizedContent.classList.remove('streaming');
             }
             
@@ -3659,4 +3646,53 @@ function resetAllUIElements() {
     hideOptimizationNotice();
     
     console.log('모든 UI 요소가 초기 상태로 리셋되었습니다.');
+}
+
+
+// 점진적으로 diff 하이라이트 적용
+function applyDiffHighlightGradually(container, data) {
+    // Diff 결과가 있으면 하이라이트로 표시, 없으면 일반 텍스트로 표시
+    if (data.comparison_result && data.comparison_result.length > 0) {
+        console.log('점진적 하이라이트 적용 시작:', data.comparison_result);
+        
+        // 현재 텍스트를 임시 저장
+        const currentText = container.textContent;
+        
+        // 하이라이트 HTML 생성
+        const highlightedHtml = renderDiffHighlight(data.comparison_result);
+        
+        if (highlightedHtml) {
+            // 부드러운 전환을 위해 opacity 조정
+            container.style.transition = 'opacity 0.2s ease-in-out';
+            container.style.opacity = '0.7';
+            
+            setTimeout(() => {
+                container.innerHTML = highlightedHtml;
+                container.classList.add('diff-content');
+                container.style.opacity = '1';
+                
+                // 하이라이트 요소들에 순차적으로 나타나는 효과 적용
+                const highlights = container.querySelectorAll('.diff-highlight.inserted');
+                highlights.forEach((highlight, index) => {
+                    highlight.style.opacity = '0';
+                    highlight.style.transform = 'scale(0.95)';
+                    
+                    setTimeout(() => {
+                        highlight.style.transition = 'opacity 0.4s ease-out, transform 0.4s ease-out';
+                        highlight.style.opacity = '1';
+                        highlight.style.transform = 'scale(1)';
+                    }, index * 100); // 100ms씩 지연
+                });
+            }, 200);
+        } else {
+            // diff 렌더링 실패 시 일반 텍스트로 폴백
+            container.textContent = data.optimized_feedback || currentText;
+        }
+    } else {
+        // Diff 결과가 없는 경우 일반 텍스트로 표시
+        if (data.optimized_feedback && 
+            (!container.textContent || container.textContent.length < 50)) {
+            container.textContent = data.optimized_feedback;
+        }
+    }
 } 
