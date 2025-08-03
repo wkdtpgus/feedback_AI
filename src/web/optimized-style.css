@@ -2139,7 +2139,10 @@ button#applyComparisonBtn.btn-cancel:hover {
     font-weight: 400;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 4px;
+    text-align: center;
+    width: 100%;
 }
 
 /* 설명 섹션 */
@@ -2301,12 +2304,20 @@ button#applyComparisonBtn.btn-cancel:hover {
 }
 
 .optimized-feedback-content.streaming {
-    min-height: 200px;
+    min-height: 300px;
+    height: 300px;
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
     white-space: pre-wrap;
     overflow-y: auto;
     max-height: 400px;
     position: relative;
+}
+
+/* 로딩 중일 때만 중앙 정렬 */
+.optimized-feedback-content.streaming.loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 /* 커서 애니메이션 제거 */

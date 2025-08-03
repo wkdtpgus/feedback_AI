@@ -916,10 +916,14 @@ function openScoreAnalysisTab(isLoading = false) {
 
     if (isLoading) {
         chartLoader.style.display = 'flex';
+        // 점수 분석 점 애니메이션 시작
+        startDotsAnimation('scoreAnalysisDotsAnimation');
         // 개선 계획 섹션은 준비만 함 (스트리밍은 handleFeedbackScore에서 담당)
         populateImprovementPlan();
     } else {
         chartLoader.style.display = 'none';
+        // 점수 분석 점 애니메이션 중지
+        stopDotsAnimation('scoreAnalysisDotsAnimation');
         
         // 데이터가 이미 분석된 경우, 차트와 내용을 채움
         if (state.isScoreAnalyzed) {
@@ -940,6 +944,8 @@ function showScoreDataInTab() {
 
     if (chartLoader) {
         chartLoader.style.display = 'none';
+        // 점수 분석 점 애니메이션 중지
+        stopDotsAnimation('scoreAnalysisDotsAnimation');
         populateScoreChart();
         // 개선 계획은 이미 스트리밍 중이므로 별도 처리 안함
     }
@@ -1831,8 +1837,9 @@ function handleStreamMessage(data) {
             if (optimizedContent) {
                 // 첫 토큰이 올 때 placeholder 제거 및 dots 애니메이션 중지
                 if (data.token && optimizedContent.querySelector('.streaming-placeholder')) {
-                    stopDotsAnimation();
+                    stopDotsAnimation('dotsAnimation');
                     optimizedContent.textContent = '';
+                    optimizedContent.classList.remove('loading'); // 중앙 정렬 해제
                     optimizedContent.classList.add('streaming');
                 }
                 // 토큰이 있으면 스트리밍 진행
@@ -1849,7 +1856,7 @@ function handleStreamMessage(data) {
                 streamingStatus.style.display = 'none';
             }
             // dots 애니메이션 중지
-            stopDotsAnimation();
+            stopDotsAnimation('dotsAnimation');
             if (optimizedContent) {
                 // Diff 결과가 있으면 하이라이트로 표시, 없으면 일반 텍스트로 표시
                 if (data.comparison_result && data.comparison_result.length > 0) {
@@ -1890,7 +1897,7 @@ function handleStreamMessage(data) {
                 optimizedContent.classList.remove('streaming');
             }
             // dots 애니메이션 중지
-            stopDotsAnimation();
+            stopDotsAnimation('dotsAnimation');
             // AI 최적화 완료 플래그 설정
             state.isOptimizationCompleted = true;
             console.log('AI 최적화 완료 - 원문 수정 감지 활성화');
@@ -1905,7 +1912,7 @@ function handleStreamMessage(data) {
                 optimizedContent.classList.remove('streaming');
             }
             // dots 애니메이션 중지
-            stopDotsAnimation();
+            stopDotsAnimation('dotsAnimation');
             showNotification(data.message || '최적화 중 오류가 발생했습니다.', 'error');
             break;
     }
@@ -1982,19 +1989,21 @@ function updateScoreVisualizer(originalScore, optimizedScore) {
 
 // 점 애니메이션 함수
 let dotsAnimationInterval = null;
+let scoreAnalysisDotsInterval = null;
 
-function startDotsAnimation() {
-    const dotsElement = document.getElementById('dotsAnimation');
+function startDotsAnimation(elementId = 'dotsAnimation') {
+    const dotsElement = document.getElementById(elementId);
     if (!dotsElement) return;
     
     let dotCount = 0;
     
     // 기존 애니메이션이 있다면 정리
-    if (dotsAnimationInterval) {
-        clearInterval(dotsAnimationInterval);
+    const intervalVar = elementId === 'scoreAnalysisDotsAnimation' ? 'scoreAnalysisDotsInterval' : 'dotsAnimationInterval';
+    if (window[intervalVar]) {
+        clearInterval(window[intervalVar]);
     }
     
-    dotsAnimationInterval = setInterval(() => {
+    const interval = setInterval(() => {
         dotCount = (dotCount + 1) % 4;
         let dots = '';
         for (let i = 0; i < dotCount; i++) {
@@ -2004,12 +2013,25 @@ function startDotsAnimation() {
             dotsElement.textContent = dots;
         }
     }, 400);
+    
+    if (elementId === 'scoreAnalysisDotsAnimation') {
+        scoreAnalysisDotsInterval = interval;
+    } else {
+        dotsAnimationInterval = interval;
+    }
 }
 
-function stopDotsAnimation() {
-    if (dotsAnimationInterval) {
-        clearInterval(dotsAnimationInterval);
-        dotsAnimationInterval = null;
+function stopDotsAnimation(elementId = 'dotsAnimation') {
+    if (elementId === 'scoreAnalysisDotsAnimation') {
+        if (scoreAnalysisDotsInterval) {
+            clearInterval(scoreAnalysisDotsInterval);
+            scoreAnalysisDotsInterval = null;
+        }
+    } else {
+        if (dotsAnimationInterval) {
+            clearInterval(dotsAnimationInterval);
+            dotsAnimationInterval = null;
+        }
     }
 }
 
@@ -2082,10 +2104,10 @@ function showOptimizationTab(result, streaming = false) {
     if (streaming) {
         // 최적화된 피드백 내용 상자에 스트리밍 메시지 표시
         optimizedContent.innerHTML = '<span class="streaming-placeholder">더 좋은 피드백으로 업그레이드 중<span class="dots-animation" id="dotsAnimation"></span></span>';
-        optimizedContent.classList.add('streaming');
+        optimizedContent.classList.add('streaming', 'loading');
         
         // 점 애니메이션 시작
-        startDotsAnimation();
+        startDotsAnimation('dotsAnimation');
         
         // 스트리밍 중 원본 점수로 차트 바로 표시
         const originalScore = state.feedbackScore || 20;
