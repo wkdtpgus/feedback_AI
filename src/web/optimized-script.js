@@ -438,13 +438,35 @@ async function handleFeedbackScore() {
         return;
     }
 
+    // 기존 점수 분석 데이터 완전 초기화
+    console.log('새로운 점수 분석 시작 - 기존 데이터 초기화');
+    state.scoreAnalysisData = null;
+    state.feedbackScore = null;
+    state.isScoreAnalyzed = false;
+    window.currentScoreCategories = [];
+    
+    // 기존 차트 및 개선 계획 DOM 요소 초기화
+    const scoreChart = document.getElementById('scoreChart');
+    const improvementPlanContent = document.getElementById('improvementPlanContent');
+    const improvementPlanSection = document.getElementById('improvementPlanSection');
+    
+    if (scoreChart) {
+        scoreChart.innerHTML = '';
+    }
+    if (improvementPlanContent) {
+        improvementPlanContent.innerHTML = '';
+    }
+    if (improvementPlanSection) {
+        improvementPlanSection.style.display = 'none';
+    }
+
     // 총점 계산 중 상태 시작
     setTotalScoreCalculating(true);
 
     // 기존 최적화 결과 보존
     const existingOptimizationResult = state.optimizationResult;
 
-    // 탭을 먼저 열고 로딩 상태 표시
+    // 검증 통과 후 탭을 열고 로딩 상태 표시
     openScoreAnalysisTab(true); // isLoading = true
     
     try {
@@ -2339,17 +2361,18 @@ function applyOptimizedFeedbackFromComparison() {
             scoreBadge.style.display = 'none';
         }
         
-        // 탭 닫기
+        // 모든 탭 닫기
         closeScoreComparisonTab();
+        closeOptimizationTab();
+        closeScoreAnalysisTab();
         
-        // 최적화 상태 초기화 (새로운 피드백이 적용되었으므로)
-        state.isOptimizationCompleted = false;
-        state.originalFeedbackBeforeOptimization = '';
-        hideOptimizationNotice();
-        console.log('최적화 피드백 적용 완료 - 최적화 상태 초기화');
+        // 전체 상태 완전 초기화
+        resetAllApplicationStates();
         
-        // 최적화 결과 정리
-        state.optimizationResult = null;
+        // UI 요소들 초기 상태로 리셋
+        resetAllUIElements();
+        
+        console.log('최적화 피드백 적용 완료 - 모든 상태 및 UI 초기화');
     }
 }
 
@@ -3519,4 +3542,121 @@ function showLoading(show = true) {
     } else if (!show && loader) {
         loader.remove();
     }
+}
+
+// 전체 애플리케이션 상태 초기화 함수
+function resetAllApplicationStates() {
+    // 상태 객체 초기화 (selectedRecipient는 유지)
+    // state.selectedRecipient = ''; // 수신자는 유지
+    state.selectedStrengths = [];
+    state.selectedImprovements = [];
+    state.selectedTasks = [];
+    state.aiOptimizationEnabled = false;
+    state.feedbackScore = null;
+    state.scoreAnalysisData = null;
+    state.isScoreAnalyzed = false;
+    state.hasFeedbackContent = false;
+    state.hasSelectedTasks = false;
+    state.isRecommendationShown = false;
+    state.optimizationResult = null;
+    state.isOptimizationCompleted = false;
+    state.originalFeedbackBeforeOptimization = '';
+    
+    // 추천 타이머 정리
+    if (state.recommendationTimer) {
+        clearTimeout(state.recommendationTimer);
+        state.recommendationTimer = null;
+    }
+    
+    // 전역 변수들 초기화
+    window.currentScoreCategories = [];
+    
+    console.log('모든 애플리케이션 상태가 초기화되었습니다.');
+}
+
+// 모든 UI 요소들 초기 상태로 리셋
+function resetAllUIElements() {
+    // 피드백 대상자는 유지 (최적화된 피드백이 해당 수신자에게 맞춰져 있으므로)
+    // const recipientSelect = document.getElementById('recipientSelect');
+    // if (recipientSelect) {
+    //     recipientSelect.value = '';
+    // }
+    
+    // 핵심가치 선택 초기화
+    const strengthOptions = document.querySelectorAll('input[name="strength"]');
+    const improvementOptions = document.querySelectorAll('input[name="improvement"]');
+    
+    strengthOptions.forEach(option => option.checked = false);
+    improvementOptions.forEach(option => option.checked = false);
+    
+    // AI 분석 텍스트 숨기기
+    const strengthAnalysisText = document.getElementById('strengthAnalysisText');
+    const improvementAnalysisText = document.getElementById('improvementAnalysisText');
+    if (strengthAnalysisText) strengthAnalysisText.style.display = 'none';
+    if (improvementAnalysisText) improvementAnalysisText.style.display = 'none';
+    
+    // 업무내역 선택 초기화
+    const taskCheckboxes = document.querySelectorAll('.task-item input[type="checkbox"]');
+    taskCheckboxes.forEach(checkbox => checkbox.checked = false);
+    
+    // 버튼 상태 초기화
+    const scoreBtn = document.getElementById('scoreBtn');
+    const aiOptimizeBtn = document.getElementById('aiOptimizeBtn');
+    
+    if (scoreBtn) {
+        scoreBtn.classList.remove('analyzed', 'btn-secondary');
+        scoreBtn.classList.add('btn-primary');
+        scoreBtn.textContent = '피드백 점수 확인';
+        scoreBtn.removeEventListener('click', openScoreAnalysisTab);
+        scoreBtn.addEventListener('click', handleFeedbackScore);
+    }
+    
+    if (aiOptimizeBtn) {
+        aiOptimizeBtn.disabled = true;
+        aiOptimizeBtn.classList.remove('btn-primary');
+        aiOptimizeBtn.classList.add('btn-secondary');
+    }
+    
+    // 점수 뱃지 숨기기
+    const scoreBadge = document.getElementById('scoreBadge');
+    if (scoreBadge) {
+        scoreBadge.style.display = 'none';
+    }
+    
+    // 컨테이너 확장 상태 해제
+    const mainContainer = document.querySelector('.main-container');
+    if (mainContainer) {
+        mainContainer.classList.remove('expanded');
+    }
+    
+    // 애니메이션 정리
+    stopDotsAnimation('dotsAnimation');
+    stopDotsAnimation('scoreAnalysisDotsAnimation');
+    
+    // 점수 차트 완전히 지우기
+    const scoreChart = document.getElementById('scoreChart');
+    if (scoreChart) {
+        scoreChart.innerHTML = '';
+    }
+    
+    // 개선 계획 섹션 숨기기 및 내용 지우기
+    const improvementPlanSection = document.getElementById('improvementPlanSection');
+    const improvementPlanContent = document.getElementById('improvementPlanContent');
+    if (improvementPlanSection) {
+        improvementPlanSection.style.display = 'none';
+    }
+    if (improvementPlanContent) {
+        improvementPlanContent.innerHTML = '';
+    }
+    
+    // 총점 표시 초기화
+    const totalScoreDisplay = document.getElementById('totalScoreDisplay');
+    if (totalScoreDisplay) {
+        totalScoreDisplay.textContent = '총점: -점';
+    }
+    
+    // 최적화 관련 알림 숨기기
+    hideOptimizationNotice();
+    
+    console.log('모든 UI 요소가 초기 상태로 리셋되었습니다.');
 } 
